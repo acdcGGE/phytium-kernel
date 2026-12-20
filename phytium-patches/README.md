@@ -20,6 +20,29 @@ make -j$(nproc)
 它以 `patch -p1 -f -F0` 依次应用 01–08，检查 `.rej`，然后复制 `config-7.3.3` 为 `.config` 并执行
 `make olddefconfig`；不写 `/boot`、不打包、不重启。验证基线：`linux-7.3.10`，`kernelrelease = 7.3.10-phytium`。
 
+### 打内核 deb 包
+
+`build-kernel-deb.sh` 会自动判断源码树是否已打补丁（未打则调用 `apply-all.sh`），
+确保 `.config` 已生成，执行 `make LOCALVERSION= bindeb-pkg`，并把新生成的
+`linux-image` / `linux-headers` / `linux-libc-dev` deb（以及 `.changes` / `.buildinfo`）收集到输出目录。
+
+```bash
+# 干净 7.3.10 源码树：自动打补丁 + 编译 + 打包
+./build-kernel-deb.sh -o ~/deb-out ~/linux-7.3.10
+
+# 已打过补丁的源码树：跳过补丁直接打包
+./build-kernel-deb.sh --no-apply -j 8 -o ~/deb-out ~/linux-7.3.10
+
+# 指定 Debian 包版本（默认由内核脚本生成，含 git hash 和自增序号）
+./build-kernel-deb.sh --no-apply --pkg-version 7.3.10-phytium-1 ~/linux-7.3.10
+
+# 只预览命令
+./build-kernel-deb.sh --dry-run ~/linux-7.3.10
+```
+
+脚本默认使用 `$(nproc)` 线程；依赖 `make`、`dpkg-deb`、`fakeroot`、`dpkg-buildpackage`。
+`PHYTIUM_PATCH_DIR` 可指定 `phytium-patches` 目录（默认自动查找脚本所在目录）。
+
 ## 补丁清单（顺序不可调换）
 
 | 编号 | 文件 | 文件数 | +行 / −行 | 内容 |
@@ -132,6 +155,7 @@ make olddefconfig && make -j$(nproc)
 phytium-patches/
 ├── README.md
 ├── apply-all.sh
+├── build-kernel-deb.sh
 ├── config-7.3.3
 ├── 01-ported-sources.patch
 ├── 02-kconfig-makefile-hunks.patch

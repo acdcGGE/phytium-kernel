@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 #===============================================================================
-# build-phytium-kernel-deb.sh
+# build-phytium-6.6
 #
 # 功能：从 Gitee 拉取 phytium_embedded/phytium-linux-kernel 最新源码，
 #       编译内核并打包为 Debian 安装包（linux-image-*.deb / linux-headers-*.deb）。
 #
 # 用法示例：
-#   ./build-phytium-kernel-deb.sh                  # 默认：最新默认分支 -> arm64 -> 自动选 defconfig
-#   ./build-phytium-kernel-deb.sh --install-deps   # 先自动安装编译依赖（需要 sudo）
-#   ./build-phytium-kernel-deb.sh -r v6.6.63       # 指定 tag / 分支 / commit
-#   ./build-phytium-kernel-deb.sh --full-pkg       # 额外产出 linux-source / linux-libc-dev 包
-#   ./build-phytium-kernel-deb.sh --dry-run        # 只检查环境并打印计划，不编译
+#   ./build-phytium-6.6                  # 默认：最新默认分支 -> arm64 -> 自动选 defconfig
+#   ./build-phytium-6.6 --install-deps   # 先自动安装编译依赖（需要 sudo）
+#   ./build-phytium-6.6 -r v6.6.63       # 指定 tag / 分支 / commit
+#   ./build-phytium-6.6 --full-pkg       # 额外产出 linux-source / linux-libc-dev 包
+#   ./build-phytium-6.6 --dry-run        # 只检查环境并打印计划，不编译
 #
 # 说明：
 #   * 内核编译较慢（通常 30 分钟 ~ 2 小时以上），且需要 20GB+ 磁盘空间。
@@ -62,10 +62,10 @@ die()  { printf '%s[FAIL]%s %s\n' "$C_ERR"  "$C_RESET" "$*" >&2; exit 1; }
 
 usage() {
     cat <<'EOF'
-build-phytium-kernel-deb.sh — 拉取 phytium 内核源码、编译并打包为 .deb
+build-phytium-6.6 — 拉取 phytium 内核源码、编译并打包为 .deb
 
 用法:
-  ./build-phytium-kernel-deb.sh [选项]
+  ./build-phytium-6.6 [选项]
 
 选项:
   -r, --ref REF        指定 tag / 分支 / commit（默认取默认分支最新）
@@ -85,8 +85,8 @@ build-phytium-kernel-deb.sh — 拉取 phytium 内核源码、编译并打包为
   -h, --help           显示本帮助
 
 示例:
-  ./build-phytium-kernel-deb.sh --install-deps
-  ./build-phytium-kernel-deb.sh -r v6.6.63 -j 8
+  ./build-phytium-6.6 --install-deps
+  ./build-phytium-6.6 -r v6.6.63 -j 8
 EOF
 }
 
