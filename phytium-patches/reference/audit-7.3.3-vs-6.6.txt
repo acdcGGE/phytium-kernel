@@ -1,0 +1,262 @@
+vendor = /home/yui/Downloads/phytium-linux-kernel-linux-6.6
+target = /home/yui/phytium-port-standalone/linux-7.3.3
+source files scanned: vendor 82240  target 96529
+
+=== 1. Phytium-named files (path keyword) ===
+  vendor-only: 34   target-only: 4
+    - Documentation/devicetree/bindings/dma/phytium,ddma.yaml
+    - Documentation/devicetree/bindings/dma/phytium,gdma.yaml
+    - Documentation/devicetree/bindings/edac/phytium,edac.yaml
+    - Documentation/devicetree/bindings/i2c/phytium,i2c-2.0.yaml
+    - Documentation/devicetree/bindings/i3c/phytium,i3c-master.yaml
+    - Documentation/devicetree/bindings/media/phytium,jpeg-vram.yaml
+    - Documentation/devicetree/bindings/misc/phytium,snoop-ctrl.yaml
+    - Documentation/devicetree/bindings/mmc/phytium,mci_v2.yaml
+    - Documentation/devicetree/bindings/mtd/phytium,localbus.yaml
+    - Documentation/devicetree/bindings/pci/phytium,pd2008-pcie-ep.yaml
+    - Documentation/devicetree/bindings/pci/phytium,pe2201-pcie-ep.yaml
+    - Documentation/devicetree/bindings/pci/phytium,phytium-pcie-ep.txt
+    - Documentation/devicetree/bindings/pwm/phytium,pwm.yaml
+    - Documentation/devicetree/bindings/reset/phytium,reset.yaml
+    - Documentation/devicetree/bindings/serial/phytium,uart-2.0.yaml
+    - Documentation/devicetree/bindings/sound/phytium,codec-2.0.yaml
+    - Documentation/devicetree/bindings/sound/phytium,i2s-2.0.yaml
+    - Documentation/devicetree/bindings/sound/phytium,i2s.yaml
+    - Documentation/devicetree/bindings/spi/phytium,spi-v2.yaml
+    - Documentation/devicetree/bindings/staging/phytium-npu.yaml
+    - Documentation/devicetree/bindings/usb/phytium,usb2-2.0.yaml
+    - Documentation/devicetree/bindings/usb/phytium.role-sw.yaml
+    - arch/arm64/configs/phytium_debug.config
+    - arch/arm64/configs/phytium_defconfig
+    - arch/arm64/configs/phytium_optee.config
+    - arch/arm64/configs/phytium_security.config
+    - arch/arm64/include/asm/phytium_cputype.h
+    - drivers/acpi/phytium_base_ctrl.c
+    - drivers/i2c/busses/i2c-phytium-mix.c
+    - drivers/usb/gadget/function/f_usb_tcm.c
+    - drivers/usb/gadget/function/u_usb_tcm.h
+    - drivers/usb/gadget/function/usb_tcm_pk.h
+    - sound/pci/hda/hda_phytium.c
+    - sound/pci/hda/hda_phytium.h
+    + Documentation/devicetree/bindings/edac/phytium,pe220x-edac.yaml
+    + drivers/i2c/busses/i2c-phytium-master.c
+    + sound/hda/controllers/phytium.c
+    + sound/hda/controllers/phytium.h
+
+=== 2. Files carrying Phytium identifiers ===
+  vendor 545   target 474
+  same path exists in target but no Phytium identifier: 39
+    ! Documentation/devicetree/bindings/net/snps,dwmac.yaml
+    ! arch/arm64/include/asm/tlbflush.h
+    ! arch/arm64/kernel/cpu_errata.c
+    ! arch/arm64/kernel/setup.c
+    ! arch/arm64/kvm/hyp/pgtable.c
+    ! arch/arm64/kvm/mmu.c
+    ! arch/arm64/mm/init.c
+    ! drivers/base/core.c
+    ! drivers/firmware/efi/cper.c
+    ! drivers/firmware/psci/psci.c
+    ! drivers/gpu/drm/amd/amdgpu/amdgpu_gem.c
+    ! drivers/i3c/master.c
+    ! drivers/input/serio/i8042.c
+    ! drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.c
+    ! drivers/iommu/arm/arm-smmu/arm-smmu.c
+    ! drivers/iommu/arm/arm-smmu/arm-smmu.h
+    ! drivers/iommu/iommu.c
+    ! drivers/irqchip/irq-gic-v3-its.c
+    ! drivers/nvme/host/pci.c
+    ! drivers/pci/endpoint/pci-ep-cfs.c
+    ! drivers/pci/hotplug/pciehp_ctrl.c
+    ! drivers/pci/hotplug/pciehp_hpc.c
+    ! drivers/pci/iov.c
+    ! drivers/pci/pci.c
+    ! drivers/pci/pci.h
+    ! drivers/pci/setup-bus.c
+    ! drivers/usb/gadget/Kconfig
+    ! drivers/usb/gadget/function/Makefile
+    ! drivers/usb/host/xhci-ring.c
+    ! drivers/usb/host/xhci.h
+    ! drivers/watchdog/dw_wdt.c
+    ! include/linux/cper.h
+    ! include/linux/device.h
+    ! include/linux/suspend.h
+    ! include/ras/ras_event.h
+    ! kernel/dma/contiguous.c
+    ! kernel/power/suspend.c
+    ! lib/logic_pio.c
+    ! mm/show_mem.c
+  path absent in target (upstream rename/version difference): 44
+    ? Documentation/devicetree/bindings/dma/phytium,ddma.yaml
+    ? Documentation/devicetree/bindings/dma/phytium,gdma.yaml
+    ? Documentation/devicetree/bindings/edac/phytium,edac.yaml
+    ? Documentation/devicetree/bindings/i2c/phytium,i2c-2.0.yaml
+    ? Documentation/devicetree/bindings/i3c/phytium,i3c-master.yaml
+    ? Documentation/devicetree/bindings/media/phytium,jpeg-vram.yaml
+    ? Documentation/devicetree/bindings/misc/phytium,snoop-ctrl.yaml
+    ? Documentation/devicetree/bindings/mmc/phytium,mci_v2.yaml
+    ? Documentation/devicetree/bindings/mtd/phytium,localbus.yaml
+    ? Documentation/devicetree/bindings/pci/phytium,pd2008-pcie-ep.yaml
+    ? Documentation/devicetree/bindings/pci/phytium,pe2201-pcie-ep.yaml
+    ? Documentation/devicetree/bindings/pci/phytium,phytium-pcie-ep.txt
+    ? Documentation/devicetree/bindings/pwm/phytium,pwm.yaml
+    ? Documentation/devicetree/bindings/reset/phytium,reset.yaml
+    ? Documentation/devicetree/bindings/serial/phytium,uart-2.0.yaml
+  target-only identifier hits (first 15):
+    + Documentation/devicetree/bindings/edac/phytium,pe220x-edac.yaml
+    + drivers/firmware/arm_scmi/transports/mailbox.c
+    + drivers/i2c/busses/i2c-phytium-master.c
+    + drivers/mtd/parsers/Kconfig
+    + drivers/net/phy/motorcomm.c
+    + include/linux/phy.h
+    + sound/hda/common/hda_controller.h
+    + sound/hda/controllers/Kconfig
+    + sound/hda/controllers/Makefile
+    + sound/hda/controllers/phytium.c
+    + sound/hda/controllers/phytium.h
+    + tools/include/linux/pci_ids.h
+
+=== 3. Phytium Kconfig symbols ===
+  vendor-only: 2   target-only: 0
+    - USB_CONFIGFS_USB_TCM
+    - USB_F_USB_TCM
+
+=== 4. ACPI HID (PHYTxxxx) ===
+  vendor-only: 3   target-only: 0
+    - PHYT0014
+    - PHYT0035
+    - PHYT0073
+
+=== 5. Phytium DT compatible strings ===
+  vendor-only: 12   target-only: 1
+    - phytium,edac-mc
+    - phytium,jpeg-vram
+    - phytium,pd1904-edac
+    - phytium,pd2008-edac
+    - phytium,pd2008-pcie-ep
+    - phytium,pd2208-edac
+    - phytium,pe2201-pcie-ep
+    - phytium_base_ctrl
+    - phytium_base_ctrl.h
+    - phytium_edac_mc
+    - phytium_edac_soc
+    - phytium_hda_clk
+    + phytium.h
+
+=== 6. Target .config coverage of shared Phytium symbols ===
+  enabled (y/m): 104   not enabled: 10
+  -- enabled --
+    = ARCH_PHYTIUM=y
+    = ARM_GIC_PHYTIUM_2500=y
+    = ARM_PHYTIUM_DMU_DEVFREQ=m
+    = ARM_PHYTIUM_NOC_DEVFREQ=m
+    = ARM_PHYTIUM_PSTATE=y
+    = CAN_PHYTIUM=m
+    = CAN_PHYTIUM_PCI=m
+    = CAN_PHYTIUM_PLATFORM=m
+    = DRM_PHYTIUM=m
+    = DRM_PHYTIUM_FTD330=m
+    = DWMAC_PHYTIUM=y
+    = EDAC_PHYTIUM=y
+    = GPIO_PHYTIUM_CORE=y
+    = GPIO_PHYTIUM_PCI=y
+    = GPIO_PHYTIUM_PLAT=y
+    = GPIO_PHYTIUM_SGPIO=m
+    = HWSPINLOCK_PHYTIUM=m
+    = HW_RANDOM_PHYTIUM=y
+    = I2C_PHYTIUM_CORE=y
+    = I2C_PHYTIUM_PCI=y
+    = I2C_PHYTIUM_PLATFORM=y
+    = I2C_V2_PLATFORM=m
+    = KEYBOARD_PHYTIUM=m
+    = MFD_PHYTIUM_I2S_LSD=y
+    = MFD_PHYTIUM_I2S_MMD=y
+    = MMC_PHYTIUM_MCI_PCI=y
+    = MMC_PHYTIUM_MCI_PLTFM=y
+    = MMC_PHYTIUM_MCI_PLTFM_V2=m
+    = MMC_PHYTIUM_SDCI=m
+    = MTD_NAND_PHYTIUM=y
+    = MTD_NAND_PHYTIUM_PCI=y
+    = MTD_NAND_PHYTIUM_PLAT=m
+    = MTD_PHYTIUM_LBC=m
+    = NET_VENDOR_PHYTIUM=y
+    = PCIE_PHYTIUM_EP=m
+    = PHYTIUM_ADC=m
+    = PHYTIUM_BT_IPMI_BMC=y
+    = PHYTIUM_CHANGE_PIXCLK=y
+    = PHYTIUM_CHIP_FTD330=y
+    = PHYTIUM_DDMA=y
+    = PHYTIUM_DEC=y
+    = PHYTIUM_EDP_BL=y
+    = PHYTIUM_FBDEV_ON=y
+    = PHYTIUM_GDMA=y
+    = PHYTIUM_I3C_MASTER=y
+    = PHYTIUM_IXIC=y
+    = PHYTIUM_KCS_IPMI_BMC=y
+    = PHYTIUM_LANE_TRAIN=y
+    = PHYTIUM_LOW_FPS=y
+    = PHYTIUM_MBOX=y
+    = PHYTIUM_MMU=y
+    = PHYTIUM_NCC=y
+    = PHYTIUM_NPU=m
+    = PHYTIUM_NPU_PCI=m
+    = PHYTIUM_NPU_PLATFORM=m
+    = PHYTIUM_PCI_EPF_VNET=m
+    = PHYTIUM_PCI_RC_VNET=m
+    = PHYTIUM_PIO=y
+    = PHYTIUM_PMU=y
+    = PHYTIUM_POWER_MONITOR=m
+    = PHYTIUM_POWER_OPERATION=y
+    = PHYTIUM_PSR=y
+    = PHYTIUM_REGMAP=y
+    = PHYTIUM_SNOOP_CTRL=m
+    = PHYTIUM_USB_TCM=m
+    = PHYTMAC=y
+    = PHYTMAC_ENABLE_PTP=y
+    = PHYTMAC_PCI=y
+    = PHYTMAC_PLATFORM=y
+    = PHYTNET_LED=m
+    = PHYT_DDR_PMU=m
+    = PHYT_DMU_PMU_PD2408=m
+    = PHYT_MSI_PMU=m
+    = PHYT_PCIE_LINK_PMU=m
+    = PHYT_PCIE_PMU=m
+    = PWM_PHYTIUM=m
+    = RESET_PHYTIUM=y
+    = SENSORS_PHYTIUM=m
+    = SERIAL_PHYTIUM_PCI=m
+    = SERIAL_PHYTIUM_UART_V2=m
+    = SERIO_PHYTIUM_PS2=m
+    = SND_HDA_PHYTIUM=y
+    = SND_PMDK_DP=m
+    = SND_PMDK_ES8336=m
+    = SND_PMDK_ES8388=m
+    = SND_PMDK_MA1026=m
+    = SND_SOC_PHYTIUM_CODEC_V2=m
+    = SND_SOC_PHYTIUM_I2S=m
+    = SND_SOC_PHYTIUM_I2S_V2=m
+    = SND_SOC_PHYTIUM_MACHINE_V2=m
+    = SPI_PHYTIUM=m
+    = SPI_PHYTIUM_PCI=m
+    = SPI_PHYTIUM_PLAT=m
+    = SPI_PHYTIUM_PLAT_V2=m
+    = SPI_PHYTIUM_QSPI=m
+    = SPI_PHYTIUM_V2=m
+    = TYPEC_PHYTIUM_RS=m
+    = USB_PHYTIUM=m
+    = USB_PHYTIUM_PCI=y
+    = USB_PHYTIUM_PCI_V2=m
+    = USB_PHYTIUM_V2=m
+    = VIDEO_PHYTIUM_JPEG=m
+    = VNET_VENDOR_PHYTIUM=y
+    = W1_MASTER_PHYTIUM=m
+  -- not enabled --
+    . FTGMAC100 (unset)
+    . PHYTIUM_DCDP_EMULATOR (unset)
+    . PHYTIUM_ERRATUM_FT3386 (unset)
+    . PHYTIUM_PCIE (unset)
+    . PHYTIUM_PSR_SF_UPDATE (unset)
+    . PHYTIUM_PVRIC (unset)
+    . PHYTIUM_VIRTUAL_DISPLAY (unset)
+    . PHYTIUM_WRITEBACK (unset)
+    . PHYT_PSTATE_DEFAULT_MODE (1)
+    . PSWIOTLB (unset)

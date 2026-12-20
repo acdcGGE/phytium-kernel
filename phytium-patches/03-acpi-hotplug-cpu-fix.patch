@@ -1,0 +1,29 @@
+diff --git a/arch/arm64/Kconfig b/arch/arm64/Kconfig
+index d353c6738..d2ee037a8 100644
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -5,7 +5,6 @@ config ARM64
+ 	select ACPI_CCA_REQUIRED if ACPI
+ 	select ACPI_GENERIC_GSI if ACPI
+ 	select ACPI_GTDT if ACPI
+-	select ACPI_HOTPLUG_CPU if ACPI_PROCESSOR && HOTPLUG_CPU
+ 	select ACPI_IORT if ACPI
+ 	select ACPI_REDUCED_HARDWARE_ONLY if ACPI
+ 	select ACPI_MCFG if (ACPI && PCI)
+@@ -1533,6 +1532,16 @@ config SOCIONEXT_SYNQUACER_PREITS
+ 
+ 	  If unsure, say Y.
+ 
++config PHYTIUM_ERRATUM_FT3386
++	bool "FT3386: enable Phytium FT3386 pswiotlb can improve dma performance"
++	depends on PSWIOTLB
++	default y
++	help
++	  Phytium FT3386 pswiotlb can improve D2H dma performance and
++	  should be enabled by default.
++
++	  If unsure, say Y.
++
+ endmenu # "ARM errata workarounds via the alternatives framework"
+ 
+ choice

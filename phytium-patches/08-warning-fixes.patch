@@ -1,0 +1,1844 @@
+diff --git a/drivers/char/usb_tcm_phytium.c b/drivers/char/usb_tcm_phytium.c
+index 750a0702e..98333d453 100644
+--- a/drivers/char/usb_tcm_phytium.c
++++ b/drivers/char/usb_tcm_phytium.c
+@@ -38,19 +38,19 @@ struct phytium_usb_tcm {
+ 
+ static struct phytium_usb_tcm *ptcm;
+ 
+-void usb_complete_in(struct urb *urb)
++static void usb_complete_in(struct urb *urb)
+ {
+ 	ptcm->read_condition = 1;
+ 	wake_up_interruptible(&ptcm->read_wq);
+ }
+ 
+-void usb_complete_out(struct urb *urb)
++static void usb_complete_out(struct urb *urb)
+ {
+ 	ptcm->write_condition = 1;
+ 	wake_up_interruptible(&ptcm->write_wq);
+ }
+ 
+-int usb_tcm_write(const char *buffer, int count)
++static int __maybe_unused usb_tcm_write(const char *buffer, int count)
+ {
+ 	int ret, len, pipe;
+ 
+@@ -81,7 +81,7 @@ int usb_tcm_write(const char *buffer, int count)
+ }
+ 
+ 
+-int usb_tcm_read(char *buffer, int count)
++static int __maybe_unused usb_tcm_read(char *buffer, int count)
+ {
+ 	int ret, pipe, len;
+ 	char buf[30];
+@@ -115,7 +115,7 @@ int usb_tcm_read(char *buffer, int count)
+ 	return ptcm->read_urb->actual_length;
+ }
+ 
+-int usb_tcm_status(void)
++static int __maybe_unused usb_tcm_status(void)
+ {
+ 	return 0;
+ }
+diff --git a/drivers/gpu/drm/phytium/pe220x_dc.c b/drivers/gpu/drm/phytium/pe220x_dc.c
+index cfdecad43..d6b255773 100644
+--- a/drivers/gpu/drm/phytium/pe220x_dc.c
++++ b/drivers/gpu/drm/phytium/pe220x_dc.c
+@@ -13,13 +13,12 @@
+ #include <linux/delay.h>
+ #include "phytium_display_drv.h"
+ #include "pe220x_reg.h"
++#include "pe220x_dc.h"
+ #include "phytium_crtc.h"
+ #include "phytium_plane.h"
+ #include "phytium_fb.h"
+ #include "phytium_gem.h"
+ 
+-void pe220x_dc_hw_disable(struct drm_crtc *crtc);
+-
+ static const unsigned int pe220x_primary_formats[] = {
+ 	DRM_FORMAT_ARGB2101010,
+ 	DRM_FORMAT_ABGR2101010,
+diff --git a/drivers/gpu/drm/phytium/pe220x_dp.c b/drivers/gpu/drm/phytium/pe220x_dp.c
+index 528dd429e..4e59a2ad2 100644
+--- a/drivers/gpu/drm/phytium/pe220x_dp.c
++++ b/drivers/gpu/drm/phytium/pe220x_dp.c
+@@ -12,6 +12,10 @@
+ #include "phytium_dp.h"
+ #include "pe220x_dp.h"
+ 
++static bool pe220x_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp);
++static int pe220x_dp_hw_reset(struct phytium_dp_device *phytium_dp);
++static uint8_t pe220x_dp_hw_get_source_lane_count(struct phytium_dp_device *phytium_dp);
++
+ static uint8_t pe220x_dp_source_lane_count[2] = {1, 1};
+ 
+ /* [reg][ling_rate 1.62->8.1] */
+@@ -461,12 +465,12 @@ static int pe220x_dp_hw_set_backlight(struct phytium_dp_device *phytium_dp, uint
+ 	return ret;
+ }
+ 
+-bool pe220x_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp)
++static bool pe220x_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp)
+ {
+ 	return false;
+ }
+ 
+-int pe220x_dp_hw_reset(struct phytium_dp_device *phytium_dp)
++static int pe220x_dp_hw_reset(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev = phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -481,7 +485,7 @@ int pe220x_dp_hw_reset(struct phytium_dp_device *phytium_dp)
+ 	return 0;
+ }
+ 
+-uint8_t pe220x_dp_hw_get_source_lane_count(struct phytium_dp_device *phytium_dp)
++static uint8_t pe220x_dp_hw_get_source_lane_count(struct phytium_dp_device *phytium_dp)
+ {
+ 	return pe220x_dp_source_lane_count[phytium_dp->port];
+ }
+diff --git a/drivers/gpu/drm/phytium/phytium_crtc.c b/drivers/gpu/drm/phytium/phytium_crtc.c
+index 461fba203..d32c3352a 100644
+--- a/drivers/gpu/drm/phytium/phytium_crtc.c
++++ b/drivers/gpu/drm/phytium/phytium_crtc.c
+@@ -471,7 +471,7 @@ static void phytium_crtc_destroy(struct drm_crtc *crtc)
+ 	kfree(phytium_crtc);
+ }
+ 
+-struct drm_crtc_state *
++static struct drm_crtc_state *
+ phytium_crtc_atomic_duplicate_state(struct drm_crtc *crtc)
+ {
+ 	struct phytium_crtc_state *phytium_crtc_state = NULL;
+@@ -486,7 +486,7 @@ phytium_crtc_atomic_duplicate_state(struct drm_crtc *crtc)
+ 	return &phytium_crtc_state->base;
+ }
+ 
+-void
++static void
+ phytium_crtc_atomic_destroy_state(struct drm_crtc *crtc,
+ 					       struct drm_crtc_state *state)
+ {
+@@ -708,13 +708,11 @@ static void phytium_crtc_atomic_flush(struct drm_crtc *crtc,
+ 	struct drm_device *dev = crtc->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+ 	struct phytium_crtc *phytium_crtc = to_phytium_crtc(crtc);
+-	struct phytium_crtc_state *phytium_crtc_state = NULL;
+ 	int phys_pipe = phytium_crtc->phys_pipe, config;
+ 	uint32_t group_offset = priv->dc_reg_base[phys_pipe];
+ 
+ 	DRM_DEBUG_KMS("crtc->state active:%d enable:%d\n",
+ 		       crtc->state->active, crtc->state->enable);
+-	phytium_crtc_state = to_phytium_crtc_state(crtc->state);
+ 
+ 	if (crtc->state->color_mgmt_changed)
+ 		phytium_crtc_gamma_set(crtc);
+diff --git a/drivers/gpu/drm/phytium/phytium_debugfs.c b/drivers/gpu/drm/phytium/phytium_debugfs.c
+index b60293d06..cdf16d280 100644
+--- a/drivers/gpu/drm/phytium/phytium_debugfs.c
++++ b/drivers/gpu/drm/phytium/phytium_debugfs.c
+@@ -8,6 +8,7 @@
+ #include <linux/fs.h>
+ #include <drm/drm_file.h>
+ #include "phytium_display_drv.h"
++#include "phytium_debugfs.h"
+ #include "phytium_dp.h"
+ #include "phytium_reg.h"
+ #include "phytium_ioctl.h"
+@@ -306,7 +307,7 @@ static int phytium_dpcd_open(struct inode *inode, struct file *file)
+  */
+ #define DP_DPCD_READ_MAX 4096
+ 
+-long phytium_dpcd_ioctl(struct file *filep, unsigned int cmd, unsigned long arg)
++static long phytium_dpcd_ioctl(struct file *filep, unsigned int cmd, unsigned long arg)
+ {
+ 	struct seq_file *m = filep->private_data;
+ 	struct drm_connector *connector = m->private;
+diff --git a/drivers/gpu/drm/phytium/phytium_display_drv.c b/drivers/gpu/drm/phytium/phytium_display_drv.c
+index 87ed721bd..3a8b52f5a 100644
+--- a/drivers/gpu/drm/phytium/phytium_display_drv.c
++++ b/drivers/gpu/drm/phytium/phytium_display_drv.c
+@@ -85,10 +85,10 @@ int phytium_wait_cmd_done(struct phytium_display_private *priv,
+ static void phytium_irq_preinstall(struct drm_device *dev)
+ {
+ 	struct phytium_display_private *priv = dev->dev_private;
+-	int i, status;
++	int i;
+ 
+ 	for_each_pipe_masked(priv, i) {
+-		status = phytium_readl_reg(priv, priv->dc_reg_base[i], PHYTIUM_DC_INT_STATUS);
++		phytium_readl_reg(priv, priv->dc_reg_base[i], PHYTIUM_DC_INT_STATUS);
+ 		phytium_writel_reg(priv, INT_DISABLE, priv->dc_reg_base[i], PHYTIUM_DC_INT_ENABLE);
+ 	}
+ }
+@@ -96,10 +96,10 @@ static void phytium_irq_preinstall(struct drm_device *dev)
+ static void phytium_irq_uninstall(struct drm_device *dev)
+ {
+ 	struct phytium_display_private *priv = dev->dev_private;
+-	int i, status;
++	int i;
+ 
+ 	for_each_pipe_masked(priv, i) {
+-		status = phytium_readl_reg(priv, priv->dc_reg_base[i], PHYTIUM_DC_INT_STATUS);
++		phytium_readl_reg(priv, priv->dc_reg_base[i], PHYTIUM_DC_INT_STATUS);
+ 		phytium_writel_reg(priv, INT_DISABLE, priv->dc_reg_base[i], PHYTIUM_DC_INT_ENABLE);
+ 	}
+ }
+diff --git a/drivers/gpu/drm/phytium/phytium_dp.c b/drivers/gpu/drm/phytium/phytium_dp.c
+index 9def1ef4d..736f70b29 100644
+--- a/drivers/gpu/drm/phytium/phytium_dp.c
++++ b/drivers/gpu/drm/phytium/phytium_dp.c
+@@ -511,7 +511,7 @@ static void phytium_get_adjust_train(struct phytium_dp_device *phytium_dp,
+ 		phytium_dp->train_set[lane] = v | p;
+ }
+ 
+-bool phytium_dp_coding_8b10b_need_enable(unsigned char test_pattern)
++static bool phytium_dp_coding_8b10b_need_enable(unsigned char test_pattern)
+ {
+ 	switch (test_pattern) {
+ 	case PHYTIUM_PHY_TP_D10_2:
+@@ -528,7 +528,7 @@ bool phytium_dp_coding_8b10b_need_enable(unsigned char test_pattern)
+ 	}
+ }
+ 
+-bool phytium_dp_scrambled_need_enable(unsigned char test_pattern)
++static bool phytium_dp_scrambled_need_enable(unsigned char test_pattern)
+ {
+ 	switch (test_pattern) {
+ 	case PHYTIUM_PHY_TP_SYMBOL_ERROR:
+@@ -661,7 +661,7 @@ static void phytium_dp_hw_set_train_pattern(struct phytium_dp_device *phytium_dp
+ 	phytium_writel_reg(priv, tmp, group_offset, PHYTIUM_DP_TRAINING_PATTERN_SET);
+ }
+ 
+-void phytium_dp_hw_enable_audio(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_enable_audio(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -830,7 +830,7 @@ phytium_dp_hw_audio_hw_params(struct phytium_dp_device *phytium_dp, struct audio
+ 	return ret;
+ }
+ 
+-void phytium_dp_hw_disable_video(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_disable_video(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -841,7 +841,7 @@ void phytium_dp_hw_disable_video(struct phytium_dp_device *phytium_dp)
+ 			   group_offset, PHYTIUM_DP_VIDEO_STREAM_ENABLE);
+ }
+ 
+-bool phytium_dp_hw_video_is_enable(struct phytium_dp_device *phytium_dp)
++static bool phytium_dp_hw_video_is_enable(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -852,7 +852,7 @@ bool phytium_dp_hw_video_is_enable(struct phytium_dp_device *phytium_dp)
+ 	return config ? true : false;
+ }
+ 
+-void phytium_dp_hw_enable_video(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_enable_video(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -864,7 +864,7 @@ void phytium_dp_hw_enable_video(struct phytium_dp_device *phytium_dp)
+ 	phytium_writel_reg(priv, LINK_SOFT_RESET, group_offset, PHYTIUM_DP_SOFT_RESET);
+ }
+ 
+-void phytium_dp_hw_config_video(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_config_video(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -956,7 +956,7 @@ void phytium_dp_hw_config_video(struct phytium_dp_device *phytium_dp)
+ 	phytium_writel_reg(priv, value, group_offset, PHYTIUM_DP_USER_SYNC_POLARITY);
+ }
+ 
+-void phytium_dp_hw_disable_output(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_disable_output(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -968,7 +968,7 @@ void phytium_dp_hw_disable_output(struct phytium_dp_device *phytium_dp)
+ 	phytium_writel_reg(priv, LINK_SOFT_RESET, group_offset, PHYTIUM_DP_SOFT_RESET);
+ }
+ 
+-void phytium_dp_hw_enable_output(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_enable_output(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -980,7 +980,7 @@ void phytium_dp_hw_enable_output(struct phytium_dp_device *phytium_dp)
+ 			   group_offset, PHYTIUM_DP_TRANSMITTER_OUTPUT_ENABLE);
+ }
+ 
+-void phytium_dp_hw_enable_input_source(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_enable_input_source(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -991,7 +991,7 @@ void phytium_dp_hw_enable_input_source(struct phytium_dp_device *phytium_dp)
+ 			   group_offset, PHYTIUM_INPUT_SOURCE_ENABLE);
+ }
+ 
+-void phytium_dp_hw_disable_input_source(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_hw_disable_input_source(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -1001,7 +1001,7 @@ void phytium_dp_hw_disable_input_source(struct phytium_dp_device *phytium_dp)
+ 			   priv->dp_reg_base[port], PHYTIUM_INPUT_SOURCE_ENABLE);
+ }
+ 
+-bool phytium_dp_hw_output_is_enable(struct phytium_dp_device *phytium_dp)
++static bool phytium_dp_hw_output_is_enable(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -1038,7 +1038,7 @@ static void phytium_dp_hw_get_hpd_state(struct phytium_dp_device *phytium_dp)
+ 		phytium_dp->dp_hpd_state.hpd_raw_state = false;
+ }
+ 
+-void phytium_dp_hw_hpd_irq_setup(struct phytium_dp_device *phytium_dp, bool enable)
++static void phytium_dp_hw_hpd_irq_setup(struct phytium_dp_device *phytium_dp, bool enable)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -1053,7 +1053,7 @@ void phytium_dp_hw_hpd_irq_setup(struct phytium_dp_device *phytium_dp, bool enab
+ 				   group_offset, PHYTIUM_DP_INTERRUPT_MASK);
+ }
+ 
+-int phytium_dp_hw_init(struct phytium_dp_device *phytium_dp)
++static int phytium_dp_hw_init(struct phytium_dp_device *phytium_dp)
+ {
+ 	int ret = 0;
+ 	uint8_t count = 0;
+@@ -1231,7 +1231,7 @@ phytium_dp_dpcd_get_adjust_request(struct phytium_dp_device *phytium_dp, uint8_t
+ 	return ret;
+ }
+ 
+-void phytium_dp_dpcd_sink_dpms(struct phytium_dp_device *phytium_dp, int mode)
++static void phytium_dp_dpcd_sink_dpms(struct phytium_dp_device *phytium_dp, int mode)
+ {
+ 	int ret, i;
+ 
+@@ -1456,7 +1456,7 @@ static int phytium_dp_rate_index(const int *rates, int len, int rate)
+ 	return -1;
+ }
+ 
+-int phytium_dp_get_link_train_fallback_values(struct phytium_dp_device *phytium_dp)
++static int phytium_dp_get_link_train_fallback_values(struct phytium_dp_device *phytium_dp)
+ {
+ 	int index, ret = 0;
+ 
+@@ -1505,7 +1505,7 @@ phytium_dp_stop_link_train(struct phytium_dp_device *phytium_dp)
+ 	return 0;
+ }
+ 
+-int phytium_dp_start_link_train(struct phytium_dp_device *phytium_dp)
++static int phytium_dp_start_link_train(struct phytium_dp_device *phytium_dp)
+ {
+ 	int ret = 0;
+ 
+@@ -1851,7 +1851,7 @@ static int phytium_dp_short_pulse(struct drm_connector *connector)
+ 	return status;
+ }
+ 
+-void phytium_dp_hpd_poll_handler(struct phytium_display_private *priv)
++static void phytium_dp_hpd_poll_handler(struct phytium_display_private *priv)
+ {
+ 	struct drm_device *dev = priv->dev;
+ 	struct drm_connector_list_iter conn_iter;
+@@ -2001,7 +2001,7 @@ static void phytium_dp_fast_link_train_detect(struct phytium_dp_device *phytium_
+ 		   phytium_dp->fast_train_support ? "supported" : "unsupported");
+ }
+ 
+-bool phytium_dp_fast_link_train(struct phytium_dp_device *phytium_dp)
++static bool phytium_dp_fast_link_train(struct phytium_dp_device *phytium_dp)
+ {
+ 	int ret = 0;
+ 	unsigned int training_pattern;
+@@ -2192,7 +2192,7 @@ static void phytium_encoder_disable(struct drm_encoder *encoder)
+ 		phytium_edp_panel_poweroff(phytium_dp);
+ }
+ 
+-void phytium_dp_adjust_link_train_parameter(struct phytium_dp_device *phytium_dp)
++static void phytium_dp_adjust_link_train_parameter(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_display_info *display_info = &phytium_dp->connector.display_info;
+ 	unsigned long link_bw, date_rate = 0, bs_limit, bs_request;
+@@ -2347,7 +2347,7 @@ static void phytium_encoder_enable(struct drm_encoder *encoder)
+ 		phytium_edp_backlight_on(phytium_dp);
+ }
+ 
+-enum drm_mode_status
++static enum drm_mode_status
+ phytium_encoder_mode_valid(struct drm_encoder *encoder, const struct drm_display_mode *mode)
+ {
+ 	struct phytium_dp_device *phytium_dp = encoder_to_dp_device(encoder);
+@@ -2401,7 +2401,7 @@ static const struct drm_encoder_helper_funcs phytium_encoder_helper_funcs = {
+ 	.mode_valid = phytium_encoder_mode_valid,
+ };
+ 
+-void phytium_dp_encoder_destroy(struct drm_encoder *encoder)
++static void phytium_dp_encoder_destroy(struct drm_encoder *encoder)
+ {
+ 	struct phytium_dp_device *phytium_dp = encoder_to_dp_device(encoder);
+ 
+@@ -2615,7 +2615,7 @@ static void phytium_dp_aux_init(struct phytium_dp_device *phytium_dp)
+ 	phytium_dp->aux.transfer = phytium_dp_aux_transfer;
+ }
+ 
+-int phytium_get_encoder_crtc_mask(struct phytium_dp_device *phytium_dp, int port)
++static int phytium_get_encoder_crtc_mask(struct phytium_dp_device *phytium_dp, int port)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+diff --git a/drivers/gpu/drm/phytium/phytium_fb.c b/drivers/gpu/drm/phytium/phytium_fb.c
+index d5347e152..51d77c2d5 100644
+--- a/drivers/gpu/drm/phytium/phytium_fb.c
++++ b/drivers/gpu/drm/phytium/phytium_fb.c
+@@ -82,13 +82,12 @@ phytium_fb_create(struct drm_device *dev, struct drm_file *file_priv,
+ {
+ 	int ret = 0, i, num_planes;
+ 	struct drm_gem_object *obj;
+-	unsigned int hsub, vsub, size;
++	unsigned int vsub, size;
+ 	struct phytium_gem_object *phytium_gem_obj[PHYTIUM_FORMAT_MAX_PLANE] = {0};
+ 	struct phytium_framebuffer *phytium_fb;
+ 	struct phytium_display_private *priv = dev->dev_private;
+ 	if (!info)
+ 		info = drm_format_info(mode_cmd->pixel_format);
+-	hsub = info ? info->hsub : 1;
+ 	vsub = info ? info->vsub : 1;
+ 	num_planes = info ? info->num_planes : 1;
+ 	num_planes = min(num_planes, PHYTIUM_FORMAT_MAX_PLANE);
+diff --git a/drivers/gpu/drm/phytium/phytium_fbdev.c b/drivers/gpu/drm/phytium/phytium_fbdev.c
+index 24e36e2c1..f65daae6e 100644
+--- a/drivers/gpu/drm/phytium/phytium_fbdev.c
++++ b/drivers/gpu/drm/phytium/phytium_fbdev.c
+@@ -11,6 +11,7 @@
+ #include "phytium_display_drv.h"
+ #include "phytium_gem.h"
+ #include "phytium_fb.h"
++#include "phytium_fbdev.h"
+ 
+ 
+ #define	PHYTIUM_MAX_CONNECTOR	1
+diff --git a/drivers/gpu/drm/phytium/phytium_gem.c b/drivers/gpu/drm/phytium/phytium_gem.c
+index f2a58381d..bd28e04c6 100644
+--- a/drivers/gpu/drm/phytium/phytium_gem.c
++++ b/drivers/gpu/drm/phytium/phytium_gem.c
+@@ -19,7 +19,7 @@
+ 
+ #define VRAM_POOL_ALLOC_ORDER 12
+ 
+-int phytium_memory_pool_alloc(struct phytium_display_private *priv, void **pvaddr,
++static int phytium_memory_pool_alloc(struct phytium_display_private *priv, void **pvaddr,
+ 					phys_addr_t *phys_addr, uint64_t size)
+ {
+ 	unsigned long vaddr;
+@@ -34,7 +34,7 @@ int phytium_memory_pool_alloc(struct phytium_display_private *priv, void **pvadd
+ 	return 0;
+ }
+ 
+-void phytium_memory_pool_free(struct phytium_display_private *priv, void *vaddr, uint64_t size)
++static void phytium_memory_pool_free(struct phytium_display_private *priv, void *vaddr, uint64_t size)
+ {
+ 	if (priv->memory_pool)
+ 		gen_pool_free(priv->memory_pool, (unsigned long)vaddr, size);
+@@ -160,7 +160,7 @@ phytium_gem_prime_import_sg_table(struct drm_device *dev,
+ 	return ERR_PTR(ret);
+ }
+ 
+-int phytium_gem_prime_vmap(struct drm_gem_object *obj, struct iosys_map *map)
++static int phytium_gem_prime_vmap(struct drm_gem_object *obj, struct iosys_map *map)
+ {
+ 	struct phytium_gem_object *phytium_obj = to_phytium_gem_obj(obj);
+ 
+@@ -169,11 +169,11 @@ int phytium_gem_prime_vmap(struct drm_gem_object *obj, struct iosys_map *map)
+ 	return 0;
+ }
+ 
+-void phytium_gem_prime_vunmap(struct drm_gem_object *obj, struct iosys_map *map)
++static void phytium_gem_prime_vunmap(struct drm_gem_object *obj, struct iosys_map *map)
+ {
+ }
+ 
+-int phytium_gem_prime_mmap(struct drm_gem_object *obj, struct vm_area_struct *vma)
++static int phytium_gem_prime_mmap(struct drm_gem_object *obj, struct vm_area_struct *vma)
+ {
+ 	return phytium_gem_mmap_obj(obj, vma);
+ }
+@@ -185,7 +185,7 @@ static void phytium_dma_callback(void *callback_param)
+ 	complete(comp);
+ }
+ 
+-int phytium_dma_transfer(struct drm_device *drm_dev, int dev_to_mem, void *addr,
++static int phytium_dma_transfer(struct drm_device *drm_dev, int dev_to_mem, void *addr,
+ 			 dma_addr_t iova, uint64_t size)
+ {
+ 	struct phytium_display_private *priv = drm_dev->dev_private;
+diff --git a/drivers/gpu/drm/phytium/phytium_panel.c b/drivers/gpu/drm/phytium/phytium_panel.c
+index b4c0795ba..84e2d1c60 100644
+--- a/drivers/gpu/drm/phytium/phytium_panel.c
++++ b/drivers/gpu/drm/phytium/phytium_panel.c
+@@ -232,7 +232,7 @@ void phytium_dp_panel_init_backlight_funcs(struct phytium_dp_device *phytium_dp)
+ 	phytium_dp->panel.panel_power_cycle_delay = 510; /* t11 + t12 */
+ }
+ 
+-void phytium_dp_panel_release_backlight_funcs(struct phytium_dp_device *phytium_dp)
++static void __maybe_unused phytium_dp_panel_release_backlight_funcs(struct phytium_dp_device *phytium_dp)
+ {
+ 	phytium_dp->panel.setup_backlight = NULL;
+ 	phytium_dp->panel.enable_backlight = NULL;
+diff --git a/drivers/gpu/drm/phytium/phytium_pci.c b/drivers/gpu/drm/phytium/phytium_pci.c
+index 698e0388a..2d597538f 100644
+--- a/drivers/gpu/drm/phytium/phytium_pci.c
++++ b/drivers/gpu/drm/phytium/phytium_pci.c
+@@ -21,7 +21,7 @@ int dc_msi_enable;
+ module_param(dc_msi_enable, int, 0644);
+ MODULE_PARM_DESC(dc_msi_enable, "Enable DC msi interrupt (0-disabled; 1-enabled; default-0)");
+ 
+-void phytium_pci_vram_hw_init(struct phytium_display_private *priv)
++static void phytium_pci_vram_hw_init(struct phytium_display_private *priv)
+ {
+ 	struct phytium_pci_private *pci_priv = to_pci_priv(priv);
+ 
+@@ -46,7 +46,7 @@ static bool phytium_pci_host_is_5c01(struct pci_bus *bus)
+ 	return false;
+ }
+ 
+-int phytium_pci_vram_init(struct pci_dev *pdev, struct phytium_display_private *priv)
++static int phytium_pci_vram_init(struct pci_dev *pdev, struct phytium_display_private *priv)
+ {
+ 	int ret = 0;
+ 
+@@ -90,7 +90,7 @@ int phytium_pci_vram_init(struct pci_dev *pdev, struct phytium_display_private *
+ 	return ret;
+ }
+ 
+-void phytium_pci_vram_fini(struct pci_dev *pdev, struct phytium_display_private *priv)
++static void phytium_pci_vram_fini(struct pci_dev *pdev, struct phytium_display_private *priv)
+ {
+ 	if ((priv->support_memory_type == MEMORY_TYPE_VRAM_WC) ||
+ 		(priv->support_memory_type == MEMORY_TYPE_VRAM_DEVICE)) {
+@@ -112,7 +112,7 @@ static bool phytium_pci_dma_chan_filter(struct dma_chan *chan, void *param)
+ 		return false;
+ }
+ 
+-int phytium_pci_dma_init(struct phytium_display_private *priv)
++static int phytium_pci_dma_init(struct phytium_display_private *priv)
+ {
+ 	struct pci_dev *dma_dev, *gpu_dev;
+ 	struct drm_device *drm_dev =  priv->dev;
+@@ -160,7 +160,7 @@ int phytium_pci_dma_init(struct phytium_display_private *priv)
+ 	return ret;
+ }
+ 
+-void phytium_pci_dma_fini(struct phytium_display_private *priv)
++static void phytium_pci_dma_fini(struct phytium_display_private *priv)
+ {
+ 	if (priv->dma_inited)
+ 		dma_release_channel(priv->dma_chan);
+diff --git a/drivers/gpu/drm/phytium/phytium_plane.c b/drivers/gpu/drm/phytium/phytium_plane.c
+index 05b50e7da..985de2a0c 100644
+--- a/drivers/gpu/drm/phytium/phytium_plane.c
++++ b/drivers/gpu/drm/phytium/phytium_plane.c
+@@ -27,7 +27,7 @@
+ #define PHYTIUM_CURS_W_SIZE 32
+ #define PHYTIUM_CURS_H_SIZE 32
+ 
+-void phytium_plane_destroy(struct drm_plane *plane)
++static void phytium_plane_destroy(struct drm_plane *plane)
+ {
+ 	struct phytium_plane *phytium_plane = to_phytium_plane(plane);
+ 
+@@ -68,7 +68,7 @@ phytium_plane_atomic_get_property(struct drm_plane *plane,
+  *
+  * Returns 0 on success, -EINVAL on unrecognized properties
+  */
+-int
++static int
+ phytium_plane_atomic_set_property(struct drm_plane *plane,
+ 					struct drm_plane_state *state,
+ 					struct drm_property *property,
+@@ -78,7 +78,7 @@ phytium_plane_atomic_set_property(struct drm_plane *plane,
+ 	return -EINVAL;
+ }
+ 
+-struct drm_plane_state *
++static struct drm_plane_state *
+ phytium_plane_atomic_duplicate_state(struct drm_plane *plane)
+ {
+ 	struct drm_plane_state *state = NULL;
+@@ -99,7 +99,7 @@ phytium_plane_atomic_duplicate_state(struct drm_plane *plane)
+ 	return state;
+ }
+ 
+-void
++static void
+ phytium_plane_atomic_destroy_state(struct drm_plane *plane, struct drm_plane_state *state)
+ {
+ 	struct phytium_plane_state *phytium_state = to_phytium_plane_state(state);
+@@ -389,14 +389,12 @@ static void phytium_dc_primary_plane_update(struct drm_plane *plane)
+ 	struct phytium_plane *phytium_plane = to_phytium_plane(plane);
+ 	struct drm_framebuffer *fb = plane->state->fb;
+ 	int phys_pipe = phytium_plane->phys_pipe;
+-	int src_x, src_y, crtc_x, crtc_y, crtc_w, crtc_h;
++	int src_x, src_y, crtc_w, crtc_h;
+ 	unsigned long base_offset;
+ 	int config;
+ 
+ 	src_x = plane->state->src_x >> 16;
+ 	src_y = plane->state->src_y >> 16;
+-	crtc_x = plane->state->crtc_x;
+-	crtc_y = plane->state->crtc_y;
+ 	crtc_w = plane->state->crtc_w;
+ 	crtc_h = plane->state->crtc_h;
+ 
+@@ -448,7 +446,6 @@ static void phytium_dc_cursor_plane_update(struct drm_plane *plane)
+ 	struct drm_device *dev = plane->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+ 	struct phytium_plane *phytium_plane = to_phytium_plane(plane);
+-	struct drm_framebuffer *fb = plane->state->fb;
+ 	int phys_pipe = phytium_plane->phys_pipe;
+ 	int config;
+ 	unsigned long iova;
+diff --git a/drivers/gpu/drm/phytium/phytium_platform.c b/drivers/gpu/drm/phytium/phytium_platform.c
+index cdbcb00d3..64afd544c 100644
+--- a/drivers/gpu/drm/phytium/phytium_platform.c
++++ b/drivers/gpu/drm/phytium/phytium_platform.c
+@@ -21,7 +21,7 @@
+ #include "pe220x_dc.h"
+ #include "pe220x_dp.h"
+ 
+-int phytium_platform_carveout_mem_init(struct platform_device *pdev,
++static int phytium_platform_carveout_mem_init(struct platform_device *pdev,
+ 						      struct phytium_display_private *priv)
+ {
+ 	struct device_node *np;
+@@ -78,7 +78,7 @@ int phytium_platform_carveout_mem_init(struct platform_device *pdev,
+ 	return ret;
+ }
+ 
+-void phytium_platform_carveout_mem_fini(struct platform_device *pdev,
++static void phytium_platform_carveout_mem_fini(struct platform_device *pdev,
+ 						       struct phytium_display_private *priv)
+ {
+ 	if (priv->support_memory_type == MEMORY_TYPE_SYSTEM_CARVEOUT) {
+diff --git a/drivers/gpu/drm/phytium/px210_dc.c b/drivers/gpu/drm/phytium/px210_dc.c
+index 6b416fc77..090e9eef0 100644
+--- a/drivers/gpu/drm/phytium/px210_dc.c
++++ b/drivers/gpu/drm/phytium/px210_dc.c
+@@ -12,6 +12,7 @@
+ #include <linux/delay.h>
+ #include "phytium_display_drv.h"
+ #include "px210_reg.h"
++#include "px210_dc.h"
+ #include "phytium_crtc.h"
+ #include "phytium_plane.h"
+ #include "phytium_fb.h"
+diff --git a/drivers/gpu/drm/phytium/px210_dp.c b/drivers/gpu/drm/phytium/px210_dp.c
+index 221607247..eddbc7a6b 100644
+--- a/drivers/gpu/drm/phytium/px210_dp.c
++++ b/drivers/gpu/drm/phytium/px210_dp.c
+@@ -9,6 +9,10 @@
+ #include "phytium_dp.h"
+ #include "px210_dp.h"
+ 
++static bool px210_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp);
++static int px210_dp_hw_reset(struct phytium_dp_device *phytium_dp);
++static uint8_t px210_dp_hw_get_source_lane_count(struct phytium_dp_device *phytium_dp);
++
+ static uint8_t px210_dp_source_lane_count[3] = {4, 4, 1};
+ 
+ /* [reg][ling_rate 1.62->8.1] */
+@@ -849,7 +853,7 @@ static int px210_dp_hw_set_backlight(struct phytium_dp_device *phytium_dp, uint3
+ 	return ret;
+ }
+ 
+-bool px210_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp)
++static bool px210_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -861,7 +865,7 @@ bool px210_dp_hw_spread_is_enable(struct phytium_dp_device *phytium_dp)
+ 	return ((config & DP_SPREAD_ENABLE(port)) ? true:false);
+ }
+ 
+-int px210_dp_hw_reset(struct phytium_dp_device *phytium_dp)
++static int px210_dp_hw_reset(struct phytium_dp_device *phytium_dp)
+ {
+ 	struct drm_device *dev =  phytium_dp->dev;
+ 	struct phytium_display_private *priv = dev->dev_private;
+@@ -894,7 +898,7 @@ int px210_dp_hw_reset(struct phytium_dp_device *phytium_dp)
+ 	return ret;
+ }
+ 
+-uint8_t px210_dp_hw_get_source_lane_count(struct phytium_dp_device *phytium_dp)
++static uint8_t px210_dp_hw_get_source_lane_count(struct phytium_dp_device *phytium_dp)
+ {
+ 	if (source_max_lane_count != 4)
+ 		return source_max_lane_count;
+diff --git a/drivers/input/serio/phytium-ps2.c b/drivers/input/serio/phytium-ps2.c
+index bbdc4b342..7f179e0ac 100644
+--- a/drivers/input/serio/phytium-ps2.c
++++ b/drivers/input/serio/phytium-ps2.c
+@@ -74,7 +74,7 @@ static irqreturn_t phytium_ps2_irq(int irq, void *devid)
+ 	return IRQ_HANDLED;
+ }
+ 
+-int phytium_ps2_write(struct serio *serio, unsigned char val)
++static int phytium_ps2_write(struct serio *serio, unsigned char val)
+ {
+ 	struct phytium_ps2_data *ps2if = serio->port_data;
+ 	unsigned int stat;
+@@ -89,7 +89,7 @@ int phytium_ps2_write(struct serio *serio, unsigned char val)
+ 	return 0;
+ }
+ 
+-int phytium_ps2_open(struct serio *io)
++static int phytium_ps2_open(struct serio *io)
+ {
+ 	struct phytium_ps2_data *ps2if = io->port_data;
+ 
+@@ -101,7 +101,7 @@ int phytium_ps2_open(struct serio *io)
+ 	return 0;
+ }
+ 
+-void phytium_ps2_close(struct serio *io)
++static void phytium_ps2_close(struct serio *io)
+ {
+ 	struct phytium_ps2_data *ps2if = io->port_data;
+ 
+diff --git a/drivers/mtd/nand/raw/phytium_nand.h b/drivers/mtd/nand/raw/phytium_nand.h
+index 6a7a20380..90b9cbab5 100644
+--- a/drivers/mtd/nand/raw/phytium_nand.h
++++ b/drivers/mtd/nand/raw/phytium_nand.h
+@@ -445,5 +445,21 @@ int phytium_nand_suspend(struct phytium_nfc *nfc);
+ int phytium_nand_resume(struct phytium_nfc *nfc);
+ 
+ irqreturn_t phytium_nfc_isr(int irq, void *dev_id);
++int phytium_nfc_prepare_cmd(struct nand_chip *chip,
++			    struct phytium_nfc_op *nfc_op,
++			    enum dma_data_direction direction);
++int phytium_nfc_send_cmd(struct nand_chip *chip,
++			 struct phytium_nfc_op *nfc_op);
++int phytium_nfc_prepare_cmd2(struct nand_chip *chip,
++			     struct phytium_nfc_op *nfc_op,
++			     enum dma_data_direction direction,
++			     u32 cmd_num);
++int phytium_nfc_send_cmd2(struct nand_chip *chip,
++			  struct phytium_nfc_op *nfc_op,
++			  u32 cmd_num);
++int phytium_nfc_wait_op(struct nand_chip *chip,
++			u32 timeout_ms);
++int phytium_nfc_default_data_interface(struct phytium_nfc *nfc);
++int phytium_nfc_init(struct phytium_nfc *nfc);
+ 
+ #endif /* NAND_PHYTIUM_NAND_H */
+diff --git a/drivers/net/ethernet/phytium-pci-vnet/pci-ep-net/pci_epf_vnet.c b/drivers/net/ethernet/phytium-pci-vnet/pci-ep-net/pci_epf_vnet.c
+index a33bd0ea6..ac6a6ae97 100644
+--- a/drivers/net/ethernet/phytium-pci-vnet/pci-ep-net/pci_epf_vnet.c
++++ b/drivers/net/ethernet/phytium-pci-vnet/pci-ep-net/pci_epf_vnet.c
+@@ -805,7 +805,7 @@ static int pci_epf_vnet_rx(struct pci_epf_vnet *vnet, int budget)
+ 	return count;
+ }
+ 
+-int pci_epf_vnet_clean_ep2rc_irq(struct pci_epf_vnet *vnet, int budget)
++static int pci_epf_vnet_clean_ep2rc_irq(struct pci_epf_vnet *vnet, int budget)
+ {
+ 	int ret = 0;
+ 
+@@ -813,7 +813,7 @@ int pci_epf_vnet_clean_ep2rc_irq(struct pci_epf_vnet *vnet, int budget)
+ 	return ret;
+ }
+ 
+-void pci_epf_vnet_set_irq(struct phytium_pcie_ep *priv, struct pci_epf_vnet *vnet)
++static void pci_epf_vnet_set_irq(struct phytium_pcie_ep *priv, struct pci_epf_vnet *vnet)
+ {
+ 	u32 bar1_lo_addr, bar1_hi_addr;
+ 	struct pci_epf *epf = vnet->epf;
+@@ -839,14 +839,14 @@ void pci_epf_vnet_set_irq(struct phytium_pcie_ep *priv, struct pci_epf_vnet *vne
+ 	       PHYTIUM_HPB_REG_NS_MSI_SPI_EN);
+ }
+ 
+-void pci_epf_vnet_enable_irq(struct phytium_pcie_ep *priv)
++static void pci_epf_vnet_enable_irq(struct phytium_pcie_ep *priv)
+ {
+ 	/* Enable interrupt reporting */
+ 	writel(HPB_ERR_EVT_INT_EN, priv->hpb_base +
+ 	       PHYTIUM_HPB_REG_ERR_EVT_INT_EN);
+ }
+ 
+-void pci_epf_vnet_disable_irq(struct phytium_pcie_ep *priv)
++static void pci_epf_vnet_disable_irq(struct phytium_pcie_ep *priv)
+ {
+ 	/* Close interrupt reporting */
+ 	writel(HPB_ERR_EVT_INT_CLR, priv->hpb_base +
+diff --git a/drivers/net/ethernet/phytium/phytmac_main.c b/drivers/net/ethernet/phytium/phytmac_main.c
+index 9e9e62be2..3f5e21091 100644
+--- a/drivers/net/ethernet/phytium/phytmac_main.c
++++ b/drivers/net/ethernet/phytium/phytmac_main.c
+@@ -1894,7 +1894,7 @@ static void phytmac_sgmii_speed_switch(struct phytmac *pdata, int speed)
+ 	return;
+ }
+ 
+-int phytmac_pcs_config(struct phylink_pcs *pcs, unsigned int mode,
++static int phytmac_pcs_config(struct phylink_pcs *pcs, unsigned int mode,
+ 		       phy_interface_t interface,
+ 		       const unsigned long *advertising,
+ 		       bool permit_pause_to_mac)
+@@ -1902,7 +1902,7 @@ int phytmac_pcs_config(struct phylink_pcs *pcs, unsigned int mode,
+ 	return 0;
+ }
+ 
+-void phytmac_pcs_link_up(struct phylink_pcs *pcs, unsigned int mode,
++static void phytmac_pcs_link_up(struct phylink_pcs *pcs, unsigned int mode,
+ 			 phy_interface_t interface, int speed, int duplex)
+ {
+ 	struct phytmac *pdata = container_of(pcs, struct phytmac, phylink_pcs);
+@@ -2055,7 +2055,7 @@ static void phytmac_mac_link_up(struct phylink_config *config,
+ 	netif_tx_wake_all_queues(ndev);
+ }
+ 
+-int phytmac_mdio_register(struct phytmac *pdata)
++static int phytmac_mdio_register(struct phytmac *pdata)
+ {
+ 	struct phytmac_hw_if *hw_if = pdata->hw_if;
+ 	int ret;
+@@ -2633,7 +2633,7 @@ static int phytmac_init(struct phytmac *pdata)
+ 	return 0;
+ }
+ 
+-void phytmac_default_config(struct phytmac *pdata)
++static void phytmac_default_config(struct phytmac *pdata)
+ {
+ 	struct net_device *ndev = pdata->ndev;
+ 
+diff --git a/drivers/perf/phytium/phytium_ddr_pmu.c b/drivers/perf/phytium/phytium_ddr_pmu.c
+index efaa6fa12..bf5e96189 100644
+--- a/drivers/perf/phytium/phytium_ddr_pmu.c
++++ b/drivers/perf/phytium/phytium_ddr_pmu.c
+@@ -374,7 +374,7 @@ struct phytium_ddr_pmu_ops {
+ 	void (*disable_clk)(struct phytium_ddr_pmu *pmu);
+ };
+ 
+-ssize_t phytium_ddr_pmu_format_sysfs_show(struct device *dev,
++static ssize_t phytium_ddr_pmu_format_sysfs_show(struct device *dev,
+ 				  struct device_attribute *attr,
+ 				  char *buf)
+ {
+@@ -385,7 +385,7 @@ ssize_t phytium_ddr_pmu_format_sysfs_show(struct device *dev,
+ 	return sprintf(buf, "%s\n", (char *)eattr->var);
+ }
+ 
+-ssize_t phytium_ddr_pmu_event_sysfs_show(struct device *dev,
++static ssize_t phytium_ddr_pmu_event_sysfs_show(struct device *dev,
+ 				 struct device_attribute *attr,
+ 				 char *page)
+ {
+@@ -984,7 +984,7 @@ static const struct attribute_group *phytium_ddr_pmu_v3_attr_groups[] = {
+ #if IS_ENABLED(CONFIG_ARM_PHYTIUM_DMU_DEVFREQ)
+ extern struct blocking_notifier_head dmu_pmu_notifier_chain;
+ 
+-void phytium_ddr_pmu_v2_notifier_chain_trigger(struct phytium_ddr_pmu *ddr_pmu, int event)
++static void phytium_ddr_pmu_v2_notifier_chain_trigger(struct phytium_ddr_pmu *ddr_pmu, int event)
+ {
+ 	static bool start_flag;
+ 
+@@ -1495,7 +1495,7 @@ static void phytium_ddr_pmu_v3_reset_port_occu_threshold(struct phytium_ddr_pmu
+ 	ddr_pmu->port_occu_thre.rsp_rtq_hight_thre = 0;
+ }
+ 
+-int phytium_ddr_pmu_event_init(struct perf_event *event)
++static int phytium_ddr_pmu_event_init(struct perf_event *event)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 	struct phytium_ddr_pmu *ddr_pmu;
+@@ -1562,7 +1562,7 @@ int phytium_ddr_pmu_event_init(struct perf_event *event)
+ 	return 0;
+ }
+ 
+-void phytium_ddr_pmu_event_update(struct perf_event *event)
++static void phytium_ddr_pmu_event_update(struct perf_event *event)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu = to_phytium_ddr_pmu(event->pmu);
+ 	u64 delta;
+@@ -1574,7 +1574,7 @@ void phytium_ddr_pmu_event_update(struct perf_event *event)
+ 	local64_add(delta, &event->count);
+ }
+ 
+-void phytium_ddr_pmu_event_start(struct perf_event *event, int flags)
++static void phytium_ddr_pmu_event_start(struct perf_event *event, int flags)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 
+@@ -1582,7 +1582,7 @@ void phytium_ddr_pmu_event_start(struct perf_event *event, int flags)
+ 	perf_event_update_userpage(event);
+ }
+ 
+-void phytium_ddr_pmu_event_stop(struct perf_event *event, int flags)
++static void phytium_ddr_pmu_event_stop(struct perf_event *event, int flags)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 
+@@ -1592,7 +1592,7 @@ void phytium_ddr_pmu_event_stop(struct perf_event *event, int flags)
+ 		phytium_ddr_pmu_event_update(event);
+ }
+ 
+-int phytium_ddr_pmu_event_add(struct perf_event *event, int flags)
++static int phytium_ddr_pmu_event_add(struct perf_event *event, int flags)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu = to_phytium_ddr_pmu(event->pmu);
+ 	struct hw_perf_event *hwc = &event->hw;
+@@ -1630,7 +1630,7 @@ int phytium_ddr_pmu_event_add(struct perf_event *event, int flags)
+ 	return 0;
+ }
+ 
+-void phytium_ddr_pmu_event_del(struct perf_event *event, int flags)
++static void phytium_ddr_pmu_event_del(struct perf_event *event, int flags)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu = to_phytium_ddr_pmu(event->pmu);
+ 
+@@ -1654,13 +1654,13 @@ void phytium_ddr_pmu_event_del(struct perf_event *event, int flags)
+ 	}
+ }
+ 
+-void phytium_ddr_pmu_v1_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v1_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	ddr_pmu->ops->clear_all_counters(ddr_pmu);
+ 	ddr_pmu->ops->start_all_counters(ddr_pmu);
+ }
+ 
+-void phytium_ddr_pmu_v2_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v2_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	ddr_pmu->ops->stop_all_counters(ddr_pmu);
+ 	ddr_pmu->ops->clear_all_counters(ddr_pmu);
+@@ -1668,14 +1668,14 @@ void phytium_ddr_pmu_v2_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ 	ddr_pmu->ops->start_all_counters(ddr_pmu);
+ }
+ 
+-void phytium_ddr_pmu_v3_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v3_enable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	ddr_pmu->ops->enable_clk(ddr_pmu);
+ 	ddr_pmu->ops->clear_all_counters(ddr_pmu);
+ 	ddr_pmu->ops->start_all_counters(ddr_pmu);
+ }
+ 
+-void phytium_ddr_pmu_enable(struct pmu *pmu)
++static void phytium_ddr_pmu_enable(struct pmu *pmu)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu = to_phytium_ddr_pmu(pmu);
+ 	int event_added = bitmap_weight(ddr_pmu->pmu_events.used_mask,
+@@ -1697,12 +1697,12 @@ static void phytium_ddr_pmu_v2_disable_axi_cmd_events(struct phytium_ddr_pmu *dd
+ 	writel(0x0, ddr_pmu->base + DDR_PMUV2_AXI_MONITOR_EN);
+ }
+ 
+-void phytium_ddr_pmu_v1_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v1_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	ddr_pmu->ops->stop_all_counters(ddr_pmu);
+ }
+ 
+-void phytium_ddr_pmu_v2_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v2_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	if (ddr_pmu->used_flag) {
+ 		phytium_ddr_pmu_v2_mask_all_irq(ddr_pmu);
+@@ -1710,13 +1710,13 @@ void phytium_ddr_pmu_v2_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ 	}
+ }
+ 
+-void phytium_ddr_pmu_v3_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v3_disable_counters(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	ddr_pmu->ops->stop_all_counters(ddr_pmu);
+ 	phytium_ddr_pmu_v3_snapshot_counters(ddr_pmu);
+ }
+ 
+-void phytium_ddr_pmu_disable(struct pmu *pmu)
++static void phytium_ddr_pmu_disable(struct pmu *pmu)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu = to_phytium_ddr_pmu(pmu);
+ 	int event_added = bitmap_weight(ddr_pmu->pmu_events.used_mask,
+@@ -1726,7 +1726,7 @@ void phytium_ddr_pmu_disable(struct pmu *pmu)
+ 		ddr_pmu->ops->disable_counters(ddr_pmu);
+ }
+ 
+-void phytium_ddr_pmu_v1_reset(struct phytium_ddr_pmu *ddr_pmu)
++static void phytium_ddr_pmu_v1_reset(struct phytium_ddr_pmu *ddr_pmu)
+ {
+ 	ddr_pmu->ops->disable_clk(ddr_pmu);
+ 	ddr_pmu->ops->clear_all_counters(ddr_pmu);
+@@ -2192,7 +2192,7 @@ static struct platform_driver phytium_ddr_pmu_driver = {
+ 	.remove = phytium_ddr_pmu_remove,
+ };
+ 
+-int phytium_ddr_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
++static int phytium_ddr_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu =
+ 		hlist_entry_safe(node, struct phytium_ddr_pmu, node);
+@@ -2215,7 +2215,7 @@ int phytium_ddr_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
+ 	return 0;
+ }
+ 
+-int phytium_ddr_pmu_offline_cpu(unsigned int cpu, struct hlist_node *node)
++static int phytium_ddr_pmu_offline_cpu(unsigned int cpu, struct hlist_node *node)
+ {
+ 	struct phytium_ddr_pmu *ddr_pmu =
+ 		hlist_entry_safe(node, struct phytium_ddr_pmu, node);
+diff --git a/drivers/perf/phytium/phytium_msi_pmu.c b/drivers/perf/phytium/phytium_msi_pmu.c
+index cdffe2efc..af4ef7359 100644
+--- a/drivers/perf/phytium/phytium_msi_pmu.c
++++ b/drivers/perf/phytium/phytium_msi_pmu.c
+@@ -181,7 +181,7 @@ static const unsigned long pcie_dev_msi_mon_opt_bits[] = {
+ 	MISC_PCIE2_MSI_MON_OPT_BIT
+ };
+ 
+-ssize_t phytium_msi_pmu_format_sysfs_show(struct device *dev, struct device_attribute *attr,
++static ssize_t phytium_msi_pmu_format_sysfs_show(struct device *dev, struct device_attribute *attr,
+ 					char *buf)
+ {
+ 	struct dev_ext_attribute *eattr;
+@@ -190,7 +190,7 @@ ssize_t phytium_msi_pmu_format_sysfs_show(struct device *dev, struct device_attr
+ 	return sprintf(buf, "%s\n", (char *)eattr->var);
+ }
+ 
+-ssize_t phytium_msi_pmu_event_sysfs_show(struct device *dev, struct device_attribute *attr,
++static ssize_t phytium_msi_pmu_event_sysfs_show(struct device *dev, struct device_attribute *attr,
+ 					char *page)
+ {
+ 	struct dev_ext_attribute *eattr;
+@@ -297,7 +297,7 @@ static const struct attribute_group *phytium_msi_pmu_attr_groups[] = {
+ 	NULL,
+ };
+ 
+-int phytium_msi_pmu_get_event_type(struct perf_event *event)
++static int phytium_msi_pmu_get_event_type(struct perf_event *event)
+ {
+ 	int idx, event_type;
+ 
+@@ -497,7 +497,7 @@ static void phytium_msi_pmu_reset_timer(struct phytium_msi_pmu *misc_pmu)
+ 	writel(0xFFFFFFFF, misc_pmu->base + MISC_PCIE2_MON_SET_TIME_H);
+ }
+ 
+-void phytium_msi_pmu_clean_event_config(struct phytium_msi_pmu *misc_pmu)
++static void phytium_msi_pmu_clean_event_config(struct phytium_msi_pmu *misc_pmu)
+ {
+ 	misc_pmu->event_cfg.pcie0_by_reqid = -1;
+ 	misc_pmu->event_cfg.pcie1_by_reqid = -1;
+@@ -557,7 +557,7 @@ static void phytium_msi_pmu_unmark_event(struct perf_event *event)
+ 	clear_bit(event_type, misc_pmu->pmu_events.dev_mask);
+ }
+ 
+-int phytium_msi_pmu_event_init(struct perf_event *event)
++static int phytium_msi_pmu_event_init(struct perf_event *event)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 	struct phytium_msi_pmu *misc_pmu;
+@@ -589,7 +589,7 @@ int phytium_msi_pmu_event_init(struct perf_event *event)
+ 	return 0;
+ }
+ 
+-void phytium_msi_pmu_event_update(struct perf_event *event)
++static void phytium_msi_pmu_event_update(struct perf_event *event)
+ {
+ 	struct phytium_msi_pmu *misc_pmu = to_phytium_msi_pmu(event->pmu);
+ 	struct hw_perf_event *hwc = &event->hw;
+@@ -599,7 +599,7 @@ void phytium_msi_pmu_event_update(struct perf_event *event)
+ 	local64_add(delta, &event->count);
+ }
+ 
+-void phytium_msi_pmu_event_start(struct perf_event *event, int flags)
++static void phytium_msi_pmu_event_start(struct perf_event *event, int flags)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 
+@@ -607,7 +607,7 @@ void phytium_msi_pmu_event_start(struct perf_event *event, int flags)
+ 	perf_event_update_userpage(event);
+ }
+ 
+-void phytium_msi_pmu_event_stop(struct perf_event *event, int flags)
++static void phytium_msi_pmu_event_stop(struct perf_event *event, int flags)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 
+@@ -617,7 +617,7 @@ void phytium_msi_pmu_event_stop(struct perf_event *event, int flags)
+ 		phytium_msi_pmu_event_update(event);
+ }
+ 
+-int phytium_msi_pmu_set_event_config(struct phytium_msi_pmu *misc_pmu, int idx)
++static int phytium_msi_pmu_set_event_config(struct phytium_msi_pmu *misc_pmu, int idx)
+ {
+ 	int event_type;
+ 	int dec0, dec1, dec2, dec3;
+@@ -768,7 +768,7 @@ int phytium_msi_pmu_set_event_config(struct phytium_msi_pmu *misc_pmu, int idx)
+ 	return 0;
+ }
+ 
+-void phytium_msi_pmu_reset_event_config(struct phytium_msi_pmu *misc_pmu,
++static void __maybe_unused phytium_msi_pmu_reset_event_config(struct phytium_msi_pmu *misc_pmu,
+ 							unsigned long dev_mask)
+ {
+ 	int idx;
+@@ -825,7 +825,7 @@ void phytium_msi_pmu_reset_event_config(struct phytium_msi_pmu *misc_pmu,
+ 
+ }
+ 
+-int phytium_msi_pmu_event_add(struct perf_event *event, int flags)
++static int phytium_msi_pmu_event_add(struct perf_event *event, int flags)
+ {
+ 	struct phytium_msi_pmu *misc_pmu = to_phytium_msi_pmu(event->pmu);
+ 	struct hw_perf_event *hwc = &event->hw;
+@@ -852,7 +852,7 @@ int phytium_msi_pmu_event_add(struct perf_event *event, int flags)
+ 	return 0;
+ }
+ 
+-void phytium_msi_pmu_event_del(struct perf_event *event, int flags)
++static void phytium_msi_pmu_event_del(struct perf_event *event, int flags)
+ {
+ 	struct phytium_msi_pmu *misc_pmu = to_phytium_msi_pmu(event->pmu);
+ 	struct hw_perf_event *hwc = &event->hw;
+@@ -870,7 +870,7 @@ void phytium_msi_pmu_event_del(struct perf_event *event, int flags)
+ 	misc_pmu->pmu_events.hw_events[hwc->idx] = NULL;
+ }
+ 
+-void phytium_msi_pmu_enable(struct pmu *pmu)
++static void phytium_msi_pmu_enable(struct pmu *pmu)
+ {
+ 	struct phytium_msi_pmu *misc_pmu = to_phytium_msi_pmu(pmu);
+ 	int event_added = bitmap_weight(misc_pmu->pmu_events.used_mask, PHYTIUM_MISC_MAX_COUNTERS);
+@@ -881,7 +881,7 @@ void phytium_msi_pmu_enable(struct pmu *pmu)
+ 	}
+ }
+ 
+-void phytium_msi_pmu_disable(struct pmu *pmu)
++static void phytium_msi_pmu_disable(struct pmu *pmu)
+ {
+ 	struct phytium_msi_pmu *misc_pmu = to_phytium_msi_pmu(pmu);
+ 	int event_added = bitmap_weight(misc_pmu->pmu_events.used_mask, PHYTIUM_MISC_MAX_COUNTERS);
+@@ -915,7 +915,7 @@ static int phytium_msi_pmu_version(struct platform_device *pdev,
+ 	return 0;
+ }
+ 
+-bool is_interrupt_state(unsigned long now_state)
++static bool is_interrupt_state(unsigned long now_state)
+ {
+ 	const int shifts[] = {0, 4, 8};
+ 
+@@ -1118,7 +1118,7 @@ static struct platform_driver phytium_msi_pmu_driver = {
+ 	.remove = phytium_msi_pmu_remove,
+ };
+ 
+-int phytium_msi_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
++static int phytium_msi_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
+ {
+ 	struct phytium_msi_pmu *misc_pmu =
+ 		hlist_entry_safe(node, struct phytium_msi_pmu, node);
+@@ -1140,7 +1140,7 @@ int phytium_msi_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
+ 	return 0;
+ }
+ 
+-int phytium_msi_pmu_offline_cpu(unsigned int cpu, struct hlist_node *node)
++static int phytium_msi_pmu_offline_cpu(unsigned int cpu, struct hlist_node *node)
+ {
+ 	struct phytium_msi_pmu *misc_pmu = hlist_entry_safe(node,
+ 							struct phytium_msi_pmu, node);
+diff --git a/drivers/perf/phytium/phytium_pcie_link_pmu.c b/drivers/perf/phytium/phytium_pcie_link_pmu.c
+index 85068e508..70a908daa 100644
+--- a/drivers/perf/phytium/phytium_pcie_link_pmu.c
++++ b/drivers/perf/phytium/phytium_pcie_link_pmu.c
+@@ -305,7 +305,7 @@ static const u32 pcie_link_counter_reg_offset[] = {
+ 	REG_BUFFER_USAGE_LN15
+ };
+ 
+-ssize_t phytium_pcie_link_pmu_format_sysfs_show(struct device *dev,
++static ssize_t phytium_pcie_link_pmu_format_sysfs_show(struct device *dev,
+ 	struct device_attribute *attr,
+ 	char *buf)
+ {
+@@ -316,7 +316,7 @@ ssize_t phytium_pcie_link_pmu_format_sysfs_show(struct device *dev,
+ 	return sprintf(buf, "%s\n", (char *)eattr->var);
+ }
+ 
+-ssize_t phytium_pcie_link_pmu_event_sysfs_show(struct device *dev,
++static ssize_t phytium_pcie_link_pmu_event_sysfs_show(struct device *dev,
+ 	struct device_attribute *attr,
+ 	char *page)
+ {
+@@ -704,7 +704,7 @@ static void phytium_pcie_link_pmu_set_reg_err_sig(struct phytium_pcie_link_pmu *
+ 	writel(val, pcie_link_pmu->base + REG_ERRO_SIG_SEL);
+ }
+ 
+-int phytium_pcie_link_pmu_event_init(struct perf_event *event)
++static int phytium_pcie_link_pmu_event_init(struct perf_event *event)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu;
+@@ -733,7 +733,7 @@ int phytium_pcie_link_pmu_event_init(struct perf_event *event)
+ 	return 0;
+ }
+ 
+-void phytium_pcie_link_pmu_event_update(struct perf_event *event)
++static void phytium_pcie_link_pmu_event_update(struct perf_event *event)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu = to_phytium_pcie_link_pmu(event->pmu);
+ 	u64 delta;
+@@ -742,7 +742,7 @@ void phytium_pcie_link_pmu_event_update(struct perf_event *event)
+ 	local64_add(delta, &event->count);
+ }
+ 
+-void phytium_pcie_link_pmu_event_start(struct perf_event *event, int flags)
++static void phytium_pcie_link_pmu_event_start(struct perf_event *event, int flags)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 
+@@ -750,7 +750,7 @@ void phytium_pcie_link_pmu_event_start(struct perf_event *event, int flags)
+ 	perf_event_update_userpage(event);
+ }
+ 
+-void phytium_pcie_link_pmu_event_stop(struct perf_event *event, int flags)
++static void phytium_pcie_link_pmu_event_stop(struct perf_event *event, int flags)
+ {
+ 	struct hw_perf_event *hwc = &event->hw;
+ 
+@@ -760,7 +760,7 @@ void phytium_pcie_link_pmu_event_stop(struct perf_event *event, int flags)
+ 		phytium_pcie_link_pmu_event_update(event);
+ }
+ 
+-int phytium_pcie_link_pmu_event_add(struct perf_event *event, int flags)
++static int phytium_pcie_link_pmu_event_add(struct perf_event *event, int flags)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu = to_phytium_pcie_link_pmu(event->pmu);
+ 	struct hw_perf_event *hwc = &event->hw;
+@@ -796,7 +796,7 @@ int phytium_pcie_link_pmu_event_add(struct perf_event *event, int flags)
+ 	return 0;
+ }
+ 
+-void phytium_pcie_link_pmu_event_del(struct perf_event *event, int flags)
++static void phytium_pcie_link_pmu_event_del(struct perf_event *event, int flags)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu = to_phytium_pcie_link_pmu(event->pmu);
+ 	struct hw_perf_event *hwc = &event->hw;
+@@ -814,7 +814,7 @@ void phytium_pcie_link_pmu_event_del(struct perf_event *event, int flags)
+ 	pcie_link_pmu->pmu_events.hw_events[hwc->idx] = NULL;
+ }
+ 
+-void phytium_pcie_link_pmu_enable(struct pmu *pmu)
++static void phytium_pcie_link_pmu_enable(struct pmu *pmu)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu = to_phytium_pcie_link_pmu(pmu);
+ 	int event_added = 0;
+@@ -828,7 +828,7 @@ void phytium_pcie_link_pmu_enable(struct pmu *pmu)
+ 	}
+ }
+ 
+-void phytium_pcie_link_pmu_disable(struct pmu *pmu)
++static void phytium_pcie_link_pmu_disable(struct pmu *pmu)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu = to_phytium_pcie_link_pmu(pmu);
+ 	int event_added = 0;
+@@ -995,7 +995,7 @@ static struct platform_driver phytium_pcie_link_pmu_driver = {
+ 	.remove = phytium_pcie_link_pmu_remove,
+ };
+ 
+-int phytium_pcie_link_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
++static int phytium_pcie_link_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu =
+ 		hlist_entry_safe(node, struct phytium_pcie_link_pmu, node);
+@@ -1017,7 +1017,7 @@ int phytium_pcie_link_pmu_online_cpu(unsigned int cpu, struct hlist_node *node)
+ 	return 0;
+ }
+ 
+-int phytium_pcie_link_pmu_offline_cpu(unsigned int cpu, struct hlist_node *node)
++static int phytium_pcie_link_pmu_offline_cpu(unsigned int cpu, struct hlist_node *node)
+ {
+ 	struct phytium_pcie_link_pmu *pcie_link_pmu =
+ 		hlist_entry_safe(node, struct phytium_pcie_link_pmu, node);
+diff --git a/drivers/staging/phytium-npu/phytium_npu_common.c b/drivers/staging/phytium-npu/phytium_npu_common.c
+index 2101bf3d8..ab6d73f1c 100644
+--- a/drivers/staging/phytium-npu/phytium_npu_common.c
++++ b/drivers/staging/phytium-npu/phytium_npu_common.c
+@@ -228,7 +228,7 @@ static void _phytium_npu_get_voltage_acpi(struct phytium_npu_dev *npudev, int *v
+ 		*voltage = (int)rv;
+ }
+ 
+-void _phytium_npu_voltage_read(struct phytium_npu_dev *npudev)
++static void _phytium_npu_voltage_read(struct phytium_npu_dev *npudev)
+ {
+ 	if (!npudev->voltage_val)
+ 		_phytium_npu_get_voltage_acpi(npudev, &npudev->voltage_val);
+diff --git a/drivers/staging/phytium-npu/phytium_npu_dev.c b/drivers/staging/phytium-npu/phytium_npu_dev.c
+index bb6952214..bfa248f6a 100644
+--- a/drivers/staging/phytium-npu/phytium_npu_dev.c
++++ b/drivers/staging/phytium-npu/phytium_npu_dev.c
+@@ -143,7 +143,7 @@ void phytium_npu_config_hl_wdt(struct phytium_npu_dev *npudev)
+ 	REGWRITE64(npudev, NPU_SYS_HWDT, 0);
+ }
+ 
+-void phytium_npu_config_mem_wdt(struct phytium_npu_dev *npudev)
++static void __maybe_unused phytium_npu_config_mem_wdt(struct phytium_npu_dev *npudev)
+ {
+ 	//monitor the event for memory access. same to hl wdt mode
+ 	REGWRITE64(npudev, NPU_SYS_MEM_WDT_CM, NPU_MEM_WDT_CYCLES);
+diff --git a/drivers/staging/phytium-npu/phytium_npu_mm_mmu.c b/drivers/staging/phytium-npu/phytium_npu_mm_mmu.c
+index 62d8bcafe..3432854cd 100644
+--- a/drivers/staging/phytium-npu/phytium_npu_mm_mmu.c
++++ b/drivers/staging/phytium-npu/phytium_npu_mm_mmu.c
+@@ -601,9 +601,10 @@ static int phytium_npu_mmu_map_sg(struct phytium_npu_session *sess, struct npu_m
+ 		phys_addr = sg_dma_address(sg);
+ 		len = sg_dma_len(sg);
+ 
+-		if (!PAGE_ALIGNED(phys_addr) || !PAGE_ALIGNED(len))
++		if (!PAGE_ALIGNED(phys_addr) || !PAGE_ALIGNED(len)) {
+ 			PRDEBUG("%s:ERROR addr %llx or len %x is not page aligned!\n",
+ 				__func__, phys_addr, len);
++		}
+ 
+ 		num_pages = len / PHYT_MMU_ALLOC_PAGE_SIZE;
+ 		for (j = 0; j < num_pages; j++) {
+diff --git a/drivers/staging/phytium-npu/phytium_npu_workqueue.c b/drivers/staging/phytium-npu/phytium_npu_workqueue.c
+index a12778a86..b53f6e7cb 100644
+--- a/drivers/staging/phytium-npu/phytium_npu_workqueue.c
++++ b/drivers/staging/phytium-npu/phytium_npu_workqueue.c
+@@ -108,7 +108,7 @@ int phytium_npu_update_activated_stream_4_err_mmu(struct phytium_npu_dev *npu)
+ 	return processing;
+ }
+ 
+-int phytium_npu_try_activate_stream(struct phytium_npu_dev *npu,
++static int phytium_npu_try_activate_stream(struct phytium_npu_dev *npu,
+ 				    struct phytium_npu_session *sess,
+ 							struct phytium_npu_stream *stream)
+ {
+diff --git a/drivers/tty/serial/phytium-uart-v2.h b/drivers/tty/serial/phytium-uart-v2.h
+index 62025326f..16cec36b8 100644
+--- a/drivers/tty/serial/phytium-uart-v2.h
++++ b/drivers/tty/serial/phytium-uart-v2.h
+@@ -164,7 +164,7 @@ enum phytuart_set_subid {
+ };
+ 
+ /* for trans subid to hex */
+-uint8_t getHexValue(enum phytuart_set_subid cmd)
++static uint8_t getHexValue(enum phytuart_set_subid cmd)
+ {
+ 	return (uint8_t)cmd;
+ }
+diff --git a/drivers/tty/serial/phytium-uart.c b/drivers/tty/serial/phytium-uart.c
+index b7d83c0c8..21493dfa6 100644
+--- a/drivers/tty/serial/phytium-uart.c
++++ b/drivers/tty/serial/phytium-uart.c
+@@ -770,7 +770,7 @@ static struct uart_driver phytium_uart = {
+ 	.nr		= UART_NR,
+ };
+ 
+-void phytium_unregister_port(struct phytium_uart_port *pup)
++static void phytium_unregister_port(struct phytium_uart_port *pup)
+ {
+ 	int i;
+ 	bool busy = false;
+diff --git a/drivers/usb/phytium/dma.c b/drivers/usb/phytium/dma.c
+index ae734df3e..dc8b04744 100644
+--- a/drivers/usb/phytium/dma.c
++++ b/drivers/usb/phytium/dma.c
+@@ -40,7 +40,7 @@
+ 	trb.ctrl = 0; }
+ 
+ 
+-uint32_t divRoundUp(uint32_t divident, uint32_t divisor)
++static uint32_t divRoundUp(uint32_t divident, uint32_t divisor)
+ {
+ 	return divisor ? ((divident + divisor - 1) / divisor) : 0;
+ }
+@@ -749,7 +749,7 @@ static void phytium_dma_setParentPriv(struct DMA_CONTROLLER *priv, void *parent)
+ 	priv->parent = parent;
+ }
+ 
+-void phytium_dma_controllerReset(struct DMA_CONTROLLER *priv)
++static void phytium_dma_controllerReset(struct DMA_CONTROLLER *priv)
+ {
+ 	uint32_t conf;
+ 
+@@ -763,7 +763,7 @@ void phytium_dma_controllerReset(struct DMA_CONTROLLER *priv)
+ 	priv->resubmit = true;
+ }
+ 
+-void phytium_dma_setHostMode(struct DMA_CONTROLLER *priv)
++static void phytium_dma_setHostMode(struct DMA_CONTROLLER *priv)
+ {
+ 	if (!priv)
+ 		return;
+diff --git a/drivers/usb/phytium/gadget.c b/drivers/usb/phytium/gadget.c
+index db33e6a19..55861172d 100644
+--- a/drivers/usb/phytium/gadget.c
++++ b/drivers/usb/phytium/gadget.c
+@@ -73,7 +73,7 @@ static inline struct GADGET_REQ *gadgetGetNextEp0Req(struct GADGET_CTRL *priv)
+ 	return listToGadgetRequest(queue->next);
+ }
+ 
+-void gadget_giveback(struct phytium_ep *phy_ep, struct usb_request *usb_req, int status)
++static void gadget_giveback(struct phytium_ep *phy_ep, struct usb_request *usb_req, int status)
+ {
+ 	struct phytium_request	*phy_req;
+ 	struct phytium_cusb	*config;
+@@ -1283,7 +1283,7 @@ static void gadgetEpXDataCallback(struct GADGET_CTRL *priv, uint8_t epNum, uint8
+ 	}
+ }
+ 
+-void gadget_CallbackTransfer(void *priv, uint8_t epNum, uint8_t epDir, bool resubmit)
++static void gadget_CallbackTransfer(void *priv, uint8_t epNum, uint8_t epDir, bool resubmit)
+ {
+ 	if (!epNum)
+ 		gadgetEp0Irq(priv);
+@@ -1918,7 +1918,7 @@ static void gadgetSetup(struct GADGET_CTRL *priv)
+ 	phytium_write8(&priv->regs->endprst, ENDPRST_FIFORST | ENDPRST_TOGRST);
+ 	priv->isReady = 1;
+ }
+-int32_t gadgetInit(struct GADGET_CTRL *priv, struct GADGET_CFG *config,
++static int32_t gadgetInit(struct GADGET_CTRL *priv, struct GADGET_CFG *config,
+ 		struct GADGET_CALLBACKS *callbacks, struct device *pdev)
+ {
+ 	struct DMA_SYSREQ dmaSysReq;
+@@ -2243,19 +2243,19 @@ static int phytium_gadget_set_default_cfg(struct phytium_cusb *config)
+ 	return 0;
+ }
+ 
+-void gadget_callback_connect(struct GADGET_CTRL *priv)
++static void gadget_callback_connect(struct GADGET_CTRL *priv)
+ {
+ 	if (!priv)
+ 		return;
+ }
+ 
+-void gadget_callback_disconnect(struct GADGET_CTRL *priv)
++static void gadget_callback_disconnect(struct GADGET_CTRL *priv)
+ {
+ 	if (!priv)
+ 		return;
+ }
+ 
+-int32_t gadget_callback_setup(struct GADGET_CTRL *priv, struct usb_ctrlrequest *ctrl)
++static int32_t gadget_callback_setup(struct GADGET_CTRL *priv, struct usb_ctrlrequest *ctrl)
+ {
+ 	struct phytium_cusb *config;
+ 	int ret = 0;
+@@ -2288,7 +2288,7 @@ int32_t gadget_callback_setup(struct GADGET_CTRL *priv, struct usb_ctrlrequest *
+ 	return 0;
+ }
+ 
+-void *gadget_callback_usbRequestMemAlloc(struct GADGET_CTRL *priv, u32 size)
++static void *gadget_callback_usbRequestMemAlloc(struct GADGET_CTRL *priv, u32 size)
+ {
+ 	struct GADGET_REQ *gadget_req = NULL;
+ 
+@@ -2299,7 +2299,7 @@ void *gadget_callback_usbRequestMemAlloc(struct GADGET_CTRL *priv, u32 size)
+ 	return gadget_req;
+ }
+ 
+-void gadget_callback_usbRequestMemFree(struct GADGET_CTRL *priv, void *usbReq)
++static void gadget_callback_usbRequestMemFree(struct GADGET_CTRL *priv, void *usbReq)
+ {
+ 	if (!usbReq)
+ 		return;
+@@ -2416,7 +2416,7 @@ static int gadget_setup(struct phytium_cusb *config)
+ 	return ret;
+ }
+ 
+-int phytium_gadget_reinit(struct phytium_cusb *config)
++static int phytium_gadget_reinit(struct phytium_cusb *config)
+ {
+ 	struct GADGET_CTRL *ctrl;
+ 
+diff --git a/drivers/usb/phytium/host.c b/drivers/usb/phytium/host.c
+index 25cad697b..dc6d94d3d 100644
+--- a/drivers/usb/phytium/host.c
++++ b/drivers/usb/phytium/host.c
+@@ -1839,7 +1839,7 @@ static uint32_t initEndpoints(struct HOST_CTRL *priv)
+ 	return 0;
+ }
+ 
+-int32_t hostInit(struct HOST_CTRL *priv, struct HOST_CFG *config,
++static int32_t hostInit(struct HOST_CTRL *priv, struct HOST_CFG *config,
+ 		struct HOST_CALLBACKS *callbacks, struct device *pdev, bool isVhubHost)
+ {
+ 	int index;
+@@ -1910,11 +1910,11 @@ int32_t hostInit(struct HOST_CTRL *priv, struct HOST_CFG *config,
+ 	return 0;
+ }
+ 
+-void hostDestroy(struct HOST_CTRL *priv)
++static void hostDestroy(struct HOST_CTRL *priv)
+ {
+ }
+ 
+-void hostStart(struct HOST_CTRL *priv)
++static void hostStart(struct HOST_CTRL *priv)
+ {
+ 	uint8_t otgstate, usbien;
+ 
+@@ -1945,7 +1945,7 @@ void hostStart(struct HOST_CTRL *priv)
+ 			OTGIRQ_VBUSERRIRQ | OTGIRQ_SRPDETIRQ);
+ }
+ 
+-void hostStop(struct HOST_CTRL *priv)
++static void hostStop(struct HOST_CTRL *priv)
+ {
+ 	if (!priv)
+ 		return;
+@@ -2001,7 +2001,7 @@ static void handleReset(struct HOST_CTRL *priv)
+ 	}
+ }
+ 
+-void hostIsr(struct HOST_CTRL *priv)
++static void hostIsr(struct HOST_CTRL *priv)
+ {
+ 	uint8_t usbirq, usbien;
+ 
+@@ -2039,12 +2039,12 @@ void hostIsr(struct HOST_CTRL *priv)
+ 	priv->dmaDrv->dma_isr(priv->dmaController);
+ }
+ 
+-int32_t hostEpDisable(struct HOST_CTRL *priv, struct HOST_EP *ep)
++static int32_t hostEpDisable(struct HOST_CTRL *priv, struct HOST_EP *ep)
+ {
+ 	return 0;
+ }
+ 
+-unsigned int get_endpoint_interval(struct usb_endpoint_descriptor desc,
++static unsigned int get_endpoint_interval(struct usb_endpoint_descriptor desc,
+ 		int speed)
+ {
+ 	unsigned int interval = 0;
+@@ -2099,7 +2099,7 @@ unsigned int get_endpoint_interval(struct usb_endpoint_descriptor desc,
+ 	return interval;
+ }
+ 
+-int32_t hostReqQueue(struct HOST_CTRL *priv, struct HOST_REQ *req)
++static int32_t hostReqQueue(struct HOST_CTRL *priv, struct HOST_REQ *req)
+ {
+ 	struct HOST_EP_PRIV *hostEpPriv;
+ 	struct list_head *hEpQueue = NULL;
+@@ -2212,7 +2212,7 @@ static int abortActuallyUsbRequest(struct HOST_CTRL *priv,
+ 	return 0;
+ }
+ 
+-int32_t hostReqDequeue(struct HOST_CTRL *priv, struct HOST_REQ *req, uint32_t status)
++static int32_t hostReqDequeue(struct HOST_CTRL *priv, struct HOST_REQ *req, uint32_t status)
+ {
+ 	struct HOST_EP *usbEp;
+ 	struct HOST_EP_PRIV *usbEpPriv;
+@@ -2247,17 +2247,17 @@ int32_t hostReqDequeue(struct HOST_CTRL *priv, struct HOST_REQ *req, uint32_t st
+ 	return ret;
+ }
+ 
+-int32_t hostVHubStatusData(struct HOST_CTRL *priv, uint8_t *status)
++static int32_t hostVHubStatusData(struct HOST_CTRL *priv, uint8_t *status)
+ {
+ 	return 0;
+ }
+ 
+-int32_t hostGetDevicePD(struct HOST_CTRL *priv)
++static int32_t hostGetDevicePD(struct HOST_CTRL *priv)
+ {
+ 	return 0;
+ }
+ 
+-int32_t hostGetPrivateDataSize(struct HOST_CTRL *priv)
++static int32_t hostGetPrivateDataSize(struct HOST_CTRL *priv)
+ {
+ 	if (!priv)
+ 		return 0;
+@@ -2530,7 +2530,7 @@ static int hc_hub_control(struct usb_hcd *hcd, u16 typeReq, u16 wValue,
+ 	return retval;
+ }
+ 
+-int32_t hostVHubControl(struct HOST_CTRL *priv, struct usb_ctrlrequest *setup, uint8_t *buff)
++static int32_t hostVHubControl(struct HOST_CTRL *priv, struct usb_ctrlrequest *setup, uint8_t *buff)
+ {
+ 	uint16_t request;
+ 	uint32_t retval = 0;
+diff --git a/drivers/usb/phytium_usb_v2/ring.c b/drivers/usb/phytium_usb_v2/ring.c
+index 3f891461a..43f48426a 100644
+--- a/drivers/usb/phytium_usb_v2/ring.c
++++ b/drivers/usb/phytium_usb_v2/ring.c
+@@ -209,7 +209,7 @@ void gadget_ring_cmd_db(struct phytium_device *pdev)
+ 	writel(DB_VALUE_CMD, &pdev->dba->cmd_db);
+ }
+ 
+-void gadget_queue_stop_endpoint(struct phytium_device *pdev, unsigned int ep_indx)
++static void gadget_queue_stop_endpoint(struct phytium_device *pdev, unsigned int ep_indx)
+ {
+ 	gadget_queue_command(pdev, 0, 0, 0, SLOT_ID_FOR_TRB(pdev->slot_id) |
+ 		EP_ID_FOR_TRB(ep_indx) | TRB_TYPE(TRB_STOP_RING));
+@@ -234,7 +234,7 @@ int gadget_cmd_stop_ep(struct phytium_device *pdev, struct gadget_ep *pep)
+ 	return ret;
+ }
+ 
+-void gadget_queue_flush_endpoint(struct phytium_device *pdev, unsigned int ep_index)
++static void gadget_queue_flush_endpoint(struct phytium_device *pdev, unsigned int ep_index)
+ {
+ 	gadget_queue_command(pdev, 0, 0, 0, TRB_TYPE(TRB_FLUSH_ENDPOINT) |
+ 			SLOT_ID_FOR_TRB(pdev->slot_id) | EP_ID_FOR_TRB(ep_index));
+@@ -527,7 +527,7 @@ void gadget_ring_doorbell_for_active_rings(struct phytium_device *pdev,
+ 	}
+ }
+ 
+-void gadget_queue_new_dequeue_state(struct phytium_device *pdev,
++static void gadget_queue_new_dequeue_state(struct phytium_device *pdev,
+ 	struct gadget_ep *pep, struct gadget_dequeue_state *deq_state)
+ {
+ 	u32 trb_stream_id = STREAM_ID_FOR_TRB(deq_state->stream_id);
+@@ -764,7 +764,7 @@ static int gadget_update_port_id(struct phytium_device *pdev, u32 port_id)
+ 	return 0;
+ }
+ 
+-void gadget_force_header_wakeup(struct phytium_device *pdev, int intf_num)
++static void gadget_force_header_wakeup(struct phytium_device *pdev, int intf_num)
+ {
+ 	u32 lo, mid;
+ 
+@@ -1551,7 +1551,7 @@ static int gadget_ep0_std_request(struct phytium_device *pdev, struct usb_ctrlre
+ 	return ret;
+ }
+ 
+-int gadget_status_stage(struct phytium_device *pdev)
++static int gadget_status_stage(struct phytium_device *pdev)
+ {
+ 	pdev->ep0_stage = GADGET_STATUS_STAGE;
+ 	pdev->ep0_preq.request.length = 0;
+diff --git a/sound/soc/codecs/phytium-codec-v2.c b/sound/soc/codecs/phytium-codec-v2.c
+index b34b48ef9..4aa921318 100644
+--- a/sound/soc/codecs/phytium-codec-v2.c
++++ b/sound/soc/codecs/phytium-codec-v2.c
+@@ -122,7 +122,7 @@ static void phyt_codec_show_status(uint8_t status)
+ 	}
+ }
+ 
+-int phyt_codec_msg_set_cmd(struct phytium_codec *priv)
++static int phyt_codec_msg_set_cmd(struct phytium_codec *priv)
+ {
+ 	struct phytcodec_cmd *ans_msg;
+ 	int timeout = 5000, ret = 0;
+@@ -567,7 +567,7 @@ static const struct regmap_config phyt_codec_regmap_config = {
+ 	.cache_type = REGCACHE_NONE,
+ };
+ 
+-void phyt_enable_debug(struct phytium_codec *priv)
++static void __maybe_unused phyt_enable_debug(struct phytium_codec *priv)
+ {
+ 	u32 reg;
+ 
+@@ -576,7 +576,7 @@ void phyt_enable_debug(struct phytium_codec *priv)
+ 		PHYTIUM_CODEC_DEBUG, reg | PHYTIUM_CODEC_DEBUG_ENABLE);
+ }
+ 
+-void phyt_disable_debug(struct phytium_codec *priv)
++static void phyt_disable_debug(struct phytium_codec *priv)
+ {
+ 	u32 reg;
+ 
+@@ -585,7 +585,7 @@ void phyt_disable_debug(struct phytium_codec *priv)
+ 	phyt_writel_reg(priv->regfile_base, PHYTIUM_CODEC_DEBUG, reg);
+ }
+ 
+-void phyt_enable_alive(struct phytium_codec *priv)
++static void __maybe_unused phyt_enable_alive(struct phytium_codec *priv)
+ {
+ 	u32 reg;
+ 
+@@ -594,7 +594,7 @@ void phyt_enable_alive(struct phytium_codec *priv)
+ 		PHYTIUM_CODEC_DEBUG, reg | PHYTIUM_CODEC_ALIVE_ENABLE);
+ }
+ 
+-void phyt_disable_alive(struct phytium_codec *priv)
++static void phyt_disable_alive(struct phytium_codec *priv)
+ {
+ 	u32 reg;
+ 
+@@ -603,7 +603,7 @@ void phyt_disable_alive(struct phytium_codec *priv)
+ 	phyt_writel_reg(priv->regfile_base, PHYTIUM_CODEC_DEBUG, reg);
+ }
+ 
+-void phyt_heartbeat(struct phytium_codec *priv)
++static void phyt_heartbeat(struct phytium_codec *priv)
+ {
+ 	u32 reg;
+ 
+diff --git a/sound/soc/phytium/phytium-i2s-v2.c b/sound/soc/phytium/phytium-i2s-v2.c
+index e07390574..6436ab820 100644
+--- a/sound/soc/phytium/phytium-i2s-v2.c
++++ b/sound/soc/phytium/phytium-i2s-v2.c
+@@ -834,7 +834,7 @@ static void phyt_i2s_timer_handler(struct timer_list *timer)
+ 	mod_timer(&priv->timer, jiffies + msecs_to_jiffies(2000));
+ }
+ 
+-void phyt_i2s_show_log(struct phytium_i2s *priv)
++static void phyt_i2s_show_log(struct phytium_i2s *priv)
+ {
+ 	u32 reg, len;
+ 	u8 *plog;
+@@ -862,7 +862,7 @@ void phyt_i2s_show_log(struct phytium_i2s *priv)
+ 	phyt_writel_reg(priv->regfile_base, PHYTIUM_REGFILE_DEBUG, reg);
+ }
+ 
+-int phyt_i2s_init_log(struct phytium_i2s *priv)
++static int phyt_i2s_init_log(struct phytium_i2s *priv)
+ {
+ 	u32 reg;
+ 	u64 phy_addr;
+diff --git a/sound/soc/phytium/phytium_i2s.c b/sound/soc/phytium/phytium_i2s.c
+index c0f7afd5a..d6e50ce87 100644
+--- a/sound/soc/phytium/phytium_i2s.c
++++ b/sound/soc/phytium/phytium_i2s.c
+@@ -111,7 +111,7 @@ static void stream_update(struct i2sc_bus *bus, struct i2s_stream *s)
+ 	}
+ }
+ 
+-int snd_i2s_bus_handle_stream_irq(struct i2sc_bus *bus, unsigned int status,
++static int snd_i2s_bus_handle_stream_irq(struct i2sc_bus *bus, unsigned int status,
+ 				  void (*ack)(struct i2sc_bus *, struct i2s_stream *))
+ {
+ 	struct i2s_stream *azx_dev;
+@@ -137,7 +137,7 @@ int snd_i2s_bus_handle_stream_irq(struct i2sc_bus *bus, unsigned int status,
+ 	return handled;
+ }
+ 
+-irqreturn_t azx_i2s_interrupt(int irq, void *dev_id)
++static irqreturn_t azx_i2s_interrupt(int irq, void *dev_id)
+ {
+ 	struct azx *chip = dev_id;
+ 	struct i2sc_bus *bus = azx_bus(chip);
+@@ -167,7 +167,7 @@ irqreturn_t azx_i2s_interrupt(int irq, void *dev_id)
+ 	return IRQ_RETVAL(handled);
+ }
+ 
+-int azx_i2s_enable_gpio(struct i2s_phytium *i2s)
++static int azx_i2s_enable_gpio(struct i2s_phytium *i2s)
+ {
+ 	u32 val;
+ 
+@@ -220,7 +220,7 @@ static void i2s_gpio_jack_work(struct work_struct *work)
+ 	i2s_write_reg(i2s->regs_gpio, I2S_GPIO_INT_POLARITY, val);
+ }
+ 
+-irqreturn_t azx_i2s_gpio_interrupt(int irq, void *dev_id)
++static irqreturn_t azx_i2s_gpio_interrupt(int irq, void *dev_id)
+ {
+ 	struct azx *chip = dev_id;
+ 	struct i2s_phytium *i2s = container_of(chip, struct i2s_phytium, chip);
+@@ -562,7 +562,7 @@ static struct snd_pcm_hardware phytium_pcm_hardware = {
+ 	.fifo_size = 16,
+ };
+ 
+-struct i2s_stream *snd_i2s_stream_assign(struct i2sc_bus *bus,
++static struct i2s_stream *snd_i2s_stream_assign(struct i2sc_bus *bus,
+ 					 struct snd_pcm_substream *substream)
+ {
+ 	struct i2s_stream *azx_dev;
+@@ -753,7 +753,7 @@ static int setup_bdle(struct i2sc_bus *bus,
+ 	return ofs;
+ }
+ 
+-int snd_i2s_stream_setup_periods(struct i2s_stream *azx_dev)
++static int snd_i2s_stream_setup_periods(struct i2s_stream *azx_dev)
+ {
+ 	struct i2sc_bus *bus = azx_dev->bus;
+ 	struct snd_pcm_substream *substream = azx_dev->substream;
+@@ -821,7 +821,7 @@ int snd_i2s_stream_setup_periods(struct i2s_stream *azx_dev)
+ 	return -EINVAL;
+ }
+ 
+-int snd_i2s_stream_set_params(struct i2s_stream *azx_dev,
++static int snd_i2s_stream_set_params(struct i2s_stream *azx_dev,
+ 			      unsigned int format_val)
+ {
+ 	unsigned int bufsize, period_bytes;
+@@ -849,7 +849,7 @@ int snd_i2s_stream_set_params(struct i2s_stream *azx_dev,
+ 	return 0;
+ }
+ 
+-int snd_i2s_stream_setup(struct i2s_stream *azx_dev, int pcie, u32 paddr)
++static int snd_i2s_stream_setup(struct i2s_stream *azx_dev, int pcie, u32 paddr)
+ {
+ 	struct snd_pcm_runtime *runtime;
+ 
+@@ -935,7 +935,7 @@ static int phytium_pcm_prepare(struct snd_soc_component *component,
+ 	return err;
+ }
+ 
+-void snd_i2s_stream_clear(struct i2s_stream *azx_dev)
++static void snd_i2s_stream_clear(struct i2s_stream *azx_dev)
+ {
+ 	if (azx_dev->direction == SNDRV_PCM_STREAM_PLAYBACK)
+ 		i2s_write_reg(azx_dev->sd_addr, DMA_CHALX_CTL(1), 0x0);
+@@ -945,12 +945,12 @@ void snd_i2s_stream_clear(struct i2s_stream *azx_dev)
+ 	azx_dev->running = false;
+ }
+ 
+-void snd_i2s_stream_stop(struct i2s_stream *azx_dev)
++static void snd_i2s_stream_stop(struct i2s_stream *azx_dev)
+ {
+ 	snd_i2s_stream_clear(azx_dev);
+ }
+ 
+-void snd_i2s_stream_start(struct i2s_stream *azx_dev, bool fresh_start)
++static void snd_i2s_stream_start(struct i2s_stream *azx_dev, bool fresh_start)
+ {
+ 	if (azx_dev->direction == SNDRV_PCM_STREAM_PLAYBACK)
+ 		i2s_write_reg(azx_dev->sd_addr, DMA_CHALX_CTL(1), 0x1);
+@@ -1017,7 +1017,7 @@ static int phytium_pcm_trigger(struct snd_soc_component *component,
+ 	return 0;
+ }
+ 
+-void snd_i2s_stream_cleanup(struct i2s_stream *azx_dev)
++static void snd_i2s_stream_cleanup(struct i2s_stream *azx_dev)
+ {
+ 	int cnt = 10;
+ 	u32 mask;
+@@ -1205,7 +1205,7 @@ static int phytium_i2s_dma_alloc_pages(struct i2sc_bus *bus, int type, size_t si
+ 	return 0;
+ }
+ 
+-int snd_i2s_bus_alloc_stream_pages(struct i2sc_bus *bus)
++static int snd_i2s_bus_alloc_stream_pages(struct i2sc_bus *bus)
+ {
+ 	struct i2s_stream *s;
+ 	int num_streams = 0;
+@@ -1241,7 +1241,7 @@ static int stream_direction(struct azx *chip, unsigned char index)
+ 	return SNDRV_PCM_STREAM_CAPTURE;
+ }
+ 
+-void snd_i2s_stream_init(struct i2sc_bus *bus, struct i2s_stream *stream,
++static void snd_i2s_stream_init(struct i2sc_bus *bus, struct i2s_stream *stream,
+ 			  int idx, int direction, int tag)
+ {
+ 	stream->bus = bus;
+@@ -1259,7 +1259,7 @@ void snd_i2s_stream_init(struct i2sc_bus *bus, struct i2s_stream *stream,
+ 	list_add_tail(&stream->list, &bus->stream_list);
+ }
+ 
+-int azx_i2s_init_streams(struct azx *chip)
++static int azx_i2s_init_streams(struct azx *chip)
+ {
+ 	int i;
+ 
+@@ -1357,7 +1357,7 @@ static void azx_probe_work(struct work_struct *work)
+ 	azx_probe_continue(&i2s->chip);
+ }
+ 
+-int azx_i2s_bus_init(struct azx *chip,
++static int azx_i2s_bus_init(struct azx *chip,
+ 		     const struct i2s_io_ops *io_ops)
+ {
+ 	struct i2s_bus *bus = &chip->bus;

@@ -1,0 +1,1898 @@
+--- a/Documentation/devicetree/bindings/arm/cpus.yaml
++++ b/Documentation/devicetree/bindings/arm/cpus.yaml
+@@ -202,6 +202,12 @@
+           - nvidia,tegra132-denver
+           - nvidia,tegra186-denver
+           - nvidia,tegra194-carmel
++          - phytium,ftc310
++          - phytium,ftc660
++          - phytium,ftc661
++          - phytium,ftc662
++          - phytium,ftc663
++          - phytium,ftc664
+           - qcom,krait
+           - qcom,kryo240
+           - qcom,kryo250
+--- a/Documentation/devicetree/bindings/i3c/cdns,i3c-master.yaml
++++ b/Documentation/devicetree/bindings/i3c/cdns,i3c-master.yaml
+@@ -15,7 +15,9 @@
+ properties:
+   compatible:
+     oneOf:
+-      - const: cdns,i3c-master
++      - enum:
++          - cdns,i3c-master
++          - phytium,cdns-i3c-master
+       - items:
+           - enum:
+               - axiado,ax3000-i3c
+--- a/Documentation/devicetree/bindings/net/cdns,macb.yaml
++++ b/Documentation/devicetree/bindings/net/cdns,macb.yaml
+@@ -58,6 +58,8 @@
+           - cdns,gem                  # Generic
+           - cdns,macb                 # Generic
+           - cdns,np4-macb             # NP4 SoC devices
++          - cdns,phytium-gem-1.0      # GEM version 1.0 on Phytium SoCs
++          - cdns,phytium-gem-2.0      # GEM version 2.0 on Phytium SoCs
+           - microchip,sama7g5-emac    # Microchip SAMA7G5 ethernet interface
+           - microchip,sama7g5-gem     # Microchip SAMA7G5 gigabit ethernet interface
+           - mobileye,eyeq5-gem        # Mobileye EyeQ5 SoCs
+--- a/Documentation/devicetree/bindings/usb/generic-xhci.yaml
++++ b/Documentation/devicetree/bindings/usb/generic-xhci.yaml
+@@ -34,6 +34,11 @@
+         enum:
+           - brcm,xhci-brcm-v2
+           - brcm,bcm7445-xhci
++      - description: Phytium Pe220x SoC with xHCI
++        items:
++          - enum:
++              - phytium,pe220x-xhci
++          - const: generic-xhci
+       - description: Generic xHCI device
+         const: xhci-platform
+         deprecated: true
+--- a/Documentation/devicetree/bindings/vendor-prefixes.yaml
++++ b/Documentation/devicetree/bindings/vendor-prefixes.yaml
+@@ -1317,6 +1317,8 @@
+     description: Phontech
+   "^phytec,.*":
+     description: PHYTEC Messtechnik GmbH
++  "^phytium,.*":
++    description: Phytium Technology Co., Ltd.
+   "^picochip,.*":
+     description: Picochip Ltd
+   "^pine64,.*":
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -22108,6 +22125,14 @@
+ F:	sound/arm/pxa*
+ F:	sound/soc/pxa/
+ 
++ARM/PHYTIUM SOC SUPPORT
++M:	Wang Yinfeng <wangyinfeng@phytium.com.cn>
++S:	Maintained
++W:	https://gerrit.b.cpu.ac/c/linux
++F:	Documentation/devicetree/bindings/gpio/phytium,gpio.yaml
++F:	arch/arm64/boot/dts/phytium/*
++F:	drivers/gpio/gpio-phytium*
++
+ QAT DRIVER
+ M:	Giovanni Cabiddu <giovanni.cabiddu@intel.com>
+ L:	qat-linux@intel.com
+--- a/arch/arm64/Kconfig
++++ b/arch/arm64/Kconfig
+@@ -1494,6 +1494,16 @@
+ 
+ 	  If unsure, say Y.
+ 
++config PHYTIUM_ERRATUM_FT3386
++	bool "FT3386: enable Phytium FT3386 pswiotlb can improve dma performance"
++	depends on PSWIOTLB
++	default y
++	help
++	  Phytium FT3386 pswiotlb can improve D2H dma performance and
++	  should be enabled by default.
++
++	  If unsure, say Y.
++
+ endmenu # "ARM errata workarounds via the alternatives framework"
+ 
+ choice
+--- a/arch/arm64/Kconfig.platforms
++++ b/arch/arm64/Kconfig.platforms
+@@ -323,6 +323,15 @@
+ 	  cores for a minimal latency/jitter datapath, and network
+ 	  interfaces up to 200 Gb/s.
+ 
++config ARCH_PHYTIUM
++	bool "Phytium SoC Family"
++	select ARM_GIC_PHYTIUM_2500
++	help
++	  This enables support for Phytium ARMv8 SoC family, including:
++	   - Phytium Server SoC Family
++	   - Phytium Desktop SoC Family
++	   - Phytium Embedded SoC Family
++
+ config ARCH_QCOM
+ 	bool "Qualcomm Platforms"
+ 	select GPIOLIB
+--- a/arch/arm64/configs/defconfig
++++ b/arch/arm64/configs/defconfig
+@@ -66,6 +66,7 @@
+ CONFIG_ARCH_S32=y
+ CONFIG_ARCH_MA35=y
+ CONFIG_ARCH_NPCM=y
++CONFIG_ARCH_PHYTIUM=y
+ CONFIG_ARCH_QCOM=y
+ CONFIG_ARCH_REALTEK=y
+ CONFIG_ARCH_RENESAS=y
+--- a/arch/arm64/include/asm/cputype.h
++++ b/arch/arm64/include/asm/cputype.h
+@@ -61,6 +61,7 @@
+ #define ARM_CPU_IMP_HISI		0x48
+ #define ARM_CPU_IMP_APPLE		0x61
+ #define ARM_CPU_IMP_AMPERE		0xC0
++#define ARM_CPU_IMP_PHYTIUM		0x70
+ #define ARM_CPU_IMP_MICROSOFT		0x6D
+ 
+ #define ARM_CPU_PART_AEM_V8		0xD0F
+@@ -161,6 +162,13 @@
+ 
+ #define MICROSOFT_CPU_PART_AZURE_COBALT_100	0xD49 /* Based on r0p0 of ARM Neoverse N2 */
+ 
++#define PHYTIUM_CPU_PART_FTC310		0x660
++#define PHYTIUM_CPU_PART_FTC660		0x660
++#define PHYTIUM_CPU_PART_FTC661		0x661
++#define PHYTIUM_CPU_PART_FTC662		0x662
++#define PHYTIUM_CPU_PART_FTC663		0x663
++#define PHYTIUM_CPU_PART_FTC664		0x664
++
+ #define MIDR_CORTEX_A53 MIDR_CPU_MODEL(ARM_CPU_IMP_ARM, ARM_CPU_PART_CORTEX_A53)
+ #define MIDR_CORTEX_A57 MIDR_CPU_MODEL(ARM_CPU_IMP_ARM, ARM_CPU_PART_CORTEX_A57)
+ #define MIDR_CORTEX_A72 MIDR_CPU_MODEL(ARM_CPU_IMP_ARM, ARM_CPU_PART_CORTEX_A72)
+@@ -252,6 +260,12 @@
+ #define MIDR_APPLE_M2_AVALANCHE_MAX MIDR_CPU_MODEL(ARM_CPU_IMP_APPLE, APPLE_CPU_PART_M2_AVALANCHE_MAX)
+ #define MIDR_AMPERE1 MIDR_CPU_MODEL(ARM_CPU_IMP_AMPERE, AMPERE_CPU_PART_AMPERE1)
+ #define MIDR_AMPERE1A MIDR_CPU_MODEL(ARM_CPU_IMP_AMPERE, AMPERE_CPU_PART_AMPERE1A)
++#define MIDR_PHYTIUM_FTC310 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC310)
++#define MIDR_PHYTIUM_FTC660 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC660)
++#define MIDR_PHYTIUM_FTC661 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC661)
++#define MIDR_PHYTIUM_PS17064 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC662)
++#define MIDR_PHYTIUM_FTC663 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC663)
++#define MIDR_PHYTIUM_FTC664 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC664)
+ #define MIDR_MICROSOFT_AZURE_COBALT_100 MIDR_CPU_MODEL(ARM_CPU_IMP_MICROSOFT, MICROSOFT_CPU_PART_AZURE_COBALT_100)
+ 
+ /* Fujitsu Erratum 010001 affects A64FX 1.0 and 1.1, (v0r0 and v1r0) */
+--- a/arch/arm64/kernel/cpufeature.c
++++ b/arch/arm64/kernel/cpufeature.c
+@@ -1849,6 +1849,12 @@
+ 		MIDR_ALL_VERSIONS(MIDR_CORTEX_A73),
+ 		MIDR_ALL_VERSIONS(MIDR_HISI_TSV110),
+ 		MIDR_ALL_VERSIONS(MIDR_NVIDIA_CARMEL),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC310),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC660),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC661),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_PS17064),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC663),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC664),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_2XX_GOLD),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_2XX_SILVER),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_3XX_SILVER),
+--- a/arch/arm64/kernel/proton-pack.c
++++ b/arch/arm64/kernel/proton-pack.c
+@@ -156,6 +156,7 @@
+ 		MIDR_ALL_VERSIONS(MIDR_CORTEX_A55),
+ 		MIDR_ALL_VERSIONS(MIDR_BRAHMA_B53),
+ 		MIDR_ALL_VERSIONS(MIDR_HISI_TSV110),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC310),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_2XX_SILVER),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_3XX_SILVER),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_4XX_SILVER),
+@@ -461,6 +462,7 @@
+ 		MIDR_ALL_VERSIONS(MIDR_CORTEX_A53),
+ 		MIDR_ALL_VERSIONS(MIDR_CORTEX_A55),
+ 		MIDR_ALL_VERSIONS(MIDR_BRAHMA_B53),
++		MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC310),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_3XX_SILVER),
+ 		MIDR_ALL_VERSIONS(MIDR_QCOM_KRYO_4XX_SILVER),
+ 		{ /* sentinel */ },
+--- a/drivers/acpi/acpi_apd.c
++++ b/drivers/acpi/acpi_apd.c
+@@ -168,6 +168,11 @@
+ 	.fixed_clk_rate = 125 * HZ_PER_MHZ,
+ };
+ 
++static const struct apd_device_desc phytium_i2c_desc = {
++	.setup = acpi_apd_setup,
++	.fixed_clk_rate = 200000000,
++};
++
+ static const struct apd_device_desc thunderx2_i2c_desc = {
+ 	.setup = acpi_apd_setup,
+ 	.fixed_clk_rate = 125 * HZ_PER_MHZ,
+@@ -272,6 +277,7 @@
+ 	{ "LECA0002", APD_ADDR(leca_spi_desc) },
+ 	{ "LECA0003", APD_ADDR(leca_i2c_desc) },
+ 	{ "NXP0001", APD_ADDR(nxp_i2c_desc) },
++	{ "PHYT0003", APD_ADDR(phytium_i2c_desc) },
+ #endif
+ 	{ }
+ };
+--- a/drivers/bus/Kconfig
++++ b/drivers/bus/Kconfig
+@@ -251,3 +251,12 @@
+ source "drivers/bus/mhi/Kconfig"
+ 
+ endmenu
++
++config PHYTIUM_PIO
++	bool "Support for ISA I/O space on Phytium SoCs"
++	depends on (ARM64 && ARCH_PHYTIUM)
++	depends on HAS_IOMEM
++	select INDIRECT_PIO if ARM64
++	help
++	  Driver to enable I/O access to devices attached to the Legacy IO ports
++	  on the Phytium SoCs.
+--- a/drivers/bus/Makefile
++++ b/drivers/bus/Makefile
+@@ -42,3 +42,4 @@
+ 
+ # MHI
+ obj-y				+= mhi/
++obj-$(CONFIG_PHYTIUM_PIO) += phytium_pio.o
+--- a/drivers/char/Kconfig
++++ b/drivers/char/Kconfig
+@@ -371,4 +371,13 @@
+ 	  and SSM (Silicon Secured Memory).  Intended consumers of this
+ 	  driver include crash and makedumpfile.
+ 
++source "drivers/char/phytnetled/Kconfig"
++
+ endmenu
++
++config PHYTIUM_USB_TCM
++	tristate "Phytium usb tcm"
++	depends on ARCH_PHYTIUM
++	help
++	  This driver is used for communication with the PHYTIUM USB TCM.
++	  This driver is only applicable to the PHYTIUM SOC.
+--- a/drivers/char/Makefile
++++ b/drivers/char/Makefile
+@@ -41,3 +41,5 @@
+ obj-$(CONFIG_XILLYBUS_CLASS)	+= xillybus/
+ obj-$(CONFIG_POWERNV_OP_PANEL)	+= powernv-op-panel.o
+ obj-$(CONFIG_ADI)		+= adi.o
++obj-$(CONFIG_PHYTNET_LED) += phytnetled/
++obj-$(CONFIG_PHYTIUM_USB_TCM) += usb_tcm_phytium.o
+--- a/drivers/char/hw_random/Kconfig
++++ b/drivers/char/hw_random/Kconfig
+@@ -610,6 +623,16 @@
+ 	  To compile this driver as a module, choose M here.
+ 	  The module will be called jh7110-trng.
+ 
++config HW_RANDOM_PHYTIUM
++	tristate "Phytium Random Number Generator support"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	help
++	  This driver provides kernel-side support for the Random Number
++	  Generator hardware found on Phytium SoCs.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called phytium-rng.
++
+ config HW_RANDOM_ROCKCHIP
+ 	tristate "Rockchip True Random Number Generator"
+ 	depends on HW_RANDOM && (ARCH_ROCKCHIP || COMPILE_TEST)
+--- a/drivers/char/hw_random/Makefile
++++ b/drivers/char/hw_random/Makefile
+@@ -55,3 +56,4 @@
+ obj-$(CONFIG_HW_RANDOM_JH7110) += jh7110-trng.o
+ obj-$(CONFIG_HW_RANDOM_XILINX) += xilinx-trng.o
+ obj-$(CONFIG_HW_RANDOM_QCOM) += qcom-rng.o
++obj-$(CONFIG_HW_RANDOM_PHYTIUM) += phytium-rng.o
+--- a/drivers/char/ipmi/Kconfig
++++ b/drivers/char/ipmi/Kconfig
+@@ -134,6 +134,27 @@
+ 	  The driver implements the BMC side of the KCS contorller, it
+ 	  provides the access of KCS IO space for BMC side.
+ 
++config PHYTIUM_KCS_IPMI_BMC
++	depends on ARCH_PHYTIUM
++	select IPMI_KCS_BMC
++	select REGMAP_MMIO
++	tristate "Phytium KCS IPMI BMC driver"
++	help
++	  Provides a driver for the KCS (Keyboard Controller Style) IPMI
++	  interface found on Phytium SOCs.
++
++	  The driver implements the BMC side of the KCS contorller, it
++	  provides the access of KCS IO space for BMC side.
++
++config PHYTIUM_BT_IPMI_BMC
++	depends on ARCH_PHYTIUM
++	depends on REGMAP && REGMAP_MMIO && MFD_SYSCON
++	tristate "Phytium BT BMC driver"
++	help
++	  Provides a driver for the BT (Block Transfer) interface found
++	  on Phytium SOCs. The driver implements the BMC side of
++	  the BT interface.
++
+ config NPCM7XX_KCS_IPMI_BMC
+ 	depends on ARCH_NPCM || COMPILE_TEST
+ 	select IPMI_KCS_BMC
+--- a/drivers/char/ipmi/Makefile
++++ b/drivers/char/ipmi/Makefile
+@@ -29,3 +29,5 @@
+ obj-$(CONFIG_NPCM7XX_KCS_IPMI_BMC) += kcs_bmc_npcm7xx.o
+ obj-$(CONFIG_IPMB_DEVICE_INTERFACE) += ipmb_dev_int.o
+ obj-$(CONFIG_SSIF_IPMI_BMC) += ssif_bmc.o
++obj-$(CONFIG_PHYTIUM_KCS_IPMI_BMC) += kcs_bmc_phytium.o
++obj-$(CONFIG_PHYTIUM_BT_IPMI_BMC) += bt_bmc_phytium.o
+--- a/drivers/cpufreq/Kconfig.arm
++++ b/drivers/cpufreq/Kconfig.arm
+@@ -141,6 +141,27 @@
+ 	  The driver implements the cpufreq interface for this HW engine.
+ 	  Say Y if you want to support CPUFreq HW.
+ 
++config ARM_PHYTIUM_PSTATE
++	bool "Phytium P-state driver"
++	depends on ACPI_PROCESSOR
++	select ACPI_CPPC_LIB
++	default m
++	help
++	  This adds the P-state driver for Phytium SoCs.
++
++config PHYT_PSTATE_DEFAULT_MODE
++	int "Phytium Processor P-state default mode"
++	depends on ARM_PHYTIUM_PSTATE
++	default 1 if ARM_PHYTIUM_PSTATE
++	range 1 3
++	help
++	  Select the default mode the phytium-pstate driver will use on
++	  supported hardware.
++	  The value set has the following meanings:
++		1 -> Disabled
++		2 -> Passive
++		3 -> Active (EPP)
++
+ config ARM_QCOM_CPUFREQ_NVMEM
+ 	tristate "Qualcomm nvmem based CPUFreq"
+ 	depends on ARCH_QCOM || COMPILE_TEST
+--- a/drivers/cpufreq/Makefile
++++ b/drivers/cpufreq/Makefile
+@@ -104,3 +104,4 @@
+ obj-$(CONFIG_SH_CPU_FREQ)		+= sh-cpufreq.o
+ obj-$(CONFIG_SPARC_US2E_CPUFREQ)	+= sparc-us2e-cpufreq.o
+ obj-$(CONFIG_SPARC_US3_CPUFREQ)		+= sparc-us3-cpufreq.o
++obj-$(CONFIG_ARM_PHYTIUM_PSTATE)		+= phytium_pstate.o
+--- a/drivers/devfreq/Kconfig
++++ b/drivers/devfreq/Kconfig
+@@ -163,4 +163,16 @@
+ 
+ source "drivers/devfreq/event/Kconfig"
+ 
++config ARM_PHYTIUM_NOC_DEVFREQ
++	tristate "ARM PHYTIUM NOC DEVFREQ Driver"
++	depends on ARCH_PHYTIUM
++	help
++	  This adds the DEVFREQ driver for Phytium Net On Chip.
++
++config ARM_PHYTIUM_DMU_DEVFREQ
++	tristate "ARM PHYTIUM DMU DEVFREQ Driver"
++	depends on ARCH_PHYTIUM
++	help
++	  This adds the DEVFREQ driver for Phytium DDR Memory Unit.
++
+ endif # PM_DEVFREQ
+--- a/drivers/devfreq/Makefile
++++ b/drivers/devfreq/Makefile
+@@ -19,3 +19,5 @@
+ 
+ # DEVFREQ Event Drivers
+ obj-$(CONFIG_PM_DEVFREQ_EVENT)		+= event/
++obj-$(CONFIG_ARM_PHYTIUM_DMU_DEVFREQ)	+= phytium_dmu.o
++obj-$(CONFIG_ARM_PHYTIUM_NOC_DEVFREQ)	+= phytium_noc.o
+--- a/drivers/dma-buf/heaps/Kconfig
++++ b/drivers/dma-buf/heaps/Kconfig
+@@ -20,3 +20,11 @@
+ 	  Choose this option to enable dma-buf CMA heap. This heap is backed
+ 	  by the Contiguous Memory Allocator (CMA). If your system has these
+ 	  regions, you should say Y here.
++
++config DMABUF_HEAPS_NPU_SYSTEM
++	bool "DMA-BUF for Phytium NPU system Heap"
++	depends on DMABUF_HEAPS && ARCH_PHYTIUM
++	help
++	  Choose this option to enable a new dma-buf system heap for the
++	  Phytium's NPU. The npu system heap is backed by pages from the buddy
++	  allocator. If your system has NPU driver, you should say Y here.
+--- a/drivers/dma-buf/heaps/Makefile
++++ b/drivers/dma-buf/heaps/Makefile
+@@ -1,3 +1,4 @@
+ # SPDX-License-Identifier: GPL-2.0
+ obj-$(CONFIG_DMABUF_HEAPS_SYSTEM)	+= system_heap.o
+ obj-$(CONFIG_DMABUF_HEAPS_CMA)		+= cma_heap.o
++obj-$(CONFIG_DMABUF_HEAPS_NPU_SYSTEM)		+= phytium_npu_heap.o
+--- a/drivers/dma/Kconfig
++++ b/drivers/dma/Kconfig
+@@ -735,6 +735,22 @@
+ 	  driver provides the dmaengine required by the DisplayPort subsystem
+ 	  display driver.
+ 
++config PHYTIUM_DDMA
++	bool "Phytium PE220x DDMA support"
++	depends on (ARCH_PHYTIUM || COMPILE_TEST)
++	select DMA_ENGINE
++	select DMA_VIRTUAL_CHANNELS
++	help
++	  Enable support for Phytium PE220x DDMA controller.
++
++config PHYTIUM_GDMA
++	bool "Phytium GDMA support"
++	depends on (ARCH_PHYTIUM || COMPILE_TEST)
++	select DMA_ENGINE
++	select DMA_VIRTUAL_CHANNELS
++	help
++	  Enable support for Phytium GDMA controller.
++
+ # driver files
+ source "drivers/dma/amd/Kconfig"
+ 
+--- a/drivers/dma/Makefile
++++ b/drivers/dma/Makefile
+@@ -92,3 +92,4 @@
+ obj-y += stm32/
+ obj-y += ti/
+ obj-y += xilinx/
++obj-y += phytium/
+--- a/drivers/edac/Kconfig
++++ b/drivers/edac/Kconfig
+@@ -489,6 +499,13 @@
+ 	help
+ 	  Support for error detection and correction on the TI SoCs.
+ 
++config EDAC_PHYTIUM
++	tristate "Phytium Pe220x SoC"
++	depends on (ARM64)
++	help
++	  Support for error detection and correction on the
++	  Phytium Pe220x family of SOCs.
++
+ config EDAC_QCOM
+ 	tristate "QCOM EDAC Controller"
+ 	depends on ARCH_QCOM && QCOM_LLCC
+--- a/drivers/edac/Makefile
++++ b/drivers/edac/Makefile
+@@ -81,6 +82,7 @@
+ obj-$(CONFIG_EDAC_SYNOPSYS)		+= synopsys_edac.o
+ obj-$(CONFIG_EDAC_XGENE)		+= xgene_edac.o
+ obj-$(CONFIG_EDAC_TI)			+= ti_edac.o
++obj-$(CONFIG_EDAC_PHYTIUM)		+= phytium_edac.o
+ obj-$(CONFIG_EDAC_QCOM)			+= qcom_edac.o
+ obj-$(CONFIG_EDAC_ASPEED)		+= aspeed_edac.o
+ obj-$(CONFIG_EDAC_BLUEFIELD)		+= bluefield_edac.o
+--- a/drivers/firmware/arm_scmi/transports/mailbox.c
++++ b/drivers/firmware/arm_scmi/transports/mailbox.c
+@@ -248,6 +248,30 @@
+ 		}
+ 	}
+ 
++	/*
++	 * The Phytium mailbox controller never raises the transfer-complete
++	 * interrupt, so synchronous commands must be polled. Inspect the
++	 * controller behind the a2p reply mailbox; a phandle that cannot be
++	 * resolved is not fatal - just skip the quirk then.
++	 */
++	if (tx) {
++		struct of_phandle_args args;
++
++		/*
++		 * mboxes is a phandle-with-args list; of_parse_phandle()
++		 * does not account for #mbox-cells, so it can land on an
++		 * argument cell instead of the controller node when the
++		 * specifier has arguments. Use the full parser.
++		 */
++		if (!of_parse_phandle_with_args(cdev->of_node, "mboxes",
++						"#mbox-cells", a2p_rx_chan,
++						&args)) {
++			if (of_device_is_compatible(args.np, "phytium,mbox"))
++				cinfo->no_completion_irq = true;
++			of_node_put(args.np);
++		}
++	}
++
+ 	return 0;
+ 
+ err_free_chan:
+--- a/drivers/gpio/Kconfig
++++ b/drivers/gpio/Kconfig
+@@ -129,6 +129,10 @@
+ 
+ # put drivers in the right section, in alphabetical order
+ 
++# This symbol is selected by both MMIO and PCI expanders
++config GPIO_PHYTIUM_CORE
++	tristate
++
+ # This symbol is selected by both I2C and SPI expanders
+ config GPIO_MAX730X
+ 	tristate
+@@ -578,6 +582,27 @@
+ 	help
+ 	  Say yes here to enable GPIO support for TI OMAP SoCs.
+ 
++config GPIO_PHYTIUM_PLAT
++	tristate "Phytium GPIO Platform support"
++	default y if ARCH_PHYTIUM
++	depends on ARM64
++	select GPIO_PHYTIUM_CORE
++	select IRQ_DOMAIN
++	select GENERIC_IRQ_CHIP
++	select GPIOLIB_IRQCHIP
++	help
++	  Say yes here to support the on-chip GPIO controller for the
++	  Phytium SoC family.
++
++config GPIO_PHYTIUM_SGPIO
++	tristate "Phytium SGPIO support"
++	default y if ARCH_PHYTIUM
++	depends on ARM64
++	select IRQ_DOMAIN
++	select GENERIC_IRQ_CHIP
++	help
++	  Say yes here to enable SGPIO support for Phytium SoCs.
++
+ config GPIO_PL061
+ 	tristate "PrimeCell PL061 GPIO support"
+ 	depends on ARM_AMBA || COMPILE_TEST
+@@ -1946,6 +1982,19 @@
+ 	  Input filter control is not supported by this driver, and the input
+ 	  filters are deactivated by this driver.
+ 
++config GPIO_PHYTIUM_PCI
++	tristate "Phytium GPIO PCI support"
++	select GPIO_PHYTIUM_CORE
++	select IRQ_DOMAIN
++	select GENERIC_IRQ_CHIP
++	select GPIOLIB_IRQCHIP
++	help
++	  Say Y here to support Phytium PCI GPIO controller on Px210 chipset.
++	  An interrupt is generated when any of the inputs change state
++	  (low to high or high to low).
++
++	  This driver can be used for Phytium Px210.
++
+ config GPIO_RDC321X
+ 	tristate "RDC R-321x GPIO support"
+ 	select MFD_CORE
+--- a/drivers/gpio/Makefile
++++ b/drivers/gpio/Makefile
+@@ -145,6 +146,10 @@
+ obj-$(CONFIG_GPIO_PCH)			+= gpio-pch.o
+ obj-$(CONFIG_GPIO_PCIE_IDIO_24)		+= gpio-pcie-idio-24.o
+ obj-$(CONFIG_GPIO_PCI_IDIO_16)		+= gpio-pci-idio-16.o
++obj-$(CONFIG_GPIO_PHYTIUM_CORE)		+= gpio-phytium-core.o
++obj-$(CONFIG_GPIO_PHYTIUM_PCI)		+= gpio-phytium-pci.o
++obj-$(CONFIG_GPIO_PHYTIUM_PLAT)		+= gpio-phytium-platform.o
++obj-$(CONFIG_GPIO_PHYTIUM_SGPIO)        += gpio-phytium-sgpio.o
+ obj-$(CONFIG_GPIO_PISOSR)		+= gpio-pisosr.o
+ obj-$(CONFIG_GPIO_PL061)		+= gpio-pl061.o
+ obj-$(CONFIG_GPIO_PPC44X)		+= gpio-ppc44x.o
+--- a/drivers/gpu/drm/Kconfig
++++ b/drivers/gpu/drm/Kconfig
+@@ -342,6 +342,10 @@
+ source "drivers/gpu/drm/sitronix/Kconfig"
+ source "drivers/gpu/drm/solomon/Kconfig"
+ source "drivers/gpu/drm/sprd/Kconfig"
++
++source "drivers/gpu/drm/phytium/Kconfig"
++
++source "drivers/gpu/drm/phytium_ftd330/Kconfig"
+ source "drivers/gpu/drm/sti/Kconfig"
+ source "drivers/gpu/drm/stm/Kconfig"
+ source "drivers/gpu/drm/sun4i/Kconfig"
+--- a/drivers/gpu/drm/Makefile
++++ b/drivers/gpu/drm/Makefile
+@@ -235,6 +235,8 @@
+ obj-y			+= sitronix/
+ obj-y			+= solomon/
+ obj-$(CONFIG_DRM_SPRD) += sprd/
++obj-$(CONFIG_DRM_PHYTIUM) += phytium/
++obj-$(CONFIG_DRM_PHYTIUM_FTD330) += phytium_ftd330/
+ obj-$(CONFIG_DRM_LOONGSON) += loongson/
+ obj-$(CONFIG_DRM_POWERVR) += imagination/
+ obj-$(CONFIG_DRM_VERISILICON_DC) += verisilicon/
+--- a/drivers/hwmon/Kconfig
++++ b/drivers/hwmon/Kconfig
+@@ -464,6 +475,15 @@
+ 	  This driver can also be built as a module. If so, the module
+ 	  will be called aspeed_g6_pwm_tach.
+ 
++config SENSORS_PHYTIUM
++        tristate "Phytium Fan tach and capture counter driver"
++        help
++          This driver provides support for Phytium Fan Tacho and capture
++          counter controllers.
++
++          This driver can also be built as a module. If so, the module
++          will be called tacho-phytium.
++
+ config SENSORS_ATXP1
+ 	tristate "Attansic ATXP1 VID controller"
+ 	depends on I2C
+--- a/drivers/hwmon/Makefile
++++ b/drivers/hwmon/Makefile
+@@ -176,6 +177,7 @@
+ obj-$(CONFIG_SENSORS_MC34VR500)	+= mc34vr500.o
+ obj-$(CONFIG_SENSORS_MCP3021)	+= mcp3021.o
+ obj-$(CONFIG_SENSORS_MCP9982)	+= mcp9982.o
++obj-$(CONFIG_SENSORS_PHYTIUM)	+= tacho-phytium.o
+ obj-$(CONFIG_SENSORS_TC654)	+= tc654.o
+ obj-$(CONFIG_SENSORS_TPS23861)	+= tps23861.o
+ obj-$(CONFIG_SENSORS_MLXREG_FAN) += mlxreg-fan.o
+--- a/drivers/hwspinlock/Kconfig
++++ b/drivers/hwspinlock/Kconfig
+@@ -17,6 +17,15 @@
+ 
+ 	  If unsure, say N.
+ 
++config HWSPINLOCK_PHYTIUM
++	tristate "Phytium Hardware Spinlock device"
++	depends on HWSPINLOCK
++	depends on ARCH_PHYTIUM
++	help
++	  Say y here to support the Phytium Hardware Spinlock device.
++
++	  If unsure, say N.
++
+ config HWSPINLOCK_QCOM
+ 	tristate "Qualcomm Hardware Spinlock device"
+ 	depends on ARCH_QCOM || COMPILE_TEST
+--- a/drivers/hwspinlock/Makefile
++++ b/drivers/hwspinlock/Makefile
+@@ -5,6 +5,7 @@
+ 
+ obj-$(CONFIG_HWSPINLOCK)		+= hwspinlock_core.o
+ obj-$(CONFIG_HWSPINLOCK_OMAP)		+= omap_hwspinlock.o
++obj-$(CONFIG_HWSPINLOCK_PHYTIUM)	+= phytium_hwspinlock.o
+ obj-$(CONFIG_HWSPINLOCK_QCOM)		+= qcom_hwspinlock.o
+ obj-$(CONFIG_HWSPINLOCK_SPRD)		+= sprd_hwspinlock.o
+ obj-$(CONFIG_HWSPINLOCK_STM32)		+= stm32_hwspinlock.o
+--- a/drivers/i2c/busses/Kconfig
++++ b/drivers/i2c/busses/Kconfig
+@@ -1017,6 +1028,34 @@
+ 	  This driver can also be built as a module.  If so, the module
+ 	  will be called i2c-pca-platform.
+ 
++config I2C_PHYTIUM_CORE
++	tristate
++
++config I2C_PHYTIUM_PCI
++	tristate "Phytium I2C PCI"
++	depends on PCI && ARCH_PHYTIUM
++	select I2C_PHYTIUM_CORE
++	select I2C_SMBUS
++	help
++	  If you say yes to this option, support will be included for the
++	  Phytium I2C adapter. Only master mode is supported.
++
++	  This driver can also be built as a module.  If so, the module
++	  will be called i2c-phytium-pci.
++
++config I2C_PHYTIUM_PLATFORM
++	tristate "Phytium I2C Platform"
++	depends on (ACPI && COMMON_CLK) || !ACPI
++	select I2C_SLAVE
++	select I2C_PHYTIUM_CORE
++	select I2C_SMBUS
++	help
++	  If you say yes to this option, support will be included for the
++	  Phytium I2C adapter. Only master mode is supported.
++
++	  This driver can also be built as a module.  If so, the module
++	  will be called i2c-phytium-platform.
++
+ config I2C_PNX
+ 	tristate "I2C bus support for Philips PNX and NXP LPC targets"
+ 	depends on ARCH_LPC32XX || COMPILE_TEST
+@@ -1603,3 +1642,5 @@
+           will be called i2c-virtio.
+ 
+ endmenu
++
++source "drivers/i2c/busses/phytium_i2c_v2/Kconfig"
+--- a/drivers/i2c/busses/Makefile
++++ b/drivers/i2c/busses/Makefile
+@@ -96,6 +96,10 @@
+ obj-$(CONFIG_I2C_PASEMI)	+= i2c-pasemi-core.o i2c-pasemi-pci.o
+ obj-$(CONFIG_I2C_APPLE)		+= i2c-pasemi-core.o i2c-pasemi-platform.o
+ obj-$(CONFIG_I2C_PCA_PLATFORM)	+= i2c-pca-platform.o
++obj-$(CONFIG_I2C_PHYTIUM_CORE)	+= i2c-phytium-core.o
++i2c-phytium-core-objs := i2c-phytium-common.o i2c-phytium-master.o i2c-phytium-slave.o
++obj-$(CONFIG_I2C_PHYTIUM_PCI)	+= i2c-phytium-pci.o
++obj-$(CONFIG_I2C_PHYTIUM_PLATFORM)	+= i2c-phytium-platform.o
+ obj-$(CONFIG_I2C_PNX)		+= i2c-pnx.o
+ obj-$(CONFIG_I2C_PXA)		+= i2c-pxa.o
+ obj-$(CONFIG_I2C_PXA_PCI)	+= i2c-pxa-pci.o
+@@ -164,3 +169,4 @@
+ obj-$(CONFIG_I2C_VIRTIO)	+= i2c-virtio.o
+ 
+ ccflags-$(CONFIG_I2C_DEBUG_BUS) := -DDEBUG
++obj-$(CONFIG_I2C_V2_PLATFORM) += phytium_i2c_v2/
+--- a/drivers/i2c/busses/i2c-designware-platdrv.c
++++ b/drivers/i2c/busses/i2c-designware-platdrv.c
+@@ -280,6 +280,7 @@
+ 	{ "INT3433", 0 },
+ 	{ "INTC10EF", 0 },
+ 	{ "LECA0003", 0 },
++	{ "PHYT0003", 0 },
+ 	{}
+ };
+ MODULE_DEVICE_TABLE(acpi, dw_i2c_acpi_match);
+--- a/drivers/i3c/master/Kconfig
++++ b/drivers/i3c/master/Kconfig
+@@ -101,3 +101,12 @@
+ 
+ 	  This driver can also be built as a module. If so, the module
+ 	  will be called amd-i3c-master.
++
++config PHYTIUM_I3C_MASTER
++	tristate "Phytium I3C master driver"
++	depends on I3C
++	depends on HAS_IOMEM
++	depends on !(ALPHA || PARISC)
++	help
++	  Enable this driver if you want to support phytium I3C master block.
++
+--- a/drivers/i3c/master/Makefile
++++ b/drivers/i3c/master/Makefile
+@@ -7,3 +7,4 @@
+ obj-$(CONFIG_MIPI_I3C_HCI)		+= mipi-i3c-hci/
+ obj-$(CONFIG_RENESAS_I3C)		+= renesas-i3c.o
+ obj-$(CONFIG_AMD_AXI_I3C_MASTER)	+= amd-i3c-master.o
++obj-$(CONFIG_PHYTIUM_I3C_MASTER)	+= i3c-master-phytium.o
+--- a/drivers/i3c/master/i3c-master-cdns.c
++++ b/drivers/i3c/master/i3c-master-cdns.c
+@@ -1532,10 +1549,17 @@
+ 
+ static struct cdns_i3c_data cdns_i3c_devdata = {
+ 	.thd_delay_ns = 10,
++	.halt_disable = 0,
++};
++
++static struct cdns_i3c_data phytium_i3c_devdata = {
++	.thd_delay_ns = 10,
++	.halt_disable = 1,
+ };
+ 
+ static const struct of_device_id cdns_i3c_master_of_ids[] = {
+ 	{ .compatible = "cdns,i3c-master", .data = &cdns_i3c_devdata },
++	{ .compatible = "phytium,cdns-i3c-master", .data = &phytium_i3c_devdata},
+ 	{ /* sentinel */ },
+ };
+ MODULE_DEVICE_TABLE(of, cdns_i3c_master_of_ids);
+--- a/drivers/iio/adc/Kconfig
++++ b/drivers/iio/adc/Kconfig
+@@ -1352,6 +1352,18 @@
+ 	  is used in smartphones and tablets and supports a 16 channel
+ 	  general purpose ADC.
+ 
++config PHYTIUM_ADC
++	tristate "Phytium ADC driver"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	select IIO_BUFFER
++	select IIO_TRIGGERED_BUFFER
++	help
++	  Say yes here to build support for Phytium analog to digital
++	  converters (ADC).
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called phytium-adc.
++
+ config QCOM_VADC_COMMON
+ 	tristate
+ 
+--- a/drivers/iio/adc/Makefile
++++ b/drivers/iio/adc/Makefile
+@@ -117,6 +117,7 @@
+ obj-$(CONFIG_PAC1921) += pac1921.o
+ obj-$(CONFIG_PAC1934) += pac1934.o
+ obj-$(CONFIG_PALMAS_GPADC) += palmas_gpadc.o
++obj-$(CONFIG_PHYTIUM_ADC) += phytium-adc.o
+ obj-$(CONFIG_QCOM_PM8XXX_XOADC) += qcom-pm8xxx-xoadc.o
+ obj-$(CONFIG_QCOM_SPMI_ADC5) += qcom-spmi-adc5.o
+ obj-$(CONFIG_QCOM_SPMI_ADC5_GEN3) += qcom-spmi-adc5-gen3.o
+--- a/drivers/input/keyboard/Kconfig
++++ b/drivers/input/keyboard/Kconfig
+@@ -768,4 +768,15 @@
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called cypress-sf.
+ 
++config KEYBOARD_PHYTIUM
++	tristate "Phytium keypad support"
++	depends on ARCH_PHYTIUM
++	select INPUT_MATRIXKMAP
++	help
++	  Say Y here if you want to enable support for Phytium keypad
++	  port.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called phytium_keypad.
++
+ endif
+--- a/drivers/input/keyboard/Makefile
++++ b/drivers/input/keyboard/Makefile
+@@ -51,6 +51,7 @@
+ obj-$(CONFIG_KEYBOARD_OMAP)		+= omap-keypad.o
+ obj-$(CONFIG_KEYBOARD_OMAP4)		+= omap4-keypad.o
+ obj-$(CONFIG_KEYBOARD_OPENCORES)	+= opencores-kbd.o
++obj-$(CONFIG_KEYBOARD_PHYTIUM)		+= phytium-keypad.o
+ obj-$(CONFIG_KEYBOARD_PINEPHONE)	+= pinephone-keyboard.o
+ obj-$(CONFIG_KEYBOARD_PMIC8XXX)		+= pmic8xxx-keypad.o
+ obj-$(CONFIG_KEYBOARD_PXA27x)		+= pxa27x_keypad.o
+--- a/drivers/input/serio/Kconfig
++++ b/drivers/input/serio/Kconfig
+@@ -40,6 +40,18 @@
+ 	  To compile this driver as a module, choose M here: the
+ 	  module will be called i8042.
+ 
++config SERIO_PHYTIUM_PS2
++	depends on SERIO
++	tristate "Phytium PS/2 (keyboard and mouse)"
++	default y if ARCH_PHYTIUM
++	depends on PCI
++	help
++	  This selects support for the PS/2 Host Controller on
++	  Phytium SoCs.
++
++	  To compile this driver as a module, choose M here: the
++	  module will be called phytium-ps2.
++
+ config SERIO_SERPORT
+ 	tristate "Serial port line discipline"
+ 	default y
+--- a/drivers/input/serio/Makefile
++++ b/drivers/input/serio/Makefile
+@@ -7,6 +7,7 @@
+ 
+ obj-$(CONFIG_SERIO)		+= serio.o
+ obj-$(CONFIG_SERIO_I8042)	+= i8042.o
++obj-$(CONFIG_SERIO_PHYTIUM_PS2)	+= phytium-ps2.o
+ obj-$(CONFIG_SERIO_PARKBD)	+= parkbd.o
+ obj-$(CONFIG_SERIO_SERPORT)	+= serport.o
+ obj-$(CONFIG_SERIO_RPCKBD)	+= rpckbd.o
+--- a/drivers/irqchip/Kconfig
++++ b/drivers/irqchip/Kconfig
+@@ -59,6 +59,11 @@
+ 	select IRQ_MSI_LIB
+ 	select ARM_GIC_ITS_PARENT
+ 
++config ARM_GIC_PHYTIUM_2500
++	bool
++	select IRQ_DOMAIN_HIERARCHY
++	select GENERIC_IRQ_EFFECTIVE_AFF_MASK
++
+ config ARM_NVIC
+ 	bool
+ 	select IRQ_DOMAIN_HIERARCHY
+@@ -840,4 +845,12 @@
+ 	  chained controller, routing all interrupt source in P-Chip to
+ 	  the primary controller on C-Chip.
+ 
++config PHYTIUM_IXIC
++	bool "Phytium SoC PCI Legacy Interrupt Controller"
++	depends on ARCH_PHYTIUM
++	select IRQ_DOMAIN
++	select IRQ_DOMAIN_HIERARCHY
++	help
++	  This enables support PCI Legacy Interrupt on Phytium SoC.
++
+ endmenu
+--- a/drivers/irqchip/Makefile
++++ b/drivers/irqchip/Makefile
+@@ -35,6 +35,7 @@
+ obj-$(CONFIG_ARM_GIC_V3)		+= irq-gic-v3.o irq-gic-v3-mbi.o irq-gic-common.o
+ obj-$(CONFIG_ARM_GIC_ITS_PARENT)	+= irq-gic-its-msi-parent.o
+ obj-$(CONFIG_ARM_GIC_V3_ITS)		+= irq-gic-v3-its.o irq-gic-v4.o
++obj-$(CONFIG_ARM_GIC_PHYTIUM_2500)	+= irq-gic-phytium-2500.o irq-gic-phytium-2500-its.o
+ obj-$(CONFIG_ARM_GIC_V5)		+= irq-gic-v5.o irq-gic-v5-irs.o irq-gic-v5-its.o \
+ 					   irq-gic-v5-iwb.o
+ obj-$(CONFIG_HISILICON_IRQ_MBIGEN)	+= irq-mbigen.o
+@@ -135,3 +136,4 @@
+ obj-$(CONFIG_MCHP_EIC)			+= irq-mchp-eic.o
+ obj-$(CONFIG_SOPHGO_SG2042_MSI)		+= irq-sg2042-msi.o
+ obj-$(CONFIG_SUNPLUS_SP7021_INTC)	+= irq-sp7021-intc.o
++obj-$(CONFIG_PHYTIUM_IXIC)		+= irq-phytium-ixic.o
+--- a/drivers/mailbox/Kconfig
++++ b/drivers/mailbox/Kconfig
+@@ -72,6 +72,15 @@
+ 	help
+ 	  Mailbox implementation for i.MX Messaging Unit (MU).
+ 
++config PHYTIUM_MBOX
++	tristate "Phytium SoC Mailbox Support"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	help
++	  Mailbox driver implementation for the Phytium platform. It is used
++	  to send message between application processors and on-chip management
++	  firmware. Say Y here if you want to build this mailbox controller
++	  driver.
++
+ config PLATFORM_MHU
+ 	tristate "Platform MHU Mailbox"
+ 	depends on OF
+--- a/drivers/mailbox/Makefile
++++ b/drivers/mailbox/Makefile
+@@ -86,3 +86,4 @@
+ obj-$(CONFIG_RISCV_SBI_MPXY_MBOX)	+= riscv-sbi-mpxy-mbox.o
+ 
+ obj-$(CONFIG_AXIADO_MAILBOX)	+= axiado-mailbox.o
++obj-$(CONFIG_PHYTIUM_MBOX)	+= phytium_mailbox.o
+--- a/drivers/media/platform/Kconfig
++++ b/drivers/media/platform/Kconfig
+@@ -81,6 +81,7 @@
+ source "drivers/media/platform/nuvoton/Kconfig"
+ source "drivers/media/platform/nvidia/Kconfig"
+ source "drivers/media/platform/nxp/Kconfig"
++source "drivers/media/platform/phytium/Kconfig"
+ source "drivers/media/platform/qcom/Kconfig"
+ source "drivers/media/platform/raspberrypi/Kconfig"
+ source "drivers/media/platform/renesas/Kconfig"
+--- a/drivers/media/platform/Makefile
++++ b/drivers/media/platform/Makefile
+@@ -24,6 +24,7 @@
+ obj-y += nuvoton/
+ obj-y += nvidia/
+ obj-y += nxp/
++obj-y += phytium/
+ obj-y += qcom/
+ obj-y += raspberrypi/
+ obj-y += renesas/
+--- a/drivers/mfd/Kconfig
++++ b/drivers/mfd/Kconfig
+@@ -1245,6 +1245,20 @@
+ 	  Retu and Tahvo are a multi-function devices found on Nokia
+ 	  Internet Tablets (770, N800 and N810).
+ 
++config MFD_PHYTIUM_I2S_LSD
++	bool "PHYTIUM Px210 I2S LSD MFD driver"
++	depends on (PCI && ARCH_PHYTIUM)
++	select MFD_CORE
++	help
++	  This enables support for the Phytium Px210 LSD I2S controller.
++
++config MFD_PHYTIUM_I2S_MMD
++	bool "PHYTIUM Px210 I2S MMD MFD driver"
++	depends on (PCI && ARCH_PHYTIUM)
++	help
++	  This enables support for the Phytium Px210 MMD I2S controllers
++	  for Display Port.
++
+ config MFD_PM8XXX
+ 	tristate "Qualcomm PM8xxx PMIC chips driver"
+ 	depends on ARM || HEXAGON || COMPILE_TEST
+--- a/drivers/mfd/Makefile
++++ b/drivers/mfd/Makefile
+@@ -304,3 +305,6 @@
+ obj-$(CONFIG_MFD_UPBOARD_FPGA)	+= upboard-fpga.o
+ 
+ obj-$(CONFIG_MFD_LOONGSON_SE)	+= loongson-se.o
++
++obj-$(CONFIG_MFD_PHYTIUM_I2S_LSD)	+= phytium_px210_i2s_lsd.o
++obj-$(CONFIG_MFD_PHYTIUM_I2S_MMD)	+= phytium_px210_i2s_mmd.o
+--- a/drivers/misc/Kconfig
++++ b/drivers/misc/Kconfig
+@@ -587,3 +587,25 @@
+ source "drivers/misc/rp1/Kconfig"
+ source "drivers/misc/issei/Kconfig"
+ endmenu
++
++config PHYTIUM_SNOOP_CTRL
++	tristate "Phytium snoop controller support"
++	depends on ARCH_PHYTIUM && REGMAP && MFD_SYSCON
++	default n
++	help
++	  Say Y here if you want BMC to snoop 80h port.
++
++	  Provides a driver to control the phytium snoop interface which
++	  allows the BMC to listen on and save the data written by the
++	  host to an arbitrary I/O port.
++
++config PHYTIUM_POWER_MONITOR
++	tristate "Phytium power monitor support"
++	depends on ARCH_PHYTIUM
++	default m
++	help
++	  Select this option will enable the power monitor driver in
++	  Phytium platform, allowing user to obtain power information
++	  in SoC through procfs, such as power consumption, voltage.
++
++	  If unsure, say N.
+--- a/drivers/misc/Makefile
++++ b/drivers/misc/Makefile
+@@ -71,3 +71,5 @@
+ obj-y				+= amd-sbi/
+ obj-$(CONFIG_MISC_RP1)		+= rp1/
+ obj-$(CONFIG_INTEL_SSEI)	+= issei/
++obj-$(CONFIG_PHYTIUM_SNOOP_CTRL) += phytium-snoop-ctrl.o
++obj-$(CONFIG_PHYTIUM_POWER_MONITOR) += phytium_pwrmon.o
+--- a/drivers/mmc/host/Kconfig
++++ b/drivers/mmc/host/Kconfig
+@@ -1156,3 +1156,45 @@
+ 	  module will be called litex_mmc.
+ 
+ 	  If unsure, say N.
++
++config MMC_PHYTIUM_SDCI
++        tristate "Phytium SD Host Controller support"
++        depends on ARM64
++        help
++          This selects support for the Phytium SD Host Controller on Phytium
++          Px210 chipset.
++
++          If you have a controller with this interface, say Y or M here.
++
++          If unsure, say N.
++
++config MMC_PHYTIUM_MCI_PCI
++        tristate "Phytium PCI MultiMedia Card Interface support"
++        depends on ARCH_PHYTIUM
++        default y if ARCH_PHYTIUM
++        help
++          This selects support for the PCI MultiMedia Card Interface on Phytium
++          Px210 chipset.
++
++	  If you have a controller with this interface, say Y or M here.
++
++          If unsure, say N.
++
++config MMC_PHYTIUM_MCI_PLTFM
++        tristate "Phytium MultiMedia Card Interface support"
++        depends on ARCH_PHYTIUM && OF
++        default y if ARCH_PHYTIUM
++        help
++          This selects support for  the MultiMedia Card Interface on Phytium
++          Px210 chipset.
++
++config MMC_PHYTIUM_MCI_PLTFM_V2
++	tristate "Phytium V2 MultiMedia Card Interface support"
++	depends on ARCH_PHYTIUM && OF
++	default y if ARCH_PHYTIUM
++	help
++	  This selects support for the V2 MultiMedia Card Interface on Phytium SoCs.
++
++          If you have a controller with this interface, say Y or M here.
++
++          If unsure, say N.
+--- a/drivers/mmc/host/Makefile
++++ b/drivers/mmc/host/Makefile
+@@ -74,6 +74,10 @@
+ obj-$(CONFIG_MMC_BCM2835)	+= bcm2835.o
+ obj-$(CONFIG_MMC_OWL)		+= owl-mmc.o
+ obj-$(CONFIG_MMC_LOONGSON2)	+= loongson2-mmc.o
++obj-$(CONFIG_MMC_PHYTIUM_SDCI)  += phytium-sdci.o
++obj-$(CONFIG_MMC_PHYTIUM_MCI_PCI)       += phytium-mci-pci.o phytium-mci.o
++obj-$(CONFIG_MMC_PHYTIUM_MCI_PLTFM)     += phytium-mci-plat.o phytium-mci.o
++obj-$(CONFIG_MMC_PHYTIUM_MCI_PLTFM_V2)   += phytium-mci-plat-v2.o phytium-mci-v2.o
+ 
+ obj-$(CONFIG_MMC_REALTEK_PCI)	+= rtsx_pci_sdmmc.o
+ obj-$(CONFIG_MMC_REALTEK_USB)	+= rtsx_usb_sdmmc.o
+--- a/drivers/mtd/maps/Kconfig
++++ b/drivers/mtd/maps/Kconfig
+@@ -320,3 +320,10 @@
+ 	  When built as a module, it will be called pismo.ko
+ 
+ endmenu
++
++config MTD_PHYTIUM_LBC
++	tristate "phytium lbc Flash Chip Support"
++	depends on MTD_COMPLEX_MAPPINGS
++	help
++	  This driver is support phytium localbus control,it is used for norflash devices.
++	  If compiled as a module, it will be called phytium-lbc.ko.
+--- a/drivers/mtd/maps/Makefile
++++ b/drivers/mtd/maps/Makefile
+@@ -35,3 +35,4 @@
+ obj-$(CONFIG_MTD_PLATRAM)	+= plat-ram.o
+ obj-$(CONFIG_MTD_VMU)		+= vmu-flash.o
+ obj-$(CONFIG_MTD_LANTIQ)	+= lantiq-flash.o
++obj-$(CONFIG_MTD_PHYTIUM_LBC) += phytium_lbc.o
+--- a/drivers/mtd/nand/raw/Kconfig
++++ b/drivers/mtd/nand/raw/Kconfig
+@@ -125,6 +125,25 @@
+ 	  No board specific support is done by this driver, each board
+ 	  must advertise a platform_device for the driver to attach.
+ 
++config MTD_NAND_PHYTIUM
++	tristate
++
++config MTD_NAND_PHYTIUM_PCI
++	tristate "Support Phytium NAND controller as a PCI device"
++	select MTD_NAND_PHYTIUM
++	depends on PCI
++	help
++	  Enable the driver for NAND flash controller of Phytium Px210 chipset,
++	  using the Phytium NAND controller core.
++
++config MTD_NAND_PHYTIUM_PLAT
++	tristate "Support Phytium NAND controller as a platform device"
++	select MTD_NAND_PHYTIUM
++	depends on ARCH_PHYTIUM
++	help
++	  Enable the driver for NAND flash controller of Phytium CPU chipset,
++	  using the Phytium NAND controller core.
++
+ config MTD_NAND_MARVELL
+ 	tristate "Marvell EBU NAND controller"
+ 	depends on PXA3xx || ARCH_MMP || PLAT_ORION || ARCH_MVEBU || \
+--- a/drivers/mtd/nand/raw/Makefile
++++ b/drivers/mtd/nand/raw/Makefile
+@@ -59,6 +59,9 @@
+ obj-$(CONFIG_MTD_NAND_RENESAS)		+= renesas-nand-controller.o
+ obj-$(CONFIG_MTD_NAND_NUVOTON_MA35)	+= nuvoton-ma35d1-nand-controller.o
+ obj-$(CONFIG_MTD_NAND_LOONGSON)		+= loongson-nand-controller.o
++obj-$(CONFIG_MTD_NAND_PHYTIUM)		+= phytium_nand.o
++obj-$(CONFIG_MTD_NAND_PHYTIUM_PCI)	+= phytium_nand_pci.o
++obj-$(CONFIG_MTD_NAND_PHYTIUM_PLAT)	+= phytium_nand_plat.o
+ 
+ nand-objs := nand_base.o nand_legacy.o nand_bbt.o nand_timings.o nand_ids.o
+ nand-objs += nand_onfi.o
+--- a/drivers/mtd/parsers/Kconfig
++++ b/drivers/mtd/parsers/Kconfig
+@@ -91,6 +91,14 @@
+ 	  two "firmware" partitions. Currently used firmware has to be detected
+ 	  using CFE environment variable.
+ 
++config MTD_ACPI_PARTS
++	tristate "ACPI partitioning parser"
++	depends on ACPI && (ARCH_PHYTIUM || COMPILE_TEST)
++	help
++	  This provides an acpi partition parser, which is used to parse the
++	  partition map described in ACPI table, as the children of the flash
++	  memory struct.
++
+ config MTD_PARSER_IMAGETAG
+ 	tristate "Parser for BCM963XX Image Tag format partitions"
+ 	depends on BCM63XX || BMIPS_GENERIC || COMPILE_TEST
+--- a/drivers/mtd/spi-nor/core.c
++++ b/drivers/mtd/spi-nor/core.c
+@@ -3933,6 +3938,11 @@
+ };
+ MODULE_DEVICE_TABLE(of, spi_nor_of_table);
+ 
++static const struct acpi_device_id spi_nor_acpi_table[] = {
++	{"PHYT8009", 0},
++	{ },
++};
++MODULE_DEVICE_TABLE(acpi, spi_nor_acpi_table);
+ /*
+  * REVISIT: many of these chips have deep power-down modes, which
+  * should clearly be entered on suspend() to minimize power use.
+--- a/drivers/net/can/Kconfig
++++ b/drivers/net/can/Kconfig
+@@ -251,6 +251,7 @@
+ source "drivers/net/can/m_can/Kconfig"
+ source "drivers/net/can/mscan/Kconfig"
+ source "drivers/net/can/peak_canfd/Kconfig"
++source "drivers/net/can/phytium/Kconfig"
+ source "drivers/net/can/rcar/Kconfig"
+ source "drivers/net/can/rockchip/Kconfig"
+ source "drivers/net/can/sja1000/Kconfig"
+--- a/drivers/net/can/Makefile
++++ b/drivers/net/can/Makefile
+@@ -35,5 +35,5 @@
+ obj-$(CONFIG_CAN_TI_HECC)	+= ti_hecc.o
+ obj-$(CONFIG_CAN_VIRTIO_CAN)	+= virtio_can.o
+ obj-$(CONFIG_CAN_XILINXCAN)	+= xilinx_can.o
+-
++obj-$(CONFIG_CAN_PHYTIUM)	+= phytium/
+ subdir-ccflags-$(CONFIG_CAN_DEBUG_DEVICES) += -DDEBUG
+--- a/drivers/net/ethernet/Kconfig
++++ b/drivers/net/ethernet/Kconfig
+@@ -190,5 +191,8 @@
+ source "drivers/net/ethernet/xilinx/Kconfig"
+ source "drivers/net/ethernet/xircom/Kconfig"
+ source "drivers/net/ethernet/zte/Kconfig"
+-
++source "drivers/net/ethernet/phytium/Kconfig"
++source "drivers/net/ethernet/guangruntong/Kconfig"
+ endif # ETHERNET
++
++source "drivers/net/ethernet/phytium-pci-vnet/Kconfig"
+--- a/drivers/net/ethernet/Makefile
++++ b/drivers/net/ethernet/Makefile
+@@ -104,5 +105,8 @@
+ obj-$(CONFIG_NET_VENDOR_XIRCOM) += xircom/
+ obj-$(CONFIG_NET_VENDOR_SYNOPSYS) += synopsys/
+ obj-$(CONFIG_NET_VENDOR_PENSANDO) += pensando/
++obj-$(CONFIG_NET_VENDOR_PHYTIUM) += phytium/
++obj-$(CONFIG_NET_VENDOR_GRT) += guangruntong/
+ obj-$(CONFIG_OA_TC6) += oa_tc6.o
+ obj-$(CONFIG_NET_VENDOR_ZTE) += zte/
++obj-$(CONFIG_VNET_VENDOR_PHYTIUM) += phytium-pci-vnet/
+--- a/drivers/net/ethernet/stmicro/stmmac/Kconfig
++++ b/drivers/net/ethernet/stmicro/stmmac/Kconfig
+@@ -142,6 +142,15 @@
+ 	  for the stmmac device driver. The nuvoton-dwmac driver is
+ 	  used for MA35 series SoCs.
+ 
++config DWMAC_PHYTIUM
++	tristate "Phytium dwmac support"
++	depends on (OF || ACPI)
++	help
++	  Support for GMAC controller on Phytium SoCs.
++
++	  This selects the Phytium GMAC glue layer support for the
++	  stmmac device driver.
++
+ config DWMAC_QCOM_ETHQOS
+ 	tristate "Qualcomm ETHQOS support"
+ 	default ARCH_QCOM
+--- a/drivers/net/ethernet/stmicro/stmmac/Makefile
++++ b/drivers/net/ethernet/stmicro/stmmac/Makefile
+@@ -43,6 +43,7 @@
+ obj-$(CONFIG_DWMAC_IMX8)	+= dwmac-imx.o
+ obj-$(CONFIG_DWMAC_TEGRA)	+= dwmac-tegra.o
+ obj-$(CONFIG_DWMAC_VISCONTI)	+= dwmac-visconti.o
++obj-$(CONFIG_DWMAC_PHYTIUM)	+= dwmac-phytium.o
+ stmmac-platform-objs:= stmmac_platform.o
+ dwmac-altr-socfpga-objs := dwmac-socfpga.o
+ 
+--- a/drivers/pci/controller/Kconfig
++++ b/drivers/pci/controller/Kconfig
+@@ -240,6 +240,16 @@
+ 	help
+ 	  This selects a driver for the MediaTek MT7621 PCIe Controller.
+ 
++config PCIE_PHYTIUM_EP
++	tristate "Phytium PCIe endpoint controller"
++	depends on OF
++	depends on PCI_ENDPOINT
++	help
++	  Say Y here if you want to support Phytium PCIe controller in
++	  endpoint mode on Phytium SoC. The controller can act as Root Port
++	  or End Point with different phytium firmware. But End Point mode only support
++	  one physical function.
++
+ config PCI_HYPERV_INTERFACE
+ 	tristate "Microsoft Hyper-V PCI Interface"
+ 	depends on ((X86 && X86_64) || ARM64) && HYPERV && PCI_MSI
+@@ -398,3 +408,14 @@
+ source "drivers/pci/controller/mobiveil/Kconfig"
+ source "drivers/pci/controller/plda/Kconfig"
+ endmenu
++
++config PCIE_PHYTIUM_EP
++	tristate "Phytium PCIe endpoint controller"
++	depends on ARCH_PHYTIUM
++	depends on OF
++	depends on PCI_ENDPOINT
++	help
++	  Say Y here if you want to support Phytium PCIe controller in
++	  endpoint mode on Phytium SoC. The controller can act as Root Port
++	  or End Point with different phytium firmware. But End Point mode only support
++	  one physical function.
+--- a/drivers/pci/controller/Makefile
++++ b/drivers/pci/controller/Makefile
+@@ -42,6 +42,7 @@
+ obj-$(CONFIG_PCIE_APPLE) += pcie-apple.o
+ obj-$(CONFIG_PCIE_MT7621) += pcie-mt7621.o
+ obj-$(CONFIG_PCIE_ASPEED) += pcie-aspeed.o
++obj-$(CONFIG_PCIE_PHYTIUM_EP) += pcie-phytium-ep.o
+ 
+ # pcie-hisi.o quirks are needed even without CONFIG_PCIE_DW
+ obj-y				+= dwc/
+@@ -66,3 +67,4 @@
+ obj-$(CONFIG_ARM64) += pci-xgene.o
+ endif
+ endif
++obj-$(CONFIG_PCIE_PHYTIUM_EP) += pcie-phytium-ep.o
+--- a/drivers/pci/endpoint/pci-epc-core.c
++++ b/drivers/pci/endpoint/pci-epc-core.c
+@@ -277,6 +279,56 @@
+ }
+ EXPORT_SYMBOL_GPL(pci_epc_start);
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++/**
++ * pci_epc_start_dma() - start dma with phytium ep controller
++ * @epc: the EPC device which has to perform the DMA transfer
++ * @func_no: the physical endpoint function number in the EPC device
++ * @cpu_addr: ep local mem addr
++ * @pci_addr: pci domain addr, which means rc mem addr
++ * @size: transfer total data size in bytes
++ * @mode: which direction the dma works, DMA_READ/DMA_WRITE
++ */
++int pci_epc_start_dma(struct pci_epc *epc, u8 func_no, u64 cpu_addr, u64 pci_addr,
++		     size_t size, u8 mode)
++{
++	int ret;
++	unsigned long flags;
++
++	if (IS_ERR(epc))
++		return -EINVAL;
++
++	if (!epc->ops->start_dma)
++		return 0;
++
++	spin_lock_irqsave(&epc_dma_lock, flags);
++	ret = epc->ops->start_dma(epc, func_no, cpu_addr, pci_addr, size, mode);
++	spin_unlock_irqrestore(&epc_dma_lock, flags);
++
++	return ret;
++}
++EXPORT_SYMBOL_GPL(pci_epc_start_dma);
++
++int pci_epc_dma_status(struct pci_epc *epc, u8 func_no, u8 mode)
++{
++	int ret;
++	unsigned long flags;
++
++	if (IS_ERR(epc))
++		return -EINVAL;
++
++	if (!epc->ops->dma_status)
++		return 0;
++
++	spin_lock_irqsave(&epc_dma_lock, flags);
++	ret = epc->ops->dma_status(epc, func_no, mode);
++	spin_unlock_irqrestore(&epc_dma_lock, flags);
++
++	return ret;
++}
++EXPORT_SYMBOL_GPL(pci_epc_dma_status);
++#endif /* CONFIG_ARCH_PHYTIUM */
++
+ /**
+  * pci_epc_raise_irq() - interrupt the host system
+  * @epc: the EPC device which has to interrupt the host
+--- a/drivers/pci/quirks.c
++++ b/drivers/pci/quirks.c
+@@ -5667,6 +5799,7 @@
+ DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_SERVERWORKS, 0x0144, quirk_no_ext_tags);
+ DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_SERVERWORKS, 0x0420, quirk_no_ext_tags);
+ DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_SERVERWORKS, 0x0422, quirk_no_ext_tags);
++DECLARE_PCI_FIXUP_EARLY(PCI_VENDOR_ID_PHYTIUM, 0xdc3a, quirk_no_ext_tags);
+ 
+ #ifdef CONFIG_PCI_ATS
+ static void quirk_no_ats(struct pci_dev *pdev)
+--- a/drivers/perf/Kconfig
++++ b/drivers/perf/Kconfig
+@@ -325,4 +325,6 @@
+ 	  Enable perf support for counters in NVIDIA C2C interface of NVIDIA
+ 	  Tegra410 SoC.
+ 
++source "drivers/perf/phytium/Kconfig"
++
+ endmenu
+--- a/drivers/perf/Makefile
++++ b/drivers/perf/Makefile
+@@ -37,3 +37,4 @@
+ obj-$(CONFIG_CXL_PMU) += cxl_pmu.o
+ obj-$(CONFIG_NVIDIA_TEGRA410_CMEM_LATENCY_PMU) += nvidia_t410_cmem_latency_pmu.o
+ obj-$(CONFIG_NVIDIA_TEGRA410_C2C_PMU) += nvidia_t410_c2c_pmu.o
++obj-$(CONFIG_PHYTIUM_PMU) += phytium/
+--- a/drivers/pwm/Kconfig
++++ b/drivers/pwm/Kconfig
+@@ -866,4 +866,14 @@
+ 	  counting) and provide safe interfaces to the underlying C core,
+ 	  allowing driver logic to be written in safe Rust.
+ 
++config PWM_PHYTIUM
++	tristate "Phytium PWM support"
++	depends on ARCH_PHYTIUM
++	help
++	  Generic PWM framework driver for the PWM controller found on
++	  Phytium SoCs.
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called pwm-phytium.
++
+ endif
+--- a/drivers/pwm/Makefile
++++ b/drivers/pwm/Makefile
+@@ -78,3 +78,4 @@
+ obj-$(CONFIG_PWM_VISCONTI)	+= pwm-visconti.o
+ obj-$(CONFIG_PWM_VT8500)	+= pwm-vt8500.o
+ obj-$(CONFIG_PWM_XILINX)	+= pwm-xilinx.o
++obj-$(CONFIG_PWM_PHYTIUM)	+= pwm-phytium.o
+--- a/drivers/reset/Kconfig
++++ b/drivers/reset/Kconfig
+@@ -447,4 +447,12 @@
+ source "drivers/reset/sti/Kconfig"
+ source "drivers/reset/tegra/Kconfig"
+ 
++config RESET_PHYTIUM
++	bool "PHYTIUM Reset Driver"
++	default ARCH_PHYTIUM
++	help
++	  This enables the reset driver for phytium SoCs. If you wish
++	  to use the reset framework for such memory-mapped devices,
++	  say Y here. Otherwise, say N.
++
+ endif
+--- a/drivers/reset/Makefile
++++ b/drivers/reset/Makefile
+@@ -54,3 +54,4 @@
+ obj-$(CONFIG_RESET_UNIPHIER_GLUE) += reset-uniphier-glue.o
+ obj-$(CONFIG_RESET_ZYNQ) += reset-zynq.o
+ obj-$(CONFIG_RESET_ZYNQMP) += reset-zynqmp.o
++obj-$(CONFIG_RESET_PHYTIUM) += reset-phytium.o
+--- a/drivers/spi/Kconfig
++++ b/drivers/spi/Kconfig
+@@ -862,6 +862,57 @@
+ 	  This driver can be built as module. If so, the module will be
+ 	  called as spi-pci1xxxx.
+ 
++config SPI_PHYTIUM
++	tristate
++
++config SPI_PHYTIUM_PLAT
++	tristate "Phytium SPI controller platform support"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	select SPI_PHYTIUM
++	help
++	  This selects a platform driver for Phytium SPI controller.
++
++	  If you say yes to this option, support will be included for
++	  Phytium SoC families of SPI controller.
++
++config SPI_PHYTIUM_PCI
++	tristate "Phytium SPI controller PCI support"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	depends on PCI
++	select SPI_PHYTIUM
++	help
++	  This selects a PCI driver for Phytium SPI controller.
++
++	  If you say yes to this option, support will be included for
++	  Phytium PCIe chipsets of SPI controller.
++
++	  If unsure, say N.
++
++config SPI_PHYTIUM_QSPI
++	tristate "Phytium Quad SPI controller"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	depends on OF || ACPI
++	depends on SPI_MEM
++	help
++	  This enables support for Phytium Quad SPI flash controller.
++
++	  This driver does not support generic SPI. The implementation only
++	  supports spi-mem interface.
++
++	  If unsure, say N.
++
++config SPI_PHYTIUM_V2
++	tristate "spi phytium v2"
++	help
++	  This config is similar to the "SPI_PHYTIUM" config.
++
++config SPI_PHYTIUM_PLAT_V2
++	tristate "Phytium SPI-v2 controller platform support"
++	select SPI_PHYTIUM_V2
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	help
++	  This config is similar to the "SPI_PHYTIUM_PLAT" config.
++
+ config SPI_PIC32
+ 	tristate "Microchip PIC32 series SPI"
+ 	depends on MACH_PIC32 || COMPILE_TEST
+--- a/drivers/spi/Makefile
++++ b/drivers/spi/Makefile
+@@ -114,6 +114,13 @@
+ obj-$(CONFIG_SPI_TI_QSPI)		+= spi-ti-qspi.o
+ obj-$(CONFIG_SPI_ORION)			+= spi-orion.o
+ obj-$(CONFIG_SPI_PCI1XXXX)		+= spi-pci1xxxx.o
++obj-$(CONFIG_SPI_PHYTIUM)		+= spi-phytium.o
++obj-$(CONFIG_SPI_PHYTIUM_PLAT)		+= spi-phytium-plat.o
++obj-$(CONFIG_SPI_PHYTIUM_PCI)		+= spi-phytium-pci.o
++obj-$(CONFIG_SPI_PHYTIUM_QSPI)		+= spi-phytium-qspi.o
++obj-$(CONFIG_SPI_PHYTIUM)               += spi-phytium-dma.o
++obj-$(CONFIG_SPI_PHYTIUM_V2)		+= spi-phytium-common.o spi-phytium-v2.o
++obj-$(CONFIG_SPI_PHYTIUM_PLAT_V2)	+= spi-phytium-plat-v2.o
+ obj-$(CONFIG_SPI_PIC32)			+= spi-pic32.o
+ obj-$(CONFIG_SPI_PIC32_SQI)		+= spi-pic32-sqi.o
+ obj-$(CONFIG_SPI_PL022)			+= spi-pl022.o
+--- a/drivers/staging/Kconfig
++++ b/drivers/staging/Kconfig
+@@ -49,3 +49,5 @@
+ source "drivers/staging/vme_user/Kconfig"
+ 
+ endif # STAGING
++
++source "drivers/staging/phytium-npu/Kconfig"
+--- a/drivers/staging/Makefile
++++ b/drivers/staging/Makefile
+@@ -13,3 +13,4 @@
+ obj-$(CONFIG_GREYBUS)		+= greybus/
+ obj-$(CONFIG_BCM2835_VCHIQ)	+= vc04_services/
+ obj-$(CONFIG_XIL_AXIS_FIFO)	+= axis-fifo/
++obj-$(CONFIG_PHYTIUM_NPU) += phytium-npu/
+--- a/drivers/tee/optee/smc_abi.c
++++ b/drivers/tee/optee/smc_abi.c
+@@ -1960,6 +1969,14 @@
+ };
+ MODULE_DEVICE_TABLE(of, optee_dt_match);
+ 
++#ifdef CONFIG_ACPI
++static const struct acpi_device_id optee_acpi_match[] = {
++	{ "PHYT8003" },
++	{ }
++};
++MODULE_DEVICE_TABLE(acpi, optee_acpi_match);
++#endif
++
+ static struct platform_driver optee_driver = {
+ 	.probe  = optee_probe,
+ 	.remove = optee_smc_remove,
+--- a/drivers/tty/serial/Kconfig
++++ b/drivers/tty/serial/Kconfig
+@@ -85,6 +85,18 @@
+ 	  This is enabled with "earlycon=smh" on the kernel command line.
+ 	  The console is enabled when early_param is processed.
+ 
++config SERIAL_PHYTIUM_PCI
++	tristate "Phytium PCI serial port support"
++	depends on PCI
++	select SERIAL_CORE
++	help
++	  This driver supports the Phytium UART controller on PCI/PCIe adapters.
++	  If you want to compile this driver into the kernel, say Y here.  To
++	  compile this driver as a module, choose M here.
++
++	  If unsure, say N.
++
++
+ config SERIAL_EARLYCON_RISCV_SBI
+ 	bool "Early console using RISC-V SBI"
+ 	depends on RISCV_SBI
+@@ -1596,3 +1608,25 @@
+ 
+ config SERIAL_MCTRL_GPIO
+ 	tristate
++
++config SERIAL_PHYTIUM_PCI
++	tristate "Phytium PCI serial port support"
++	depends on PCI
++	select SERIAL_CORE
++	help
++	  This driver supports the Phytium UART controller on PCI/PCIe adapters.
++	  If you want to compile this driver into the kernel, say Y here.  To
++	  compile this driver as a module, choose M here.
++
++	  If unsure, say N.
++
++config SERIAL_PHYTIUM_UART_V2
++	tristate "Phytium V2 serial port support"
++	depends on ARCH_PHYTIUM
++	select SERIAL_CORE
++	help
++	  This driver supports the Phytium UART V2 controller on platform adapters.
++	  If you want to compile this driver into the kernel, say Y here.  To
++	  compile this driver as a module, choose M here.
++
++	  If unsure, say N.
+--- a/drivers/tty/serial/Makefile
++++ b/drivers/tty/serial/Makefile
+@@ -62,6 +62,7 @@
+ obj-$(CONFIG_SERIAL_OMAP)		+= omap-serial.o
+ obj-$(CONFIG_SERIAL_OWL)		+= owl-uart.o
+ obj-$(CONFIG_SERIAL_PCH_UART)		+= pch_uart.o
++obj-$(CONFIG_SERIAL_PHYTIUM_PCI) += phytium-uart.o
+ obj-$(CONFIG_SERIAL_PIC32)		+= pic32_uart.o
+ obj-$(CONFIG_SERIAL_PXA_NON8250)	+= pxa.o
+ obj-$(CONFIG_SERIAL_PMACZILOG)		+= pmac_zilog.o
+@@ -98,3 +99,5 @@
+ 
+ obj-$(CONFIG_KGDB_SERIAL_CONSOLE) += kgdboc.o
+ obj-$(CONFIG_SERIAL_NUVOTON_MA35D1) += ma35d1_serial.o
++obj-$(CONFIG_SERIAL_PHYTIUM_PCI) += phytium-uart.o
++obj-$(CONFIG_SERIAL_PHYTIUM_UART_V2) += phytium-uart-v2.o
+--- a/drivers/usb/Kconfig
++++ b/drivers/usb/Kconfig
+@@ -139,6 +139,8 @@
+ 
+ source "drivers/usb/isp1760/Kconfig"
+ 
++source "drivers/usb/phytium/Kconfig"
++
+ comment "USB port drivers"
+ 
+ if USB
+@@ -160,3 +162,5 @@
+ source "drivers/usb/roles/Kconfig"
+ 
+ endif # USB_SUPPORT
++
++source "drivers/usb/phytium_usb_v2/Kconfig"
+--- a/drivers/usb/Makefile
++++ b/drivers/usb/Makefile
+@@ -16,6 +16,7 @@
+ obj-$(CONFIG_USB_CDNS_SUPPORT)	+= cdns3/
+ 
+ obj-$(CONFIG_USB_FOTG210)	+= fotg210/
++obj-y				+= phytium/
+ 
+ obj-$(CONFIG_USB_MON)		+= mon/
+ obj-$(CONFIG_USB_MTU3)		+= mtu3/
+@@ -65,3 +66,5 @@
+ obj-$(CONFIG_TYPEC)		+= typec/
+ 
+ obj-$(CONFIG_USB_ROLE_SWITCH)	+= roles/
++obj-$(CONFIG_USB_PHYTIUM_PCI_V2) += phytium_usb_v2/
++obj-$(CONFIG_USB_PHYTIUM_V2) += phytium_usb_v2/
+--- a/drivers/usb/host/xhci-plat.c
++++ b/drivers/usb/host/xhci-plat.c
+@@ -111,6 +111,10 @@
+ 	return xhci_run(hcd);
+ }
+ 
++static const struct xhci_plat_priv xhci_plat_phytium_pe220x = {
++	.quirks = XHCI_RESET_ON_RESUME,
++};
++
+ #ifdef CONFIG_OF
+ static const struct xhci_plat_priv xhci_plat_marvell_armada = {
+ 	.init_quirk = xhci_mvebu_mbus_init_quirk,
+@@ -147,6 +151,9 @@
+ 	}, {
+ 		.compatible = "brcm,bcm7445-xhci",
+ 		.data = &xhci_plat_brcm,
++	}, {
++		.compatible = "phytium,pe220x-xhci",
++		.data = &xhci_plat_phytium_pe220x,
+ 	},
+ 	{},
+ };
+@@ -623,6 +632,7 @@
+ 	/* XHCI-compliant USB Controller */
+ 	{ "PNP0D10", },
+ 	{ "PNP0D15", },
++	{ "PHYT0039", (kernel_ulong_t)&xhci_plat_phytium_pe220x },
+ 	{ }
+ };
+ MODULE_DEVICE_TABLE(acpi, usb_xhci_acpi_match);
+--- a/drivers/usb/typec/Kconfig
++++ b/drivers/usb/typec/Kconfig
+@@ -115,3 +115,15 @@
+ source "drivers/usb/typec/altmodes/Kconfig"
+ 
+ endif # TYPEC
++
++config TYPEC_PHYTIUM_RS
++	tristate "Phytium USB Type-C DRP Port controller driver"
++	depends on I2C
++	depends on USB_ROLE_SWITCH
++	depends on POWER_SUPPLY
++	help
++	  Say Y or M here if your system has PHYTIUM USB Type-C DRP Port
++	  controller driver.
++
++	  If you choose to build this driver as a dynamically linked module, the
++	  module will be called role-switch-phytium.ko.
+--- a/drivers/usb/typec/Makefile
++++ b/drivers/usb/typec/Makefile
+@@ -12,3 +12,4 @@
+ obj-$(CONFIG_TYPEC_RT1719)	+= rt1719.o
+ obj-$(CONFIG_TYPEC_WUSB3801)	+= wusb3801.o
+ obj-$(CONFIG_TYPEC)		+= mux/
++obj-$(CONFIG_TYPEC_PHYTIUM_RS) += role-switch-phytium.o
+--- a/drivers/w1/masters/Kconfig
++++ b/drivers/w1/masters/Kconfig
+@@ -69,6 +69,16 @@
+ 	  Say Y here if you want support for the 1-wire or HDQ Interface
+ 	  on an OMAP processor.
+ 
++config W1_MASTER_PHYTIUM
++	tristate "Phytium 1-wire driver"
++	depends on ARCH_PHYTIUM || COMPILE_TEST
++	help
++	  Say Y here if you want to get support for the 1-wire interface
++	  on an Phytium SoC.
++
++	  This driver can also be built as a module.  If so, the module
++	  will be called phytium-w1.
++
+ config W1_MASTER_SGI
+ 	tristate "SGI ASIC driver"
+ 	help
+--- a/drivers/w1/masters/Makefile
++++ b/drivers/w1/masters/Makefile
+@@ -11,5 +11,6 @@
+ 
+ obj-$(CONFIG_W1_MASTER_GPIO)		+= w1-gpio.o
+ obj-$(CONFIG_HDQ_MASTER_OMAP)		+= omap_hdq.o
++obj-$(CONFIG_W1_MASTER_PHYTIUM)		+= phytium_w1.o
+ obj-$(CONFIG_W1_MASTER_SGI)		+= sgi_w1.o
+ obj-$(CONFIG_W1_MASTER_UART)		+= w1-uart.o
+--- a/include/linux/pci-epc.h
++++ b/include/linux/pci-epc.h
+@@ -157,6 +157,12 @@
+ 			       u32 *msi_addr_offset);
+ 	int	(*start)(struct pci_epc *epc);
+ 	void	(*stop)(struct pci_epc *epc);
++
++#ifdef CONFIG_ARCH_PHYTIUM
++	int	(*start_dma)(struct pci_epc *epc, u8 func_no, u64 cpu_addr, u64 pci_addr,
++			size_t size, u8 mode);
++	int	(*dma_status)(struct pci_epc *epc, u8 func_no, u8 mode);
++#endif
+ 	const struct pci_epc_features* (*get_features)(struct pci_epc *epc,
+ 						       u8 func_no, u8 vfunc_no);
+ 	int	(*get_aux_resources_count)(struct pci_epc *epc, u8 func_no,
+@@ -390,6 +396,12 @@
+ 		      unsigned int type, u16 interrupt_num);
+ int pci_epc_start(struct pci_epc *epc);
+ void pci_epc_stop(struct pci_epc *epc);
++
++#ifdef CONFIG_ARCH_PHYTIUM
++int pci_epc_start_dma(struct pci_epc *epc, u8 func_no, u64 cpu_addr,
++		      u64 pci_addr, size_t size, u8 mode);
++int pci_epc_dma_status(struct pci_epc *epc, u8 func_no, u8 mode);
++#endif
+ const struct pci_epc_features *pci_epc_get_features(struct pci_epc *epc,
+ 						    u8 func_no, u8 vfunc_no);
+ int pci_epc_get_aux_resources_count(struct pci_epc *epc, u8 func_no,
+--- a/include/linux/pci_ids.h
++++ b/include/linux/pci_ids.h
+@@ -3274,4 +3274,6 @@
+ 
+ #define PCI_VENDOR_ID_NCUBE		0x10ff
+ 
++#define PCI_VENDOR_ID_PHYTIUM		0x1db7
++
+ #endif /* _LINUX_PCI_IDS_H */
+--- a/include/uapi/linux/serial_core.h
++++ b/include/uapi/linux/serial_core.h
+@@ -234,6 +234,9 @@
+ /* Sunplus UART */
+ #define PORT_SUNPLUS	123
+ 
++/* Phytium PCI UART */
++#define PORT_PHYTIUM	124
++
+ /* Generic type identifier for ports which type is not important to userspace. */
+ #define PORT_GENERIC	(-1)
+ 
+--- a/kernel/dma/Kconfig
++++ b/kernel/dma/Kconfig
+@@ -299,3 +299,5 @@
+ 	  performance of dma_(un)map_page.
+ 
+ 	  See tools/testing/selftests/dma/dma_map_benchmark.c
++
++source "kernel/dma/phytium/Kconfig"
+--- a/kernel/dma/Makefile
++++ b/kernel/dma/Makefile
+@@ -10,3 +10,4 @@
+ obj-$(CONFIG_DMA_COHERENT_POOL)		+= pool.o
+ obj-$(CONFIG_MMU)			+= remap.o
+ obj-$(CONFIG_DMA_MAP_BENCHMARK)		+= map_benchmark.o
++obj-$(CONFIG_PSWIOTLB)			+= phytium/
+--- a/sound/hda/common/hda_controller.h
++++ b/sound/hda/common/hda_controller.h
+@@ -63,6 +66,13 @@
+ 	 *  when link position is not greater than FIFO size
+ 	 */
+ 	bool insufficient;
++
++	/*
++	 * Delayed IRQ handling flag.
++	 * Upstream moved this into the snd-hda-intel private stream
++	 * (e36a88b33cbe3); keep it here for the Phytium HDA controller.
++	 */
++	bool irq_pending;
+ };
+ 
+ #define azx_stream(dev)		(&(dev)->core)
+--- a/sound/hda/controllers/Kconfig
++++ b/sound/hda/controllers/Kconfig
+@@ -14,6 +14,22 @@
+ 	  To compile this driver as a module, choose M here: the module
+ 	  will be called snd-hda-intel.
+ 
++config SND_HDA_PHYTIUM
++	tristate "PHYTIUM HD Audio"
++	depends on SOUND
++	select SND_HDA
++	select SND_HDA_ALIGNED_MMIO
++	help
++	  Say Y here to support the HDA controller present in PHYTIUM
++	  SoCs
++
++	  This options enables support for the HD Audio controller
++	  present in some PHYTIUM SoCs, used to communicate audio
++	  to the "High Definition Audio" codec.
++
++	  To compile this driver as a module, choose M here: the module
++	  will be called snd-hda-phytium.
++
+ config SND_HDA_TEGRA
+ 	tristate "NVIDIA Tegra HD Audio"
+ 	depends on ARCH_TEGRA
+--- a/sound/hda/controllers/Makefile
++++ b/sound/hda/controllers/Makefile
+@@ -1,5 +1,6 @@
+ # SPDX-License-Identifier: GPL-2.0
+ snd-hda-intel-y := intel.o
++snd-hda-phytium-y := phytium.o
+ snd-hda-tegra-y := tegra.o
+ snd-hda-cix-ipbloq-y := cix-ipbloq.o
+ snd-hda-acpi-y := acpi.o
+@@ -10,6 +11,7 @@
+ CFLAGS_intel.o := -I$(src)
+ 
+ obj-$(CONFIG_SND_HDA_INTEL) += snd-hda-intel.o
++obj-$(CONFIG_SND_HDA_PHYTIUM) += snd-hda-phytium.o
+ obj-$(CONFIG_SND_HDA_TEGRA) += snd-hda-tegra.o
+ obj-$(CONFIG_SND_HDA_CIX_IPBLOQ) += snd-hda-cix-ipbloq.o
+ obj-$(CONFIG_SND_HDA_ACPI) += snd-hda-acpi.o
+--- a/sound/soc/Kconfig
++++ b/sound/soc/Kconfig
+@@ -121,6 +121,7 @@
+ source "sound/soc/mediatek/Kconfig"
+ source "sound/soc/meson/Kconfig"
+ source "sound/soc/mxs/Kconfig"
++source "sound/soc/phytium/Kconfig"
+ source "sound/soc/pxa/Kconfig"
+ source "sound/soc/qcom/Kconfig"
+ source "sound/soc/renesas/Kconfig"
+--- a/sound/soc/Makefile
++++ b/sound/soc/Makefile
+@@ -63,6 +63,7 @@
+ obj-$(CONFIG_SND_SOC)	+= meson/
+ obj-$(CONFIG_SND_SOC)	+= mxs/
+ obj-$(CONFIG_SND_SOC)	+= kirkwood/
++obj-$(CONFIG_SND_SOC)	+= phytium/
+ obj-$(CONFIG_SND_SOC)	+= pxa/
+ obj-$(CONFIG_SND_SOC)	+= qcom/
+ obj-$(CONFIG_SND_SOC)	+= renesas/
+@@ -85,3 +86,4 @@
+ obj-$(CONFIG_SND_SOC)	+= xilinx/
+ obj-$(CONFIG_SND_SOC)	+= xtensa/
+ obj-$(CONFIG_SND_SOC)	+= sdw_utils/
++obj-$(CONFIG_SND_SOC_PHYTIUM_I2S) += phytium/
+--- a/sound/soc/codecs/Kconfig
++++ b/sound/soc/codecs/Kconfig
+@@ -1351,6 +1351,15 @@
+ 	  Digital Input Class-D Power Amplifiers with Enhanced Signal Processing.
+ 	  The amplifiers support I2C and I2S/TDM.
+ 
++config SND_SOC_ES8336
++	tristate "Everest Semi ES8336 CODEC"
++	depends on I2C
++	select GPIO_PHYTIUM_PCI
++
++config SND_SOC_ES8388
++	tristate "Everest Semi ES8388 CODEC"
++	depends on I2C
++
+ config SND_SOC_GTM601
+ 	tristate 'GTM601 UMTS modem audio codec'
+ 
+@@ -1696,6 +1709,12 @@
+ 	  It has 8 24-bit ADCs and 2 24-bit DACs. The maximum supported
+ 	  sampling rate is 192 kHz.
+ 
++config SND_SOC_PHYTIUM_CODEC_V2
++	tristate "Phytium Codec V2 driver"
++	depends on ARCH_PHYTIUM
++	help
++	  Select Y if you want to add Phytium codec V2 driver.
++
+ config SND_SOC_RK3328
+ 	tristate "Rockchip RK3328 audio CODEC"
+ 	depends on ARCH_ROCKCHIP || COMPILE_TEST
+--- a/sound/soc/codecs/Makefile
++++ b/sound/soc/codecs/Makefile
+@@ -897,3 +901,9 @@
+ 
+ # Mux
+ obj-$(CONFIG_SND_SOC_SIMPLE_MUX)	+= snd-soc-simple-mux.o
++
++snd-soc-ma1026-objs := ma1026.o
++obj-$(CONFIG_SND_SOC_MA1026)	+= snd-soc-ma1026.o
++
++snd-soc-phytium-codec-v2-objs := phytium-codec-v2.o
++obj-$(CONFIG_SND_SOC_PHYTIUM_CODEC_V2)	+= snd-soc-phytium-codec-v2.o

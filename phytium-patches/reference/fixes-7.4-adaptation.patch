@@ -1,0 +1,413 @@
+--- a/drivers/gpu/drm/phytium_ftd330/ftd330_crtc.c
++++ b/drivers/gpu/drm/phytium_ftd330/ftd330_crtc.c
+@@ -100,49 +100,17 @@
+ 		kfree(ftd330_crtc);
+ }
+ 
+-static void ftd330_crtc_reset(struct drm_crtc *crtc)
++static struct drm_crtc_state *ftd330_crtc_atomic_create_state(struct drm_crtc *crtc)
+ {
+ 	struct ftd330_crtc_state *state;
+ 	struct ftd330_crtc *ftd330_crtc = to_ftd330_crtc(crtc);
+-#if (LINUX_VERSION_CODE < KERNEL_VERSION(5, 4, 18))
+-	struct drm_crtc_state *crtc_state = NULL;
+-#endif
+ 	u32 i;
+ 
+-	if (crtc->state) {
+-		__drm_atomic_helper_crtc_destroy_state(crtc->state);
+-
+-		state = to_ftd330_crtc_state(crtc->state);
+-		drm_property_blob_put(state->prior_gamma);
+-		drm_property_blob_put(state->roi0_gamma);
+-		drm_property_blob_put(state->roi1_gamma);
+-		drm_property_blob_put(state->ltm_luma_get);
+-		drm_property_blob_put(state->ltm_cd_get);
+-		drm_property_blob_put(state->ltm_hist_get);
+-		drm_property_blob_put(state->hist_get);
+-		drm_property_blob_put(state->rgb_hist_get);
+-
+-		for (i = 0; i < ftd330_crtc->properties.num; i++) {
+-			if (state->drm_states[i].proto->type == FTD330_DC_PROPERTY_BLOB)
+-				drm_property_blob_put(state->drm_states[i].value.blob);
+-		}
+-
+-		if (state)
+-			kfree(state);
+-		crtc->state = NULL;
+-	}
+-
+ 	state = kzalloc(sizeof(*state), GFP_KERNEL);
+ 	if (!state)
+-		return;
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 18))
+-	__drm_atomic_helper_crtc_reset(crtc, &state->base);
+-#else
+-	crtc_state = &state->base;
+-	if (crtc_state)
+-		crtc_state->crtc = crtc;
+-	crtc->state = crtc_state;
+-#endif
++		return ERR_PTR(-ENOMEM);
++
++	__drm_atomic_helper_crtc_state_init(&state->base, crtc);
+ 
+ 	state->sync_mode = FTD330_SINGLE_DC;
+ 	state->output_fmt = MEDIA_BUS_FMT_RGB888_1X24;
+@@ -153,6 +121,8 @@
+ 
+ 	for (i = 0; i < ftd330_crtc->properties.num; i++)
+ 		state->drm_states[i].proto = ftd330_crtc->properties.items[i].proto;
++
++	return &state->base;
+ }
+ 
+ static void _ftd330_crtc_duplicate_blob(struct ftd330_crtc_state *state, struct ftd330_crtc_state *ori_state)
+@@ -934,7 +904,7 @@
+ 	.set_config = drm_atomic_helper_set_config,
+ 	.destroy = ftd330_crtc_destroy,
+ 	.page_flip = ftd330_drm_atomic_helper_page_flip,
+-	.reset = ftd330_crtc_reset,
++	.atomic_create_state = ftd330_crtc_atomic_create_state,
+ 	.atomic_duplicate_state = ftd330_crtc_atomic_duplicate_state,
+ 	.atomic_destroy_state = ftd330_crtc_atomic_destroy_state,
+ 	.atomic_set_property = ftd330_crtc_atomic_set_property,
+--- a/drivers/gpu/drm/phytium_ftd330/ftd330_drv.c
++++ b/drivers/gpu/drm/phytium_ftd330/ftd330_drv.c
+@@ -11,7 +11,7 @@
+ #include <linux/vmalloc.h>
+ #include <drm/drm_crtc.h>
+ #include <drm/drm_crtc_helper.h>
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ #include <drm/drm_of.h>
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 0, 0))
+ #include <linux/aperture.h>
+--- a/drivers/gpu/drm/phytium_ftd330/ftd330_drv.h
++++ b/drivers/gpu/drm/phytium_ftd330/ftd330_drv.h
+@@ -21,7 +21,7 @@
+ #include "ftd330_dc_mmu.h"
+ #endif
+ 
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ 
+ extern int ftd330_phytium_dc_log_level;
+ #define FTD330_LOG(fmt, ...) \
+--- a/drivers/gpu/drm/phytium_ftd330/ftd330_fb.c
++++ b/drivers/gpu/drm/phytium_ftd330/ftd330_fb.c
+@@ -16,7 +16,7 @@
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 18)
+ #include <drm/drm_damage_helper.h>
+ #endif
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ #include <drm/drm_gem.h>
+ #include <drm/drm_gem_framebuffer_helper.h>
+ #include <drm/drm_vblank.h>
+--- a/drivers/gpu/drm/phytium_ftd330/ftd330_plane.c
++++ b/drivers/gpu/drm/phytium_ftd330/ftd330_plane.c
+@@ -65,39 +65,17 @@
+ }
+ #endif
+ 
+-static void ftd330_plane_reset(struct drm_plane *plane)
++static struct drm_plane_state *ftd330_plane_atomic_create_state(struct drm_plane *plane)
+ {
+ 	struct ftd330_plane_state *state;
+ 	struct ftd330_plane *ftd330_plane = to_ftd330_plane(plane);
+ 	u32 i;
+ 
+-	if (plane->state) {
+-		__drm_atomic_helper_plane_destroy_state(plane->state);
+-
+-		state = to_ftd330_plane_state(plane->state);
+-		drm_property_blob_put(state->y2r_coef);
+-		drm_property_blob_put(state->lut_3d);
+-		drm_property_blob_put(state->pvric_clear);
+-		drm_property_blob_put(state->pvric_const);
+-
+-		if (state->fb_ext)
+-			drm_framebuffer_put(state->fb_ext);
+-		for (i = 0; i < ftd330_plane->properties.num; i++) {
+-			if (state->drm_states[i].proto->type == FTD330_DC_PROPERTY_BLOB)
+-				drm_property_blob_put(state->drm_states[i].value.blob);
+-		}
+-		kfree(state);
+-		plane->state = NULL;
+-	}
+-
+ 	state = kzalloc(sizeof(*state), GFP_KERNEL);
+ 	if (state == NULL)
+-		return;
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 4, 18)
+-	__drm_atomic_helper_plane_reset(plane, &state->base);
+-#else
+-	ftd330_atomic_helper_plane_reset(plane, &state->base);
+-#endif
++		return ERR_PTR(-ENOMEM);
++
++	__drm_atomic_helper_plane_state_init(&state->base, plane);
+ 
+ 	state->base.color_encoding = DRM_COLOR_YCBCR_BT2020;
+ 	state->base.zpos = ftd330_plane->id;
+@@ -106,6 +84,8 @@
+ 		state->drm_states[i].proto = ftd330_plane->properties.items[i].proto;
+ 
+ 	memset(&state->status, 0, sizeof(state->status));
++
++	return &state->base;
+ }
+ 
+ static void _ftd330_plane_duplicate_blob(struct ftd330_plane_state *state, struct ftd330_plane_state *ori_state)
+@@ -785,7 +765,7 @@
+ 	.late_register = ftd330_plane_late_register,
+ 	.early_unregister = ftd330_plane_early_unregister,
+ 	.destroy = ftd330_plane_destory,
+-	.reset = ftd330_plane_reset,
++	.atomic_create_state = ftd330_plane_atomic_create_state,
+ 	.atomic_duplicate_state = ftd330_plane_atomic_duplicate_state,
+ 	.atomic_destroy_state = ftd330_plane_atomic_destroy_state,
+ 	.atomic_set_property = ftd330_plane_atomic_set_property,
+--- a/drivers/gpu/drm/phytium_ftd330/phytium_fbdev.c
++++ b/drivers/gpu/drm/phytium_ftd330/phytium_fbdev.c
+@@ -4,7 +4,7 @@
+  * Copyright (C) 2021-2025 Phytium Technology Co., Ltd.
+  */
+ #include <drm/drm.h>
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ #include <drm/drm_crtc_helper.h>
+ #include <drm/drm_fourcc.h>
+ #include "drm/drm_framebuffer.h"
+--- a/drivers/gpu/drm/phytium/phytium_crtc.c
++++ b/drivers/gpu/drm/phytium/phytium_crtc.c
+@@ -521,11 +521,25 @@
+ 			   PHYTIUM_DC_INT_ENABLE);
+ }
+ 
++static struct drm_crtc_state *
++phytium_crtc_atomic_create_state(struct drm_crtc *crtc)
++{
++	struct phytium_crtc_state *phytium_crtc_state;
++
++	phytium_crtc_state = kzalloc(sizeof(*phytium_crtc_state), GFP_KERNEL);
++	if (!phytium_crtc_state)
++		return ERR_PTR(-ENOMEM);
++
++	__drm_atomic_helper_crtc_state_init(&phytium_crtc_state->base, crtc);
++
++	return &phytium_crtc_state->base;
++}
++
+ static const struct drm_crtc_funcs phytium_crtc_funcs = {
+ 	.set_config		= drm_atomic_helper_set_config,
+ 	.destroy		= phytium_crtc_destroy,
+ 	.page_flip		= drm_atomic_helper_page_flip,
+-	.reset			= drm_atomic_helper_crtc_reset,
++	.atomic_create_state	= phytium_crtc_atomic_create_state,
+ 	.atomic_duplicate_state = phytium_crtc_atomic_duplicate_state,
+ 	.atomic_destroy_state   = phytium_crtc_atomic_destroy_state,
+ 	.enable_vblank          = phytium_enable_vblank,
+--- a/drivers/gpu/drm/phytium/phytium_display_drv.c
++++ b/drivers/gpu/drm/phytium/phytium_display_drv.c
+@@ -5,7 +5,7 @@
+  */
+ 
+ #include <drm/drm_atomic_helper.h>
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ #include <drm/drm_crtc_helper.h>
+ #include <drm/drm_gem.h>
+ #include <drm/drm_vblank.h>
+--- a/drivers/gpu/drm/phytium/phytium_display_drv.h
++++ b/drivers/gpu/drm/phytium/phytium_display_drv.h
+@@ -9,7 +9,7 @@
+ 
+ #include <drm/drm_print.h>
+ #include <linux/pwm.h>
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ 
+ #define DEBUG_LOG 0
+ 
+--- a/drivers/gpu/drm/phytium/phytium_fbdev.c
++++ b/drivers/gpu/drm/phytium/phytium_fbdev.c
+@@ -5,7 +5,7 @@
+  */
+ 
+ #include <drm/drm.h>
+-#include <drm/drm_fb_helper.h>
++#include <drm/clients/drm_fbdev_helper.h>
+ #include <drm/drm_crtc_helper.h>
+ #include <drm/drm_fourcc.h>
+ #include "phytium_display_drv.h"
+--- a/drivers/gpu/drm/phytium/phytium_plane.c
++++ b/drivers/gpu/drm/phytium/phytium_plane.c
+@@ -6,6 +6,7 @@
+ 
+ #include <drm/drm_atomic_helper.h>
+ #include <drm/drm_atomic.h>
++#include <drm/drm_atomic_state_helper.h>
+ #include <drm/drm_gem_framebuffer_helper.h>
+ #include <drm/drm_framebuffer.h>
+ #include <drm/drm_atomic_uapi.h>
+@@ -137,11 +138,25 @@
+ 	return false;
+ }
+ 
++static struct drm_plane_state *
++phytium_plane_atomic_create_state(struct drm_plane *plane)
++{
++	struct phytium_plane_state *phytium_state;
++
++	phytium_state = kzalloc(sizeof(*phytium_state), GFP_KERNEL);
++	if (!phytium_state)
++		return ERR_PTR(-ENOMEM);
++
++	__drm_atomic_helper_plane_state_init(&phytium_state->base, plane);
++
++	return &phytium_state->base;
++}
++
+ const struct drm_plane_funcs phytium_plane_funcs = {
+ 	.update_plane		= drm_atomic_helper_update_plane,
+ 	.disable_plane		= drm_atomic_helper_disable_plane,
+ 	.destroy		= phytium_plane_destroy,
+-	.reset			= drm_atomic_helper_plane_reset,
++	.atomic_create_state	= phytium_plane_atomic_create_state,
+ 	.atomic_get_property	= phytium_plane_atomic_get_property,
+ 	.atomic_set_property	= phytium_plane_atomic_set_property,
+ 	.atomic_duplicate_state	= phytium_plane_atomic_duplicate_state,
+--- a/drivers/mmc/host/phytium-mci-pci.c
++++ b/drivers/mmc/host/phytium-mci-pci.c
+@@ -49,7 +49,7 @@
+ 		return ret;
+ 	pci_set_master(pdev);
+ 
+-	mmc = mmc_alloc_host(sizeof(struct phytium_mci_host), &pdev->dev);
++	mmc = devm_mmc_alloc_host(&pdev->dev, sizeof(struct phytium_mci_host));
+ 
+ 	if (!mmc)
+ 		return -ENOMEM;
+@@ -112,7 +112,6 @@
+ 					host->dma.adma_table, host->dma.adma_addr);
+ 	}
+ host_free:
+-	mmc_free_host(mmc);
+ 	pci_disable_device(pdev);
+ 	return ret;
+ }
+@@ -131,7 +130,6 @@
+ 	if (!host) {
+ 		dev_info(&pdev->dev, "%s %d: host is null.\n", __func__, __LINE__);
+ 		mmc_remove_host(mmc);
+-		mmc_free_host(mmc);
+ 		return;
+ 	}
+ 
+@@ -145,7 +143,6 @@
+ 				  host->dma.adma_table, host->dma.adma_addr);
+ 	}
+ 	phytium_mci_deinit_hw(host);
+-	mmc_free_host(mmc);
+ 	pci_set_drvdata(pdev, NULL);
+ }
+ 
+--- a/drivers/mmc/host/phytium-mci-plat.c
++++ b/drivers/mmc/host/phytium-mci-plat.c
+@@ -37,7 +37,7 @@
+ 	struct device *dev = &pdev->dev;
+ 	int ret;
+ 
+-	mmc = mmc_alloc_host(sizeof(struct phytium_mci_host), &pdev->dev);
++	mmc = devm_mmc_alloc_host(&pdev->dev, sizeof(struct phytium_mci_host));
+ 	if (!mmc)
+ 		return -ENOMEM;
+ 	host = mmc_priv(mmc);
+@@ -123,7 +123,6 @@
+ 				  host->dma.adma_table, host->dma.adma_addr);
+ 	}
+ host_free:
+-	mmc_free_host(mmc);
+ 	return ret;
+ }
+ 
+@@ -141,7 +140,6 @@
+ 	if (!host) {
+ 		dev_info(&pdev->dev, "%s %d: host is null.\n", __func__, __LINE__);
+ 		mmc_remove_host(mmc);
+-		mmc_free_host(mmc);
+ 		return;
+ 	}
+ 	timer_delete(&host->hotplug_timer);
+@@ -153,7 +151,6 @@
+ 				  host->dma.adma_table, host->dma.adma_addr);
+ 	}
+ 	phytium_mci_deinit_hw(host);
+-	mmc_free_host(mmc);
+ 	platform_set_drvdata(pdev, NULL);
+ }
+ 
+--- a/drivers/mmc/host/phytium-mci-plat-v2.c
++++ b/drivers/mmc/host/phytium-mci-plat-v2.c
+@@ -101,7 +101,7 @@
+ 	struct device *dev = &pdev->dev;
+ 	int ret;
+ 
+-	mmc = mmc_alloc_host(sizeof(struct phytium_mci_host), &pdev->dev);
++	mmc = devm_mmc_alloc_host(&pdev->dev, sizeof(struct phytium_mci_host));
+ 	if (!mmc)
+ 		return -ENOMEM;
+ 	host = mmc_priv(mmc);
+@@ -189,7 +189,6 @@
+ 				  host->dma.adma_table, host->dma.adma_addr);
+ 	}
+ host_free:
+-	mmc_free_host(mmc);
+ 	return ret;
+ }
+ 
+@@ -207,7 +206,6 @@
+ 	if (!host) {
+ 		dev_info(&pdev->dev, "%s %d: host is null.\n", __func__, __LINE__);
+ 		mmc_remove_host(mmc);
+-		mmc_free_host(mmc);
+ 		return;
+ 	}
+ 	timer_delete(&host->alive_timer);
+@@ -220,7 +218,6 @@
+ 				  host->dma.adma_table, host->dma.adma_addr);
+ 	}
+ 	phyt_mci_deinit_hw(host);
+-	mmc_free_host(mmc);
+ 	platform_set_drvdata(pdev, NULL);
+ }
+ 
+--- a/drivers/mmc/host/phytium-sdci.c
++++ b/drivers/mmc/host/phytium-sdci.c
+@@ -1189,7 +1189,7 @@
+ 	struct device *dev = &pdev->dev;
+ 
+ 	/* Allocate MMC host for this device */
+-	mmc = mmc_alloc_host(sizeof(struct phytium_sdci_host), &pdev->dev);
++	mmc = devm_mmc_alloc_host(&pdev->dev, sizeof(struct phytium_sdci_host));
+ 	if (!mmc)
+ 		return -ENOMEM;
+ 
+@@ -1323,7 +1323,6 @@
+ 				  host->dma_rx.buf,
+ 				  host->dma_rx.bd_addr);
+ host_free:
+-	mmc_free_host(mmc);
+ 
+ 	return ret;
+ }
+@@ -1345,7 +1344,6 @@
+ 		dma_free_coherent(&pdev->dev, MAX_BD_NUM,
+ 				  host->dma_rx.buf, host->dma_rx.bd_addr);
+ 
+-	mmc_free_host(host->mmc);
+ }
+ 
+ #ifdef CONFIG_PM_SLEEP

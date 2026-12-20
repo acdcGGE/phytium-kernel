@@ -1,0 +1,7026 @@
+--- a/MAINTAINERS
++++ b/MAINTAINERS
+@@ -22609,9 +22609,136 @@
+ M:	Wang Yinfeng <wangyinfeng@phytium.com.cn>
+ S:	Maintained
+ W:	https://gerrit.b.cpu.ac/c/linux
++F:	Documentation/arch/arm64/cpu-hotplug.rst
++F:	Documentation/devicetree/bindings/dma/phytium,ddma.yaml
++F:	Documentation/devicetree/bindings/dma/phytium,gdma.yaml
++F:	Documentation/devicetree/bindings/edac/phytium,pe220x-edac.yaml
+ F:	Documentation/devicetree/bindings/gpio/phytium,gpio.yaml
++F:	Documentation/devicetree/bindings/gpio/phytium,sgpio.yaml
++F:	Documentation/devicetree/bindings/gpu/phytium,dc.yaml
++F:	drivers/hwmon/tacho-phytium.c
++F:	Documentation/devicetree/bindings/hwlock/phytium,hwspinlock.yaml
++F:	Documentation/devicetree/bindings/hwmon/phytium,tacho.yaml
++F:	Documentation/devicetree/bindings/i2c/phytium,i2c-2.0.yaml
++F:	Documentation/devicetree/bindings/i2c/phytium,i2c.yaml
++F:	Documentation/devicetree/bindings/i3c/phytium,i3c-master.yaml
++F:	Documentation/devicetree/bindings/media/phytium,jpeg-vram.yaml
++F:	Documentation/devicetree/bindings/media/phytium,jpeg.yaml
++F:	Documentation/devicetree/bindings/iio/adc/phytium,adc.yaml
++F:	Documentation/devicetree/bindings/input/phytium,keypad.yaml
++F:	Documentation/devicetree/bindings/interrupt-controller/phytium,ixic.yaml
++F:	Documentation/devicetree/bindings/ipmi/phytium,bt-bmc.yaml
++F:	Documentation/devicetree/bindings/ipmi/phytium,kcs-bmc.yaml
++F:	Documentation/devicetree/bindings/leds/phytnet_led.yaml
++F:	Documentation/devicetree/bindings/mailbox/phytium,mbox.yaml
++F:	Documentation/devicetree/bindings/misc/phytium,snoop-ctrl.yaml
++F:	Documentation/devicetree/bindings/mmc/phytium,mci.yaml
++F:	Documentation/devicetree/bindings/mmc/phytium,mci_v2.yaml
++F:	Documentation/devicetree/bindings/mmc/phytium,sdci.yaml
++F:	Documentation/devicetree/bindings/mtd/phytium,localbus.yaml
++F:	Documentation/devicetree/bindings/mtd/phytium,nfc.yaml
++F:	Documentation/devicetree/bindings/net/can/phytium,can.yaml
++F:	Documentation/devicetree/bindings/net/phytmac.yaml
++F:	Documentation/devicetree/bindings/pci/phytium,pd2008-pcie-ep.yaml
++F:	Documentation/devicetree/bindings/pci/phytium,pe2201-pcie-ep.yaml
++F:	Documentation/devicetree/bindings/pwm/phytium,pwm.yaml
++F:	Documentation/devicetree/bindings/reset/phytium,reset.yaml
++F:	Documentation/devicetree/bindings/rng/phytium,rng.yaml
++F:	Documentation/devicetree/bindings/serial/phytium,uart-2.0.yaml
++F:	Documentation/devicetree/bindings/sound/phytium,codec-2.0.yaml
++F:	Documentation/devicetree/bindings/sound/phytium,hda.yaml
++F:	Documentation/devicetree/bindings/sound/phytium,i2s-2.0.yaml
++F:	Documentation/devicetree/bindings/sound/phytium,i2s.yaml
++F:	Documentation/devicetree/bindings/spi/phytium,qspi-nor.yaml
++F:	Documentation/devicetree/bindings/spi/phytium,spi-v2.yaml
++F:	Documentation/devicetree/bindings/spi/phytium,spi.yaml
++F:	Documentation/devicetree/bindings/usb/phytium,usb2-2.0.yaml
++F:	Documentation/devicetree/bindings/usb/phytium,usb2.yaml
++F:	Documentation/devicetree/bindings/w1/phytium,w1.yaml
+ F:	arch/arm64/boot/dts/phytium/*
++F:	arch/arm64/include/asm/phytium_cputype.h
++F:	drivers/bus/phytium_pio.c
++F:	drivers/char/hw_random/phytium-rng.c
++F:	drivers/char/ipmi/bt_bmc_phytium.c
++F:	drivers/char/ipmi/kcs_bmc_phytium.c
++F:	drivers/char/usb_tcm_phytium.c
++F:	drivers/cpufreq/phytium_pstate.c
++F:	drivers/devfreq/phytium_dmu.c
++F:	drivers/devfreq/phytium_noc.c
++F:	drivers/dma/phytium/phytium*
++F:	drivers/edac/phytium_edac.c
+ F:	drivers/gpio/gpio-phytium*
++F:	drivers/gpio/gpio-phytium-sgpio.c
++F:	drivers/gpu/drm/phytium/*
++F:	drivers/hwspinlock/phytium_hwspinlock.c
++F:	drivers/i2c/busses/i2c-phytium-*
++F:	drivers/i2c/busses/phytium_i2c_v2/i2c-phyt-*
++F:	drivers/i3c/master/i3c-master-phytium.c
++F:	drivers/iio/adc/phytium-adc.c
++F:	drivers/input/keyboard/phytium-keypad.c
++F:	drivers/input/serio/phytium-ps2.c
++F:	drivers/irqchip/irq-phytium-ixic.c
++F:	drivers/mailbox/phytium_mailbox.c
++F:	drivers/media/platform/phytium/*
++F:	drivers/mfd/phytium_px210_i2s_lsd.c
++F:	drivers/mfd/phytium_px210_i2s_mmd.c
++F:	drivers/misc/phytium-snoop-ctrl.c
++F:	drivers/misc/phytium_pwrmon.c
++F:	drivers/mmc/host/phytium-mci*
++F:	drivers/mmc/host/phytium-mci-plat-v2.c
++F:	drivers/mmc/host/phytium-mci-v2*
++F:	drivers/mmc/host/phytium-sdci.*
++F:	drivers/mtd/maps/phytium_lbc.c
++F:	drivers/mtd/nand/raw/phytium_nand*
++F:	drivers/mtd/parsers/acpipart_core.c
++F:	drivers/net/can/phytium/*
++F:	drivers/net/ethernet/Kconfig
++F:	drivers/net/ethernet/Makefile
++F:	drivers/net/ethernet/phytium-pci-vnet/pci-ep-net/*
++F:	drivers/net/ethernet/phytium-pci-vnet/pci-rc-net/*
++F:	drivers/net/ethernet/phytium/*
++F:	drivers/net/ethernet/stmicro/stmmac/dwmac-phytium.c
++F:	drivers/pci/controller/pcie-phytium*
++F:	drivers/perf/phytium/*
++F:	drivers/perf/phytium/phytium_ddr_pmu.c
++F:	drivers/perf/phytium/phytium_msi_pmu.c
++F:	drivers/perf/phytium/phytium_pcie_link_pmu.c
++F:	drivers/perf/phytium/phytium_pcie_pmu.c
++F:	drivers/pwm/pwm-phytium.c
++F:	drivers/reset/reset-phytium.c
++F:	drivers/spi/spi-phytium*
++F:	drivers/spi/spi-phytium-common.c
++F:	drivers/spi/spi-phytium-dma.c
++F:	drivers/spi/spi-phytium-plat-v2.c
++F:	drivers/spi/spi-phytium-qspi.c
++F:	drivers/spi/spi-phytium-v2.c
++F:	drivers/tty/serial/phytium-uart-v2.c
++F:	drivers/tty/serial/phytium-uart.c
++F:	drivers/usb/gadget/*
++F:	drivers/usb/phytium/*
++F:	drivers/usb/phytium_usb_v2/*
++F:	drivers/usb/typec/role-switch-phytium.c
++F:	drivers/w1/masters/phytium_w1.c
++F:	drivers/staging/phytium-npu/*
++F:	include/asm-generic/mmzone.h
++F:	include/linux/array_size.h
++F:	include/linux/numa_memblks.h
++F:	sound/hda/controllers/phytium.*
++F:	sound/soc/codecs/phytium-codec-v2.*
++F:	sound/soc/phytium/*
++F:	include/linux/pswiotlb.h
++F:	kernel/dma/Kconfig
++F:	kernel/dma/Makefile
++F:	kernel/dma/phytium/Kconfig
++F:	kernel/dma/phytium/Makefile
++F:	kernel/dma/phytium/pswiotlb-direct.c
++F:	kernel/dma/phytium/pswiotlb-dma.h
++F:	kernel/dma/phytium/pswiotlb-iommu.c
++F:	kernel/dma/phytium/pswiotlb-mapping.c
++F:	kernel/dma/phytium/pswiotlb.c
++F:	mm/numa.c
++F:	mm/numa_emulation.c
++F:	mm/numa_memblks.c
+ 
+ QAT DRIVER
+ M:	Giovanni Cabiddu <giovanni.cabiddu@intel.com>
+--- a/arch/arm64/boot/dts/Makefile
++++ b/arch/arm64/boot/dts/Makefile
+@@ -28,6 +28,7 @@
+ subdir-y += microchip
+ subdir-y += nuvoton
+ subdir-y += nvidia
++subdir-y += phytium
+ subdir-y += qcom
+ subdir-y += realtek
+ subdir-y += renesas
+--- a/arch/arm64/boot/dts/phytium/Makefile
++++ b/arch/arm64/boot/dts/phytium/Makefile
+@@ -4,6 +4,24 @@
+ dtb-$(CONFIG_ARCH_PHYTIUM) += pe2202-demo-ddr4-local.dtb
+ dtb-$(CONFIG_ARCH_PHYTIUM) += pe2201-demo-ddr4.dtb
+ 
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2204-miniitx-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2202-miniitx-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2204-vpx-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2204-edu-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2204-come-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2202-power-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2204-hanwei-board.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += phytiumpi_firefly.dtb
++dtb-$(CONFIG_ARCH_PHYTIUM) += pe2202-chillipi-edu-board.dtb
++
+ always		:= $(dtb-y)
+ subdir-y	:= $(dts-dirs)
+ clean-files	:= *.dtb
++
++#Enable support for device-tree overlay
++DTC_FLAGS_pe2204-come-board += -@
++DTC_FLAGS_pe2204-demo-ddr4 += -@
++DTC_FLAGS_pe2204-edu-board += -@
++DTC_FLAGS_pe2204-hanwei-board += -@
++DTC_FLAGS_pe2204-miniitx-board += -@
++DTC_FLAGS_pe2204-vpx-board += -@
+--- a/arch/arm64/boot/dts/phytium/pe220x.dtsi
++++ b/arch/arm64/boot/dts/phytium/pe220x.dtsi
+@@ -897,6 +897,18 @@
+ 			interrupts = <GIC_SPI 47 IRQ_TYPE_LEVEL_HIGH>;
+ 			clocks = <&sysclk_600mhz>;
+ 			clock-names = "i2s_clk";
++			dai-name = "phytium-i2s-dp0";
++			status = "disabled";
++		};
++
++		i2s_dp1: i2s_dp1@3200B000 {
++			compatible = "phytium,i2s";
++			reg = <0x0 0x3200B000 0x0 0x1000>,
++			      <0x0 0x3200A000 0x0 0x1000>;
++			interrupts = <GIC_SPI 48 IRQ_TYPE_LEVEL_HIGH>;
++			clocks = <&sysclk_600mhz>;
++			clock-names = "i2s_clk";
++			dai-name = "phytium-i2s-dp1";
+ 			status = "disabled";
+ 		};
+ 
+--- a/arch/arm64/include/asm/cputype.h
++++ b/arch/arm64/include/asm/cputype.h
+@@ -163,12 +163,15 @@
+ 
+ #define MICROSOFT_CPU_PART_AZURE_COBALT_100	0xD49 /* Based on r0p0 of ARM Neoverse N2 */
+ 
+-#define PHYTIUM_CPU_PART_FTC310		0x660
++#define PHYTIUM_CPU_PART_FTC310		0x303
+ #define PHYTIUM_CPU_PART_FTC660		0x660
+ #define PHYTIUM_CPU_PART_FTC661		0x661
+ #define PHYTIUM_CPU_PART_FTC662		0x662
+ #define PHYTIUM_CPU_PART_FTC663		0x663
+ #define PHYTIUM_CPU_PART_FTC664		0x664
++#define PHYTIUM_CPU_PART_FTC862		0x862
++
++#define PHYTIUM_CPU_SOCID_PS24080	0x6
+ 
+ #define MIDR_CORTEX_A53 MIDR_CPU_MODEL(ARM_CPU_IMP_ARM, ARM_CPU_PART_CORTEX_A53)
+ #define MIDR_CORTEX_A57 MIDR_CPU_MODEL(ARM_CPU_IMP_ARM, ARM_CPU_PART_CORTEX_A57)
+@@ -268,6 +271,7 @@
+ #define MIDR_PHYTIUM_PS17064 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC662)
+ #define MIDR_PHYTIUM_FTC663 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC663)
+ #define MIDR_PHYTIUM_FTC664 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC664)
++#define MIDR_PHYTIUM_FTC862 MIDR_CPU_MODEL(ARM_CPU_IMP_PHYTIUM, PHYTIUM_CPU_PART_FTC862)
+ #define MIDR_MICROSOFT_AZURE_COBALT_100 MIDR_CPU_MODEL(ARM_CPU_IMP_MICROSOFT, MICROSOFT_CPU_PART_AZURE_COBALT_100)
+ 
+ /* Fujitsu Erratum 010001 affects A64FX 1.0 and 1.1, (v0r0 and v1r0) */
+--- a/arch/arm64/kernel/cpu_errata.c
++++ b/arch/arm64/kernel/cpu_errata.c
+@@ -703,6 +703,27 @@
+ };
+ #endif
+ 
++#ifdef CONFIG_PHYTIUM_ERRATUM_FT3386
++#define SOC_ID_PS23064	0x8
++#define SOC_ID_PS24080	0x6
++bool __read_mostly is_ps_socs;
++static bool
++should_enable_phytium_ft3386_pswiotlb(const struct arm64_cpu_capabilities *entry, int unused)
++{
++	u32 model;
++	u32 soc_id;
++
++	soc_id = read_sysreg_s(SYS_AIDR_EL1);
++	model = read_cpuid_id();
++	if ((soc_id == SOC_ID_PS23064 || soc_id == SOC_ID_PS24080)
++				&& model == entry->midr_range.model) {
++		is_ps_socs = true;
++		return true;
++	} else
++		return false;
++}
++#endif
++
+ const struct arm64_cpu_capabilities arm64_errata[] = {
+ #ifdef CONFIG_ARM64_WORKAROUND_CLEAN_CACHE
+ 	{
+@@ -1083,6 +1104,14 @@
+ 		.cpu_enable = cpu_enable_imx8qm_err050104,
+ 	},
+ #endif
++#ifdef CONFIG_PHYTIUM_ERRATUM_FT3386
++	{
++		.desc = "Phytium erratum FT3386",
++		.capability = ARM64_WORKAROUND_PHYTIUM_FT3386,
++		ERRATA_MIDR_ALL_VERSIONS(MIDR_PHYTIUM_FTC862),
++		.matches = should_enable_phytium_ft3386_pswiotlb,
++	},
++#endif
+ 	{
+ 	}
+ };
+--- a/arch/arm64/kernel/setup.c
++++ b/arch/arm64/kernel/setup.c
+@@ -55,6 +55,12 @@
+ #include <asm/xen/hypervisor.h>
+ #include <asm/mmu_context.h>
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/phytium_cputype.h>
++enum phyt_soc_type phyt_soc_type_t;
++EXPORT_SYMBOL(phyt_soc_type_t);
++#endif
++
+ static int num_standard_resources;
+ static struct resource *standard_resources;
+ 
+@@ -329,6 +335,9 @@
+ 			   FW_BUG "Booted with MMU enabled!");
+ 	}
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++	phyt_soc_type_init();
++#endif
+ 	arm64_memblock_init();
+ 
+ 	paging_init();
+--- a/arch/arm64/tools/cpucaps
++++ b/arch/arm64/tools/cpucaps
+@@ -133,3 +133,4 @@
+ WORKAROUND_SPECULATIVE_SSBS
+ WORKAROUND_SPECULATIVE_UNPRIV_LOAD
+ WORKAROUND_BROKEN_AMU_CONSTCNT
++WORKAROUND_PHYTIUM_FT3386
+--- a/drivers/acpi/acpi_apd.c
++++ b/drivers/acpi/acpi_apd.c
+@@ -173,6 +173,11 @@
+ 	.fixed_clk_rate = 200000000,
+ };
+ 
++static const struct apd_device_desc phytium_pe220x_i2c_desc = {
++	.setup = acpi_apd_setup,
++	.fixed_clk_rate = 50000000,
++};
++
+ static const struct apd_device_desc thunderx2_i2c_desc = {
+ 	.setup = acpi_apd_setup,
+ 	.fixed_clk_rate = 125 * HZ_PER_MHZ,
+@@ -279,6 +284,7 @@
+ 	{ "LECA0003", APD_ADDR(leca_i2c_desc) },
+ 	{ "NXP0001", APD_ADDR(nxp_i2c_desc) },
+ 	{ "PHYT0003", APD_ADDR(phytium_i2c_desc) },
++	{ "PHYT0038", APD_ADDR(phytium_pe220x_i2c_desc) },
+ #endif
+ 	{ }
+ };
+--- a/drivers/acpi/apei/ghes.c
++++ b/drivers/acpi/apei/ghes.c
+@@ -1025,6 +1025,12 @@
+ 
+ 			cxl_cper_post_event(CXL_CPER_EVENT_MEM_MODULE, rec,
+ 					    gdata->error_data_length);
++		} else if (guid_equal(sec_type, &CPER_SEC_PHYT_ERR)) {
++			struct cper_sec_phyt_err *phyt = acpi_hest_get_payload(gdata);
++			int sec_sev;
++
++			sec_sev = ghes_severity(gdata->error_severity);
++			log_phyt_err_event(phyt, sec_sev);
+ 		} else {
+ 			void *err = acpi_hest_get_payload(gdata);
+ 
+--- a/drivers/firmware/efi/cper.c
++++ b/drivers/firmware/efi/cper.c
+@@ -27,6 +27,10 @@
+ #include <ras/ras_event.h>
+ #include <cxl/event.h>
+ 
++#ifndef PHYT_ERR_OTHER
++#define PHYT_ERR_OTHER 0xff
++#endif
++
+ /*
+  * CPER record ID need to be unique even after reboot, because record
+  * ID is used as index for ERST storage, while CPER records from
+@@ -590,6 +594,36 @@
+ 	print_hex_dump(pfx, "", DUMP_PREFIX_OFFSET, 16, 4, buf, length, true);
+ }
+ 
++static const char * const phyt_err_type_strs[] = {
++	"Core",
++	"L3C",
++	"LSD",
++	"SMMU",
++	"GIC",
++	"DDR",
++	"PCIE",
++	"C2C",
++};
++
++static void cper_print_phyt_err(const char *pfx,
++				const struct cper_sec_phyt_err *phyt)
++{
++	if (phyt->type == PHYT_ERR_OTHER)
++		pr_err("%sPhytium Error Record Type: %s\n", pfx, "Other");
++	else
++		pr_err("%sPhytium Error Record Type: %s\n", pfx,
++			phyt->type < ARRAY_SIZE(phyt_err_type_strs) ?
++			phyt_err_type_strs[phyt->type] : "unknown");
++	pr_err("%sSubtype: %d\n", pfx, phyt->subtype);
++	pr_err("%sID: 0x%x\n", pfx, phyt->id);
++	pr_err("%sError Status: 0x%x\n", pfx, phyt->error_status);
++	pr_err("%sPhysical Address: 0x%llx\n", pfx, phyt->phys_address);
++	pr_err("%sMISC0: 0x%llx\n", pfx, phyt->misc0);
++	pr_err("%sMISC1: 0x%llx\n", pfx, phyt->misc1);
++	pr_err("%sMISC2: 0x%llx\n", pfx, phyt->misc2);
++	pr_err("%sMISC3: 0x%llx\n", pfx, phyt->misc3);
++}
++
+ static void cper_print_tstamp(const char *pfx,
+ 				   struct acpi_hest_generic_data_v300 *gdata)
+ {
+@@ -715,6 +749,14 @@
+ 			cxl_cper_print_prot_err(newpfx, prot_err);
+ 		else
+ 			goto err_section_too_small;
++	} else if (guid_equal(sec_type, &CPER_SEC_PHYT_ERR)) {
++		struct cper_sec_phyt_err *phyt_err = acpi_hest_get_payload(gdata);
++
++		pr_err("%ssection_type: Phytium Error Record\n", newpfx);
++		if (gdata->error_data_length >= sizeof(*phyt_err))
++			cper_print_phyt_err(newpfx, phyt_err);
++		else
++			goto err_section_too_small;
+ 	} else {
+ 		const void *err = acpi_hest_get_payload(gdata);
+ 
+--- a/drivers/firmware/psci/psci.c
++++ b/drivers/firmware/psci/psci.c
+@@ -28,6 +28,9 @@
+ #include <asm/system_misc.h>
+ #include <asm/smp_plat.h>
+ #include <asm/suspend.h>
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/phytium_cputype.h>
++#endif
+ 
+ /*
+  * While a 64-bit OS can make calls with SMC32 calling conventions, for some
+@@ -551,6 +554,33 @@
+ 	return 0;
+ }
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++static int phytium_psci_system_suspend(unsigned long state)
++{
++	phys_addr_t pa_cpu_resume = __pa_symbol(cpu_resume);
++
++	if (state == PM_SUSPEND_STANDBY)
++		return invoke_psci_fn(PSCI_FN_NATIVE(1_0, SYSTEM_SUSPEND),
++				pa_cpu_resume, 0x544600c2, 0);
++	else
++		return invoke_psci_fn(PSCI_FN_NATIVE(1_0, SYSTEM_SUSPEND),
++				pa_cpu_resume, 0, 0);
++}
++
++static int phytium_psci_system_suspend_enter(suspend_state_t state)
++{
++	pm_set_resume_via_firmware();
++
++	return cpu_suspend(state, phytium_psci_system_suspend);
++}
++
++static const struct platform_suspend_ops phytium_psci_suspend_ops = {
++	.valid		= phytium_suspend_valid_mem,
++	.enter		= phytium_psci_system_suspend_enter,
++	.begin		= psci_system_suspend_begin,
++};
++#endif
++
+ static const struct platform_suspend_ops psci_suspend_ops = {
+ 	.valid          = suspend_valid_only_mem,
+ 	.enter          = psci_system_suspend_enter,
+@@ -588,8 +618,16 @@
+ 
+ 	ret = psci_features(PSCI_FN_NATIVE(1_0, SYSTEM_SUSPEND));
+ 
+-	if (ret != PSCI_RET_NOT_SUPPORTED)
++	if (ret != PSCI_RET_NOT_SUPPORTED) {
++#ifdef CONFIG_ARCH_PHYTIUM
++		if (is_pd2408())
++			suspend_set_ops(&phytium_psci_suspend_ops);
++		else
++			suspend_set_ops(&psci_suspend_ops);
++#else
+ 		suspend_set_ops(&psci_suspend_ops);
++#endif
++	}
+ }
+ 
+ static void __init psci_init_cpu_suspend(void)
+--- a/drivers/gpu/drm/phytium_ftd330/ftd330_drv.c
++++ b/drivers/gpu/drm/phytium_ftd330/ftd330_drv.c
+@@ -12,6 +12,9 @@
+ #include <drm/drm_crtc.h>
+ #include <drm/drm_crtc_helper.h>
+ #include <drm/clients/drm_fbdev_helper.h>
++#if KERNEL_VERSION(6, 13, 0) <= LINUX_VERSION_CODE
++#include <drm/drm_fbdev_dma.h>
++#endif
+ #include <drm/drm_of.h>
+ #if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 0, 0))
+ #include <linux/aperture.h>
+@@ -236,6 +239,9 @@
+ #else
+ 	.driver_features = DRIVER_MODESET | DRIVER_ATOMIC | DRIVER_GEM,
+ #endif
++#if KERNEL_VERSION(6, 13, 0) <= LINUX_VERSION_CODE
++	DRM_FBDEV_DMA_DRIVER_OPS,
++#endif
+ #if LINUX_VERSION_CODE < KERNEL_VERSION(5, 10, 0)
+ 	.gem_free_object	= ftd330_gem_free_object,
+ 	.gem_vm_ops		= &ftd330_vm_ops,
+--- a/drivers/gpu/drm/phytium_ftd330/phytium_fbdev.c
++++ b/drivers/gpu/drm/phytium_ftd330/phytium_fbdev.c
+@@ -12,9 +12,15 @@
+ #include "ftd330_fb.h"
+ #include "phytium_fbdev.h"
+ #if KERNEL_VERSION(6, 6, 0) <= LINUX_VERSION_CODE
+-#include <drm/drm_fbdev_generic.h>
+ #include <drm/drm_print.h>
+ #endif
++#if KERNEL_VERSION(6, 6, 0) <= LINUX_VERSION_CODE && LINUX_VERSION_CODE < KERNEL_VERSION(6, 13, 0)
++#include <drm/drm_fbdev_generic.h>
++#endif
++#if KERNEL_VERSION(6, 13, 0) <= LINUX_VERSION_CODE
++#include <drm/clients/drm_client_setup.h>
++#include <drm/drm_fbdev_dma.h>
++#endif
+ 
+ #define	PHYTIUM_MAX_CONNECTOR	1
+ #define	helper_to_drm_private(x) container_of(x, struct ftd330_drm_private, fbdev_helper)
+@@ -155,7 +161,11 @@
+ 	priv->fb_initialized = true;
+ 	return;
+ #else 
++#if KERNEL_VERSION(6, 13, 0) <= LINUX_VERSION_CODE
++	drm_client_setup(dev, NULL);
++#else
+ 	drm_fbdev_generic_setup(dev, 32);
++#endif
+ 	return;
+ #endif
+ 
+--- a/drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.c
++++ b/drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.c
+@@ -31,6 +31,10 @@
+ #include <linux/string_choices.h>
+ #include <kunit/visibility.h>
+ #include <uapi/linux/iommufd.h>
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/cputype.h>
++#include <asm/sysreg.h>
++#endif
+ 
+ #include "arm-smmu-v3.h"
+ #include "../../dma-iommu.h"
+@@ -2249,6 +2253,31 @@
+ 	}
+ }
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++/*
++ * FTC862 on PS24080 reports translation faults against address 0 that the
++ * hardware does not actually raise; suppress them so they do not spam the
++ * event log.
++ */
++static bool arm_smmu_phytium_spurious_evt(const u64 *evt)
++{
++	if (read_cpuid_id() != MIDR_PHYTIUM_FTC862 ||
++	    read_sysreg_s(SYS_AIDR_EL1) != PHYTIUM_CPU_SOCID_PS24080)
++		return false;
++
++	if (FIELD_GET(EVTQ_0_ID, evt[0]) == EVT_ID_TRANSLATION_FAULT &&
++	    FIELD_GET(EVTQ_2_ADDR, evt[2]) == TRANSLATE_INVALID_ADDR)
++		return true;
++
++	return false;
++}
++#else
++static inline bool arm_smmu_phytium_spurious_evt(const u64 *evt)
++{
++	return false;
++}
++#endif
++
+ static irqreturn_t arm_smmu_evtq_thread(int irq, void *dev)
+ {
+ 	u64 evt[EVTQ_ENT_DWORDS];
+@@ -2262,7 +2291,8 @@
+ 	do {
+ 		while (!queue_remove_raw(q, evt)) {
+ 			arm_smmu_decode_event(smmu, evt, &event);
+-			if (arm_smmu_handle_event(smmu, evt, &event))
++			if (arm_smmu_handle_event(smmu, evt, &event) &&
++			    !arm_smmu_phytium_spurious_evt(evt))
+ 				arm_smmu_dump_event(smmu, evt, &event, &rs);
+ 
+ 			put_device(event.dev);
+--- a/drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.h
++++ b/drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.h
+@@ -615,6 +615,8 @@
+ 
+ #define EVTQ_0_ID			GENMASK_ULL(7, 0)
+ 
++#define TRANSLATE_INVALID_ADDR		0x0
++
+ #define EVT_ID_BAD_STREAMID_CONFIG	0x02
+ #define EVT_ID_STE_FETCH_FAULT		0x03
+ #define EVT_ID_BAD_STE_CONFIG		0x04
+--- a/drivers/iommu/iommu.c
++++ b/drivers/iommu/iommu.c
+@@ -35,6 +35,9 @@
+ #include <linux/msi.h>
+ #include <uapi/linux/iommufd.h>
+ #include <linux/generic_pt/iommu.h>
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/cputype.h>
++#endif
+ 
+ #include "dma-iommu.h"
+ #include "iommu-priv.h"
+@@ -234,6 +237,15 @@
+ 			iommu_set_default_passthrough(false);
+ 		else
+ 			iommu_set_default_translated(false);
++#ifdef CONFIG_ARCH_PHYTIUM
++		/*
++		 * Always set default iommu type to IOMMU_DOMAIN_IDENTITY
++		 * on Phytium Ps17064 SoC to avoid unnecessary troubles
++		 * introduced by the SMMU workaround.
++		 */
++		if ((read_cpuid_id() & MIDR_CPU_MODEL_MASK) == MIDR_PHYTIUM_PS17064)
++			iommu_set_default_passthrough(true);
++#endif
+ 
+ 		if (iommu_default_passthrough() && cc_platform_has(CC_ATTR_MEM_ENCRYPT)) {
+ 			pr_info("Memory encryption detected - Disabling default IOMMU Passthrough\n");
+@@ -796,6 +808,19 @@
+ 	if (ret)
+ 		return ret;
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++	/*
++	 * Always set default iommu type to IOMMU_DOMAIN_IDENTITY
++	 * on Phytium Ps17064 SoC to avoid unnecessary troubles
++	 * introduced by the SMMU workaround.
++	 */
++	if ((read_cpuid_id() & MIDR_CPU_MODEL_MASK) == MIDR_PHYTIUM_PS17064) {
++		iommu_def_domain_type = IOMMU_DOMAIN_IDENTITY;
++		iommu_set_default_passthrough(true);
++		return 0;
++	}
++#endif
++
+ 	if (pt)
+ 		iommu_set_default_passthrough(true);
+ 	else
+--- a/drivers/irqchip/irq-gic-v3-its.c
++++ b/drivers/irqchip/irq-gic-v3-its.c
+@@ -3696,9 +3696,19 @@
+ 	if (err)
+ 		return err;
+ 
+-	err = iommu_dma_prepare_msi(info->desc, its->get_msi_base(its_dev));
+-	if (err)
+-		return err;
++#ifdef CONFIG_ARCH_PHYTIUM
++	/*
++	 * Ps17064 keeps the ITS doorbell untranslated, so skip the MSI
++	 * cookie setup that would otherwise remap it through the SMMU.
++	 */
++	if ((read_cpuid_id() & MIDR_CPU_MODEL_MASK) != MIDR_PHYTIUM_PS17064) {
++#endif
++		err = iommu_dma_prepare_msi(info->desc, its->get_msi_base(its_dev));
++		if (err)
++			return err;
++#ifdef CONFIG_ARCH_PHYTIUM
++	}
++#endif
+ 
+ 	for (i = 0; i < nr_irqs; i++) {
+ 		err = its_irq_gic_domain_alloc(domain, virq + i, hwirq + i);
+--- a/drivers/net/ethernet/cadence/macb.h
++++ b/drivers/net/ethernet/cadence/macb.h
+@@ -82,6 +82,7 @@
+ #define GEM_PBUFRXCUT		0x0044 /* RX Partial Store and Forward */
+ #define GEM_JML			0x0048 /* Jumbo Max Length */
+ #define GEM_HS_MAC_CONFIG	0x0050 /* GEM high speed config */
++#define GEM_AXI_PIPE		0x0054 /* Axi max pipeline register*/
+ #define GEM_HRB			0x0080 /* Hash Bottom */
+ #define GEM_HRT			0x0084 /* Hash Top */
+ #define GEM_SA1B		0x0088 /* Specific1 Bottom */
+@@ -227,6 +228,36 @@
+ /* Bitfields in ENST_CONTROL */
+ #define GEM_ENST_DISABLE_QUEUE_OFFSET	16
+ 
++#define GEM_SRC_SEL_LN		0x1C04
++#define GEM_DIV_SEL0_LN		0x1C08
++#define GEM_DIV_SEL1_LN		0x1C0C
++#define GEM_PMA_XCVR_POWER_STATE	0x1C10
++#define GEM_SPEED_MODE		0x1C14
++#define GEM_MII_SELECT		0x1C18
++#define GEM_SEL_MII_ON_RGMII	0x1C1C
++#define GEM_TX_CLK_SEL0		0x1C20
++#define GEM_TX_CLK_SEL1		0x1C24
++#define GEM_TX_CLK_SEL2		0x1C28
++#define GEM_TX_CLK_SEL3		0x1C2C
++#define GEM_RX_CLK_SEL0		0x1C30
++#define GEM_RX_CLK_SEL1		0x1C34
++#define GEM_CLK_250M_DIV10_DIV100_SEL	0x1C38
++#define GEM_TX_CLK_SEL5		0x1C3C
++#define GEM_TX_CLK_SEL6		0x1C40
++#define GEM_RX_CLK_SEL4		0x1C44
++#define GEM_RX_CLK_SEL5		0x1C48
++#define GEM_TX_CLK_SEL3_0	0x1C70
++#define GEM_TX_CLK_SEL4_0	0x1C74
++#define GEM_RX_CLK_SEL3_0	0x1C78
++#define GEM_RX_CLK_SEL4_0	0x1C7C
++#define GEM_RGMII_TX_CLK_SEL0	0x1C80
++#define GEM_RGMII_TX_CLK_SEL1	0x1C84
++
++#define GEM_PHY_INT_ENABLE	0x1C88
++#define GEM_PHY_INT_CLEAR	0x1C8C
++#define GEM_PHY_INT_STATE	0x1C90
++#define GEM_INTX_IRQ_MASK		  0x1C7C /* Phytium: irq mask */
++
+ /* Bitfields in NCR */
+ #define MACB_LB_OFFSET		0 /* reserved */
+ #define MACB_LB_SIZE		1
+@@ -261,6 +292,8 @@
+ #define MACB_OSSMODE_SIZE	1
+ #define MACB_MIIONRGMII_OFFSET	28 /* MII Usage on RGMII Interface */
+ #define MACB_MIIONRGMII_SIZE	1
++#define MACB_2PT5G_OFFSET	29 /* 2.5G operation selected */
++#define MACB_2PT5G_SIZE		1
+ 
+ /* Bitfields in NCFGR */
+ #define MACB_SPD_OFFSET		0 /* Speed */
+@@ -592,6 +625,8 @@
+ #define GEM_RX_SCR_BYPASS_SIZE			1
+ #define GEM_TX_SCR_BYPASS_OFFSET		8
+ #define GEM_TX_SCR_BYPASS_SIZE			1
++#define GEM_RX_SYNC_RESET_OFFSET		2
++#define GEM_RX_SYNC_RESET_SIZE			1
+ #define GEM_TX_EN_OFFSET			1
+ #define GEM_TX_EN_SIZE				1
+ #define GEM_SIGNAL_OK_OFFSET			0
+@@ -785,6 +820,7 @@
+ #define MACB_CAPS_USRIO_HAS_MII			BIT(26)
+ #define MACB_CAPS_USRIO_HAS_REFCLK_SOURCE	BIT(27)
+ #define MACB_CAPS_USRIO_HAS_TSUCLK_SOURCE	BIT(28)
++#define MACB_CAPS_SEL_CLK			BIT(11) /* Phytium; shares QUEUE_DISABLE bit as in 6.6 */
+ 
+ /* LSO settings */
+ #define MACB_LSO_UFO_ENABLE			0x01
+@@ -827,6 +863,8 @@
+ #define gem_readl_n(port, reg, idx)		(port)->macb_reg_readl((port), GEM_##reg + idx * 4)
+ #define gem_writel_n(port, reg, idx, value)	(port)->macb_reg_writel((port), GEM_##reg + idx * 4, (value))
+ 
++#define PTP_TS_BUFFER_SIZE		128 /* must be power of 2 */
++
+ /* Conditional GEM/MACB macros.  These perform the operation to the correct
+  * register dependent on whether the device is a GEM or a MACB.  For registers
+  * and bitfields that are common across both devices, use macb_{read,write}l
+@@ -1244,6 +1282,7 @@
+ 	unsigned int		max_tx_length;
+ 	int	jumbo_max_len;
+ 	const struct macb_usrio_config *usrio;
++	void (*sel_clk_hw)(struct macb *bp, int speed);
+ };
+ 
+ struct tsu_incr {
+@@ -1365,6 +1404,7 @@
+ 	struct clk		*tx_clk;
+ 	struct clk		*rx_clk;
+ 	struct clk		*tsu_clk;
++	struct ncsi_dev		*ndev;
+ 	/* Protects hw_stats and ethtool_stats */
+ 	spinlock_t		stats_lock;
+ 	union {
+@@ -1377,6 +1417,11 @@
+ 	struct phylink_config	phylink_config;
+ 	struct phylink_pcs	phylink_usx_pcs;
+ 	struct phylink_pcs	phylink_sgmii_pcs;
++	int			speed;
++	int			duplex;
++	int			use_ncsi;
++
++	int             	force_phy_mode;
+ 
+ 	unsigned int		dma_burst_length;
+ 
+@@ -1432,6 +1477,8 @@
+ 
+ 	struct macb_pm_data pm_data;
+ 	const struct macb_usrio_config *usrio;
++
++	void (*sel_clk_hw)(struct macb *bp, int speed);
+ };
+ 
+ #ifdef CONFIG_MACB_USE_HWSTAMP
+--- a/drivers/net/ethernet/cadence/macb_main.c
++++ b/drivers/net/ethernet/cadence/macb_main.c
+@@ -25,6 +25,7 @@
+ #include <linux/moduleparam.h>
+ #include <linux/netdevice.h>
+ #include <linux/of.h>
++#include <linux/of_device.h>
+ #include <linux/of_mdio.h>
+ #include <linux/of_net.h>
+ #include <linux/phy/phy.h>
+@@ -37,6 +38,8 @@
+ #include <linux/tcp.h>
+ #include <linux/types.h>
+ #include <linux/udp.h>
++#include <linux/acpi.h>
++#include <net/ncsi.h>
+ #include <linux/gcd.h>
+ #include <net/pkt_sched.h>
+ #include "macb.h"
+@@ -48,12 +51,15 @@
+ 	struct clk_hw hw;
+ };
+ 
++#define MAX_RING_ADDR_ALLOC_TIMES 3
++#define RING_ADDR_INTERVAL 128
++
+ #define MACB_RX_BUFFER_SIZE	128
+ #define RX_BUFFER_MULTIPLE	64  /* bytes */
+ #define RX_BUFFER_MAX		(0xFF * RX_BUFFER_MULTIPLE) /* 16320 bytes */
+ 
+ #define DEFAULT_RX_RING_SIZE	512 /* must be power of 2 */
+-#define MIN_RX_RING_SIZE	64
++#define MIN_RX_RING_SIZE	128
+ #define MAX_RX_RING_SIZE	8192
+ 
+ #define DEFAULT_TX_RING_SIZE	512 /* must be power of 2 */
+@@ -84,11 +90,16 @@
+ #define GEM_MAX_TX_LEN		(unsigned int)(0x3FC0)
+ 
+ #define GEM_MTU_MIN_SIZE	ETH_MIN_MTU
+-#define MACB_NETIF_LSO		NETIF_F_TSO
++#define MACB_NETIF_LSO		(NETIF_F_TSO | NETIF_F_TSO6)
+ 
+ #define MACB_WOL_ENABLED		BIT(0)
+ 
+-#define HS_SPEED_10000M			4
++#define HS_SPEED_100M				0
++#define HS_SPEED_1000M				1
++#define HS_SPEED_2500M				2
++#define HS_SPEED_5000M				3
++#define HS_SPEED_10000M				4
++#define MACB_SERDES_RATE_5G			0
+ #define MACB_SERDES_RATE_10G		1
+ 
+ /* Graceful stop timeouts in us. We should allow up to
+@@ -99,6 +110,11 @@
+ 
+ #define MACB_MDIO_TIMEOUT	1000000 /* in usecs */
+ 
++static void macb_tx_unmap(const struct macb_info *info,
++			  struct macb_tx_skb *tx_skb, int budget);
++static void macb_set_addr(const struct macb_info *info,
++			  struct macb_dma_desc *desc, dma_addr_t addr);
++
+ /* DMA buffer descriptor might be different size
+  * depends on hardware configuration:
+  *
+@@ -550,7 +566,7 @@
+ 		netdev_err(bp->netdev, "adjusting tx_clk failed.\n");
+ }
+ 
+-static void macb_usx_pcs_link_up(struct phylink_pcs *pcs, unsigned int neg_mode,
++static void macb_usx_pcs_link_up(struct phylink_pcs *pcs, unsigned int mode,
+ 				 phy_interface_t interface, int speed,
+ 				 int duplex)
+ {
+@@ -558,10 +574,25 @@
+ 	u32 config;
+ 
+ 	config = gem_readl(bp, USX_CONTROL);
+-	config = GEM_BFINS(SERDES_RATE, MACB_SERDES_RATE_10G, config);
+-	config = GEM_BFINS(USX_CTRL_SPEED, HS_SPEED_10000M, config);
++	if (speed == SPEED_10000) {
++		config = GEM_BFINS(SERDES_RATE, MACB_SERDES_RATE_10G, config);
++		config = GEM_BFINS(USX_CTRL_SPEED, HS_SPEED_10000M, config);
++	} else if (speed == SPEED_5000) {
++		config = GEM_BFINS(SERDES_RATE, MACB_SERDES_RATE_5G, config);
++		config = GEM_BFINS(USX_CTRL_SPEED, HS_SPEED_5000M, config);
++	}
++
+ 	config &= ~(GEM_BIT(TX_SCR_BYPASS) | GEM_BIT(RX_SCR_BYPASS));
+-	config |= GEM_BIT(TX_EN);
++	/* reset */
++	config &= ~(GEM_BIT(SIGNAL_OK) | GEM_BIT(TX_EN));
++	config |= GEM_BIT(RX_SYNC_RESET);
++
++	gem_writel(bp, USX_CONTROL, config);
++
++	/* enable rx and tx */
++	config &= ~(GEM_BIT(RX_SYNC_RESET));
++	config |= GEM_BIT(SIGNAL_OK) | GEM_BIT(TX_EN);
++
+ 	gem_writel(bp, USX_CONTROL, config);
+ }
+ 
+@@ -572,7 +603,12 @@
+ 	struct macb *bp = container_of(pcs, struct macb, phylink_usx_pcs);
+ 	u32 val;
+ 
+-	state->speed = SPEED_10000;
++	if (state->interface == PHY_INTERFACE_MODE_5GBASER)
++		state->speed = SPEED_5000;
++	else if (state->interface == PHY_INTERFACE_MODE_10GBASER ||
++		 state->interface == PHY_INTERFACE_MODE_USXGMII)
++		state->speed = bp->speed;
++
+ 	state->duplex = 1;
+ 	state->an_complete = 1;
+ 
+@@ -592,7 +628,7 @@
+ 	struct macb *bp = container_of(pcs, struct macb, phylink_usx_pcs);
+ 
+ 	gem_writel(bp, USX_CONTROL, gem_readl(bp, USX_CONTROL) |
+-		   GEM_BIT(SIGNAL_OK));
++		   GEM_BIT(SIGNAL_OK) | GEM_BIT(TX_EN));
+ 
+ 	return 0;
+ }
+@@ -813,9 +849,12 @@
+ 
+ 		if (state->interface == PHY_INTERFACE_MODE_1000BASEX) {
+ 			ctrl |= GEM_BIT(PCSSEL);
+-		} else if (state->interface == PHY_INTERFACE_MODE_SGMII) {
++		} else if (state->interface == PHY_INTERFACE_MODE_SGMII ||
++			   state->interface == PHY_INTERFACE_MODE_2500BASEX) {
+ 			ctrl |= GEM_BIT(SGMIIEN) | GEM_BIT(PCSSEL);
+-		} else if (state->interface == PHY_INTERFACE_MODE_10GBASER) {
++		} else if (state->interface == PHY_INTERFACE_MODE_10GBASER ||
++			   state->interface == PHY_INTERFACE_MODE_USXGMII ||
++			   state->interface == PHY_INTERFACE_MODE_5GBASER) {
+ 			ctrl |= GEM_BIT(PCSSEL);
+ 			ncr |= GEM_BIT(ENABLE_HS_MAC);
+ 		} else if (bp->caps & MACB_CAPS_MIIONRGMII &&
+@@ -831,6 +870,23 @@
+ 	if (old_ncr ^ ncr)
+ 		macb_or_gem_writel(bp, NCR, ncr);
+ 
++	/* Disable AN for SGMII fixed link configuration, enable otherwise.
++	 * Must be written after PCSSEL is set in NCFGR,
++	 * otherwise writes will not take effect.
++	 */
++	if (macb_is_gem(&bp->info) && (state->interface == PHY_INTERFACE_MODE_SGMII ||
++				state->interface == PHY_INTERFACE_MODE_2500BASEX)) {
++		u32 pcsctrl, old_pcsctrl;
++
++		old_pcsctrl = gem_readl(bp, PCSCNTRL);
++		if (mode == MLO_AN_FIXED)
++			pcsctrl = old_pcsctrl & ~GEM_BIT(PCSAUTONEG);
++		else
++			pcsctrl = old_pcsctrl | GEM_BIT(PCSAUTONEG);
++		if (old_pcsctrl != pcsctrl)
++			gem_writel(bp, PCSCNTRL, pcsctrl);
++	}
++
+ 	spin_unlock_irqrestore(&bp->lock, flags);
+ 	mutex_unlock(&bp->mac_cfg_lock);
+ }
+@@ -841,9 +897,13 @@
+ 	struct net_device *netdev = to_net_dev(config->dev);
+ 	struct macb *bp = netdev_priv(netdev);
+ 	struct macb_queue *queue;
++	struct macb_dma_desc *tx_desc = NULL;
+ 	unsigned int q;
+ 	u32 ctrl;
+ 
++	if (bp->use_ncsi)
++		ncsi_stop_dev(bp->ndev);
++
+ 	mutex_lock(&bp->mac_cfg_lock);
+ 
+ 	bp->link_up = false;
+@@ -854,15 +914,200 @@
+ 				     bp->rx_intr_mask | MACB_TX_INT_FLAGS | MACB_BIT(HRESP));
+ 
+ 	/* Disable Rx and Tx */
+-	ctrl = macb_readl(bp, NCR) & ~(MACB_BIT(RE) | MACB_BIT(TE));
++	ctrl = macb_readl(bp, NCR) & ~(MACB_BIT(RE) |
++			MACB_BIT(TE)) & ~(MACB_BIT(2PT5G));
+ 	macb_writel(bp, NCR, ctrl);
+ 
++	if (bp->ctx) {
++		struct macb_context *ctx = bp->ctx;
++		struct macb_tx_skb *tx_skb;
++		unsigned int idx;
++
++		/* Tx clean */
++		for (q = 0, queue = bp->queues; q < bp->num_queues; ++q, ++queue) {
++			spin_lock_bh(&queue->tx_ptr_lock);
++			for (idx = 0; idx < ctx->tx_ring_size; idx++) {
++				tx_skb = macb_tx_skb(queue, idx);
++				/* free unsent skb buffers */
++				if (tx_skb->skb)
++					macb_tx_unmap(&bp->info, tx_skb, 0);
++
++				tx_desc = macb_tx_desc(ctx, q, idx);
++				macb_set_addr(&bp->info, tx_desc, 0);
++				tx_desc->ctrl &= ~MACB_BIT(TX_USED);
++			}
++			spin_unlock_bh(&queue->tx_ptr_lock);
++		}
++	}
++
+ 	netif_tx_stop_all_queues(netdev);
+ 
+ 	mutex_unlock(&bp->mac_cfg_lock);
+ }
+ 
+-/* Use juggling algorithm to left rotate tx ring and tx skb array */
++static void phytium_gem1p0_sel_clk(struct macb *bp, int speed)
++{
++	if (bp->phy_interface == PHY_INTERFACE_MODE_10GBASER ||
++	    bp->phy_interface == PHY_INTERFACE_MODE_USXGMII) {
++		gem_writel(bp, SRC_SEL_LN, 0x1); /*0x1c04*/
++		if (speed == SPEED_5000) {
++			gem_writel(bp, DIV_SEL0_LN, 0x8); /*0x1c08*/
++			gem_writel(bp, DIV_SEL1_LN, 0x2); /*0x1c0c*/
++			gem_writel(bp, PMA_XCVR_POWER_STATE, 0x0); /*0x1c10*/
++		} else {
++			gem_writel(bp, DIV_SEL0_LN, 0x4); /*0x1c08*/
++			gem_writel(bp, DIV_SEL1_LN, 0x1); /*0x1c0c*/
++			gem_writel(bp, PMA_XCVR_POWER_STATE, 0x1); /*0x1c10*/
++		}
++	} else if (bp->phy_interface ==  PHY_INTERFACE_MODE_5GBASER) {
++		gem_writel(bp, SRC_SEL_LN, 0x1); /*0x1c04*/
++		gem_writel(bp, DIV_SEL0_LN, 0x8); /*0x1c08*/
++		gem_writel(bp, DIV_SEL1_LN, 0x2); /*0x1c0c*/
++		gem_writel(bp, PMA_XCVR_POWER_STATE, 0x0); /*0x1c10*/
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_2500BASEX) {
++		gem_writel(bp, SRC_SEL_LN, 0x1); /*0x1c04*/
++		gem_writel(bp, DIV_SEL0_LN, 0x1); /*0x1c08*/
++		gem_writel(bp, DIV_SEL1_LN, 0x2); /*0x1c0c*/
++		gem_writel(bp, PMA_XCVR_POWER_STATE, 0x1); /*0x1c10*/
++		gem_writel(bp, TX_CLK_SEL0, 0x0); /*0x1c20*/
++		gem_writel(bp, TX_CLK_SEL1, 0x1); /*0x1c24*/
++		gem_writel(bp, TX_CLK_SEL2, 0x1); /*0x1c28*/
++		gem_writel(bp, TX_CLK_SEL3, 0x1); /*0x1c2c*/
++		gem_writel(bp, RX_CLK_SEL0, 0x1); /*0x1c30*/
++		gem_writel(bp, RX_CLK_SEL1, 0x0); /*0x1c34*/
++		gem_writel(bp, TX_CLK_SEL3_0, 0x0); /*0x1c70*/
++		gem_writel(bp, TX_CLK_SEL4_0, 0x0); /*0x1c74*/
++		gem_writel(bp, RX_CLK_SEL3_0, 0x0); /*0x1c78*/
++		gem_writel(bp, RX_CLK_SEL4_0, 0x0); /*0x1c7c*/
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_SGMII) {
++		if (speed == SPEED_2500) {
++			gem_writel(bp, DIV_SEL0_LN, 0x1);		   /*0x1c08*/
++			gem_writel(bp, DIV_SEL1_LN, 0x2);		   /*0x1c0c*/
++			gem_writel(bp, PMA_XCVR_POWER_STATE, 0x1); /*0x1c10*/
++			gem_writel(bp, TX_CLK_SEL0, 0x0);		   /*0x1c20*/
++			gem_writel(bp, TX_CLK_SEL1, 0x1);		   /*0x1c24*/
++			gem_writel(bp, TX_CLK_SEL2, 0x1);		   /*0x1c28*/
++			gem_writel(bp, TX_CLK_SEL3, 0x1);		   /*0x1c2c*/
++			gem_writel(bp, RX_CLK_SEL0, 0x1);		   /*0x1c30*/
++			gem_writel(bp, RX_CLK_SEL1, 0x0);		   /*0x1c34*/
++			gem_writel(bp, TX_CLK_SEL3_0, 0x0);		   /*0x1c70*/
++			gem_writel(bp, TX_CLK_SEL4_0, 0x0);		   /*0x1c74*/
++			gem_writel(bp, RX_CLK_SEL3_0, 0x0);		   /*0x1c78*/
++			gem_writel(bp, RX_CLK_SEL4_0, 0x0);		   /*0x1c7c*/
++		} else if (speed == SPEED_1000) {
++			gem_writel(bp, SRC_SEL_LN, 0x1); /*0x1c04*/
++			gem_writel(bp, DIV_SEL0_LN, 0x4); /*0x1c08*/
++			gem_writel(bp, DIV_SEL1_LN, 0x8); /*0x1c0c*/
++			gem_writel(bp, PMA_XCVR_POWER_STATE, 0x1); /*0x1c10*/
++			gem_writel(bp, TX_CLK_SEL0, 0x0); /*0x1c20*/
++			gem_writel(bp, TX_CLK_SEL1, 0x0); /*0x1c24*/
++			gem_writel(bp, TX_CLK_SEL2, 0x0); /*0x1c28*/
++			gem_writel(bp, TX_CLK_SEL3, 0x1); /*0x1c2c*/
++			gem_writel(bp, RX_CLK_SEL0, 0x1); /*0x1c30*/
++			gem_writel(bp, RX_CLK_SEL1, 0x0); /*0x1c34*/
++			gem_writel(bp, TX_CLK_SEL3_0, 0x0); /*0x1c70*/
++			gem_writel(bp, TX_CLK_SEL4_0, 0x0); /*0x1c74*/
++			gem_writel(bp, RX_CLK_SEL3_0, 0x0); /*0x1c78*/
++			gem_writel(bp, RX_CLK_SEL4_0, 0x0); /*0x1c7c*/
++		} else if (speed == SPEED_100  || speed == SPEED_10) {
++			gem_writel(bp, SRC_SEL_LN, 0x1); /*0x1c04*/
++			gem_writel(bp, DIV_SEL0_LN, 0x4); /*0x1c08*/
++			gem_writel(bp, DIV_SEL1_LN, 0x8); /*0x1c0c*/
++			gem_writel(bp, PMA_XCVR_POWER_STATE, 0x1); /*0x1c10*/
++			gem_writel(bp, TX_CLK_SEL0, 0x0); /*0x1c20*/
++			gem_writel(bp, TX_CLK_SEL1, 0x0); /*0x1c24*/
++			gem_writel(bp, TX_CLK_SEL2, 0x1); /*0x1c28*/
++			gem_writel(bp, TX_CLK_SEL3, 0x1); /*0x1c2c*/
++			gem_writel(bp, RX_CLK_SEL0, 0x1); /*0x1c30*/
++			gem_writel(bp, RX_CLK_SEL1, 0x0); /*0x1c34*/
++			gem_writel(bp, TX_CLK_SEL3_0, 0x1); /*0x1c70*/
++			gem_writel(bp, TX_CLK_SEL4_0, 0x0); /*0x1c74*/
++			gem_writel(bp, RX_CLK_SEL3_0, 0x0); /*0x1c78*/
++			gem_writel(bp, RX_CLK_SEL4_0, 0x1); /*0x1c7c*/
++		}
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_RGMII ||
++		   bp->phy_interface == PHY_INTERFACE_MODE_RGMII_ID) {
++		if (speed == SPEED_1000) {
++			gem_writel(bp, MII_SELECT, 0x1); /*0x1c18*/
++			gem_writel(bp, SEL_MII_ON_RGMII, 0x0); /*0x1c1c*/
++			gem_writel(bp, TX_CLK_SEL0, 0x0); /*0x1c20*/
++			gem_writel(bp, TX_CLK_SEL1, 0x1); /*0x1c24*/
++			gem_writel(bp, TX_CLK_SEL2, 0x0); /*0x1c28*/
++			gem_writel(bp, TX_CLK_SEL3, 0x0); /*0x1c2c*/
++			gem_writel(bp, RX_CLK_SEL0, 0x0); /*0x1c30*/
++			gem_writel(bp, RX_CLK_SEL1, 0x1); /*0x1c34*/
++			gem_writel(bp, CLK_250M_DIV10_DIV100_SEL, 0x0); /*0x1c38*/
++			gem_writel(bp, RX_CLK_SEL5, 0x1); /*0x1c48*/
++			gem_writel(bp, RGMII_TX_CLK_SEL0, 0x1); /*0x1c80*/
++			gem_writel(bp, RGMII_TX_CLK_SEL1, 0x0); /*0x1c84*/
++		} else if (speed == SPEED_100) {
++			gem_writel(bp, MII_SELECT, 0x1); /*0x1c18*/
++			gem_writel(bp, SEL_MII_ON_RGMII, 0x0); /*0x1c1c*/
++			gem_writel(bp, TX_CLK_SEL0, 0x0); /*0x1c20*/
++			gem_writel(bp, TX_CLK_SEL1, 0x1); /*0x1c24*/
++			gem_writel(bp, TX_CLK_SEL2, 0x0); /*0x1c28*/
++			gem_writel(bp, TX_CLK_SEL3, 0x0); /*0x1c2c*/
++			gem_writel(bp, RX_CLK_SEL0, 0x0); /*0x1c30*/
++			gem_writel(bp, RX_CLK_SEL1, 0x1); /*0x1c34*/
++			gem_writel(bp, CLK_250M_DIV10_DIV100_SEL, 0x0); /*0x1c38*/
++			gem_writel(bp, RX_CLK_SEL5, 0x1); /*0x1c48*/
++			gem_writel(bp, RGMII_TX_CLK_SEL0, 0x0); /*0x1c80*/
++			gem_writel(bp, RGMII_TX_CLK_SEL1, 0x0); /*0x1c84*/
++		} else {
++			gem_writel(bp, MII_SELECT, 0x1); /*0x1c18*/
++			gem_writel(bp, SEL_MII_ON_RGMII, 0x0); /*0x1c1c*/
++			gem_writel(bp, TX_CLK_SEL0, 0x0); /*0x1c20*/
++			gem_writel(bp, TX_CLK_SEL1, 0x1); /*0x1c24*/
++			gem_writel(bp, TX_CLK_SEL2, 0x0); /*0x1c28*/
++			gem_writel(bp, TX_CLK_SEL3, 0x0); /*0x1c2c*/
++			gem_writel(bp, RX_CLK_SEL0, 0x0); /*0x1c30*/
++			gem_writel(bp, RX_CLK_SEL1, 0x1); /*0x1c34*/
++			gem_writel(bp, CLK_250M_DIV10_DIV100_SEL, 0x1); /*0x1c38*/
++			gem_writel(bp, RX_CLK_SEL5, 0x1); /*0x1c48*/
++			gem_writel(bp, RGMII_TX_CLK_SEL0, 0x0); /*0x1c80*/
++			gem_writel(bp, RGMII_TX_CLK_SEL1, 0x0); /*0x1c84*/
++		}
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_RMII) {
++		gem_writel(bp, RX_CLK_SEL5, 0x1); /*0x1c48*/
++	}
++
++	if (speed == SPEED_100)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_100M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++	else if (speed == SPEED_1000)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_1000M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++	else if (speed == SPEED_2500)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_2500M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++	else if (speed == SPEED_5000)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_5000M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++	else if (speed == SPEED_10000)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_10000M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++}
++
++static void phytium_gem2p0_sel_clk(struct macb *bp, int speed)
++{
++	if (bp->phy_interface == PHY_INTERFACE_MODE_SGMII) {
++		if (speed == SPEED_100 || speed == SPEED_10) {
++			gem_writel(bp, SRC_SEL_LN, 0x1); /*0x1c04*/
++			gem_writel(bp, DIV_SEL1_LN, 0x1); /*0x1c0c*/
++		}
++	}
++
++	if (speed == SPEED_100 || speed == SPEED_10)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_100M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++	else if (speed == SPEED_1000)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_1000M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++	else if (speed == SPEED_2500)
++		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_2500M,
++							gem_readl(bp, HS_MAC_CONFIG)));
++}
++
+ static void gem_shuffle_tx_one_ring(struct macb_queue *queue)
+ {
+ 	unsigned int head, tail, count, ring_size, desc_size;
+@@ -955,6 +1200,96 @@
+ 		gem_shuffle_tx_one_ring(queue);
+ }
+ 
++/* Use juggling algorithm to left rotate rx ring and rx skb array */
++static void gem_shuffle_rx_one_ring(struct macb_queue *queue)
++{
++	unsigned int tail, ring_size, desc_size, armed;
++	struct macb_dma_desc *desc_curr, *desc_next;
++	unsigned int q = queue - queue->bp->queues;
++	unsigned int i, cycles, shift, curr, next;
++	struct macb_context *ctx = queue->bp->ctx;
++	struct macb_rxq *rxq = macb_rxq(queue);
++	unsigned char desc[24];
++	struct sk_buff *tmp_skb;
++
++	desc_size = macb_dma_desc_get_size(&queue->bp->info);
++
++	if (WARN_ON_ONCE(desc_size > ARRAY_SIZE(desc)))
++		return;
++
++	ring_size = ctx->rx_ring_size;
++	tail = rxq->tail;
++
++	if (!(tail % ring_size))
++		return;
++
++	/* Only descriptors in [tail, prepared_head) are armed for hardware */
++	armed = rxq->prepared_head - tail;
++
++	shift = tail % ring_size;
++	cycles = gcd(ring_size, shift);
++
++	for (i = 0; i < cycles; i++) {
++		memcpy(&desc, macb_rx_desc(ctx, q, i), desc_size);
++		tmp_skb = rxq->skbuff[macb_rx_ring_wrap(ctx, i)];
++
++		curr = i;
++		next = (curr + shift) % ring_size;
++
++		while (next != i) {
++			desc_curr = macb_rx_desc(ctx, q, curr);
++			desc_next = macb_rx_desc(ctx, q, next);
++
++			memcpy(desc_curr, desc_next, desc_size);
++
++			desc_curr->ctrl = 0;
++			dma_wmb();
++			desc_curr->addr &= ~MACB_BIT(RX_USED);
++
++			if (next == ring_size - 1)
++				desc_curr->addr &= ~MACB_BIT(RX_WRAP);
++			if (curr == ring_size - 1)
++				desc_curr->addr |= MACB_BIT(RX_WRAP);
++
++			rxq->skbuff[macb_rx_ring_wrap(ctx, curr)] =
++				rxq->skbuff[macb_rx_ring_wrap(ctx, next)];
++
++			curr = next;
++			next = (curr + shift) % ring_size;
++		}
++
++		desc_curr = macb_rx_desc(ctx, q, curr);
++		memcpy(desc_curr, &desc, desc_size);
++
++		desc_curr->ctrl = 0;
++		dma_wmb();
++		desc_curr->addr &= ~MACB_BIT(RX_USED);
++
++		if (i == ring_size - 1)
++			desc_curr->addr &= ~MACB_BIT(RX_WRAP);
++		if (curr == ring_size - 1)
++			desc_curr->addr |= MACB_BIT(RX_WRAP);
++
++		rxq->skbuff[macb_rx_ring_wrap(ctx, curr)] = tmp_skb;
++	}
++
++	rxq->tail = 0;
++	rxq->prepared_head = armed;
++
++	/* Make descriptor updates visible to hardware */
++	wmb();
++}
++
++/* Rotate the queue so that the tail is at index 0 */
++static void gem_shuffle_rx_rings(struct macb *bp)
++{
++	struct macb_queue *queue;
++	unsigned int q;
++
++	for (q = 0, queue = bp->queues; q < bp->num_queues; q++, queue++)
++		gem_shuffle_rx_one_ring(queue);
++}
++
+ static void macb_mac_link_up(struct phylink_config *config,
+ 			     struct phy_device *phydev,
+ 			     unsigned int mode, phy_interface_t interface,
+@@ -963,16 +1298,25 @@
+ {
+ 	struct net_device *netdev = to_net_dev(config->dev);
+ 	struct macb *bp = netdev_priv(netdev);
++	struct macb_context *ctx = bp->ctx;
++	struct macb_dma_desc *tx_desc = NULL;
+ 	struct macb_queue *queue;
+ 	unsigned long flags;
+-	unsigned int q;
++	unsigned int q, i;
+ 	u32 ctrl;
++	int err;
+ 
+ 	mutex_lock(&bp->mac_cfg_lock);
+ 	spin_lock_irqsave(&bp->lock, flags);
+ 
+ 	bp->link_up = true;
+ 
++	if ((bp->caps & MACB_CAPS_SEL_CLK) && bp->sel_clk_hw)
++		bp->sel_clk_hw(bp, speed);
++
++	bp->speed = speed;
++	bp->duplex = duplex;
++
+ 	ctrl = macb_or_gem_readl(bp, NCFGR);
+ 
+ 	ctrl &= ~(MACB_BIT(SPD) | MACB_BIT(FD));
+@@ -988,14 +1332,29 @@
+ 		if (macb_is_gem(&bp->info)) {
+ 			ctrl &= ~GEM_BIT(GBE);
+ 
+-			if (speed == SPEED_1000)
++			if (speed == SPEED_1000 || speed == SPEED_2500)
+ 				ctrl |= GEM_BIT(GBE);
+ 		}
+ 
+ 		if (rx_pause)
+ 			ctrl |= MACB_BIT(PAE);
+ 
++		macb_set_tx_clk(bp, speed);
++
++		gem_shuffle_rx_rings(bp);
++		macb_init_buffers(bp);
++
+ 		for (q = 0, queue = bp->queues; q < bp->num_queues; ++q, ++queue) {
++			struct macb_txq *txq = macb_txq(queue);
++
++			for (i = 0; i < ctx->tx_ring_size; i++) {
++				tx_desc = macb_tx_desc(ctx, q, i);
++				tx_desc->ctrl = MACB_BIT(TX_USED);
++			}
++			tx_desc->ctrl |= MACB_BIT(TX_WRAP);
++			txq->head = 0;
++			txq->tail = 0;
++
+ 			queue_writel(queue, IER,
+ 				     bp->rx_intr_mask | MACB_TX_INT_FLAGS | MACB_BIT(HRESP));
+ 		}
+@@ -1003,9 +1362,34 @@
+ 
+ 	macb_or_gem_writel(bp, NCFGR, ctrl);
+ 
+-	if (bp->phy_interface == PHY_INTERFACE_MODE_10GBASER)
+-		gem_writel(bp, HS_MAC_CONFIG, GEM_BFINS(HS_MAC_SPEED, HS_SPEED_10000M,
+-							gem_readl(bp, HS_MAC_CONFIG)));
++	if (speed == SPEED_2500) {
++		u32 network_ctrl;
++		u32 pcsctrl, old_pcsctrl;
++
++		network_ctrl = macb_readl(bp, NCR);
++		network_ctrl |= MACB_BIT(2PT5G);
++		macb_writel(bp, NCR, network_ctrl);
++
++		old_pcsctrl = gem_readl(bp, PCSCNTRL);
++		pcsctrl = old_pcsctrl & ~GEM_BIT(PCSAUTONEG);
++		if (old_pcsctrl != pcsctrl)
++			gem_writel(bp, PCSCNTRL, pcsctrl);
++	}
++
++	if (bp->phy_interface == PHY_INTERFACE_MODE_10GBASER ||
++	    bp->phy_interface == PHY_INTERFACE_MODE_USXGMII) {
++		if (speed == SPEED_5000)
++			gem_writel(bp, HS_MAC_CONFIG,
++				   GEM_BFINS(HS_MAC_SPEED, HS_SPEED_5000M,
++					     gem_readl(bp, HS_MAC_CONFIG)));
++		else
++			gem_writel(bp, HS_MAC_CONFIG,
++				   GEM_BFINS(HS_MAC_SPEED, HS_SPEED_10000M,
++					     gem_readl(bp, HS_MAC_CONFIG)));
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_5GBASER)
++		gem_writel(bp, HS_MAC_CONFIG,
++			   GEM_BFINS(HS_MAC_SPEED, HS_SPEED_5000M,
++				     gem_readl(bp, HS_MAC_CONFIG)));
+ 
+ 	spin_unlock_irqrestore(&bp->lock, flags);
+ 
+@@ -1021,6 +1405,16 @@
+ 
+ 	macb_writel(bp, NCR, ctrl | MACB_BIT(RE) | MACB_BIT(TE));
+ 
++	if (bp->use_ncsi) {
++		/* Start the NCSI device */
++		err = ncsi_start_dev(bp->ndev);
++		if (err) {
++			netdev_err(netdev, "Ncsi start dev failed (error %d)\n", err);
++			mutex_unlock(&bp->mac_cfg_lock);
++			return;
++		}
++	}
++
+ 	netif_tx_wake_all_queues(netdev);
+ 
+ 	mutex_unlock(&bp->mac_cfg_lock);
+@@ -1032,13 +1426,17 @@
+ 	struct net_device *netdev = to_net_dev(config->dev);
+ 	struct macb *bp = netdev_priv(netdev);
+ 
+-	if (interface == PHY_INTERFACE_MODE_10GBASER)
++	if (interface == PHY_INTERFACE_MODE_10GBASER ||
++	    interface == PHY_INTERFACE_MODE_5GBASER ||
++	    interface == PHY_INTERFACE_MODE_USXGMII) {
+ 		return &bp->phylink_usx_pcs;
+-	else if (interface == PHY_INTERFACE_MODE_1000BASEX ||
+-		 interface == PHY_INTERFACE_MODE_SGMII)
++	} else if (interface == PHY_INTERFACE_MODE_1000BASEX ||
++		   interface == PHY_INTERFACE_MODE_SGMII ||
++		   interface == PHY_INTERFACE_MODE_2500BASEX) {
+ 		return &bp->phylink_sgmii_pcs;
+-	else
++	} else {
+ 		return NULL;
++	}
+ }
+ 
+ static const struct phylink_mac_ops macb_phylink_ops = {
+@@ -1050,29 +1448,23 @@
+ 	.mac_enable_tx_lpi = macb_mac_enable_tx_lpi,
+ };
+ 
+-static bool macb_phy_handle_exists(struct device_node *dn)
+-{
+-	dn = of_parse_phandle(dn, "phy-handle", 0);
+-	of_node_put(dn);
+-	return dn != NULL;
+-}
+-
+ static int macb_phylink_connect(struct macb *bp)
+ {
+-	struct device_node *dn = bp->pdev->dev.of_node;
++	struct fwnode_handle *fwnode = dev_fwnode(&bp->pdev->dev);
+ 	struct net_device *netdev = bp->netdev;
+ 	struct phy_device *phydev;
+-	int ret;
++	int ret = 0;
+ 
+-	if (dn)
+-		ret = phylink_of_phy_connect(bp->phylink, dn, 0);
++	if (fwnode)
++		ret = phylink_fwnode_phy_connect(bp->phylink, fwnode, 0);
+ 
+-	if (!dn || (ret && !macb_phy_handle_exists(dn))) {
++	if (!fwnode || ret) {
+ 		phydev = phy_find_first(bp->mii_bus);
+ 		if (!phydev) {
+ 			netdev_err(netdev, "no PHY found\n");
+ 			return -ENXIO;
+ 		}
++		phydev->force_mode = bp->force_phy_mode;
+ 
+ 		/* attach the mac to the phy */
+ 		ret = phylink_connect_phy(bp->phylink, phydev);
+@@ -1097,6 +1489,20 @@
+ 	state->link = (macb_readl(bp, NSR) & MACB_BIT(NSR_LINK)) != 0;
+ }
+ 
++static void macb_get_usx_pcs_fixed_state(struct phylink_config *config,
++					 struct phylink_link_state *state)
++{
++	u32 val;
++	struct net_device *ndev = to_net_dev(config->dev);
++	struct macb *bp = netdev_priv(ndev);
++
++	val = gem_readl(bp, USX_STATUS);
++	state->link = !!(val & GEM_BIT(USX_BLOCK_LOCK));
++	val = gem_readl(bp, NCFGR);
++	if (val & GEM_BIT(PAE))
++		state->pause = MLO_PAUSE_RX;
++}
++
+ /* based on au1000_eth. c*/
+ static int macb_mii_probe(struct net_device *netdev)
+ {
+@@ -1111,7 +1517,8 @@
+ 	bp->phylink_config.mac_managed_pm = true;
+ 
+ 	if (bp->phy_interface == PHY_INTERFACE_MODE_1000BASEX ||
+-	    bp->phy_interface == PHY_INTERFACE_MODE_SGMII) {
++	    bp->phy_interface == PHY_INTERFACE_MODE_SGMII ||
++	    bp->phy_interface == PHY_INTERFACE_MODE_2500BASEX) {
+ 		bp->phylink_config.poll_fixed_state = true;
+ 		bp->phylink_config.get_fixed_state = macb_get_pcs_fixed_state;
+ 		/* The PCSAUTONEG bit in PCSCNTRL is on out of reset. Setting
+@@ -1120,6 +1527,9 @@
+ 		 * inband).
+ 		 */
+ 		bp->phylink_config.default_an_inband = true;
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_USXGMII) {
++		bp->phylink_config.poll_fixed_state = true;
++		bp->phylink_config.get_fixed_state = macb_get_usx_pcs_fixed_state;
+ 	}
+ 
+ 	bp->phylink_config.mac_capabilities = MAC_ASYM_PAUSE |
+@@ -1151,6 +1561,8 @@
+ 		if (bp->caps & MACB_CAPS_HIGH_SPEED) {
+ 			__set_bit(PHY_INTERFACE_MODE_10GBASER,
+ 				  bp->phylink_config.supported_interfaces);
++			__set_bit(PHY_INTERFACE_MODE_USXGMII,
++				  bp->phylink_config.supported_interfaces);
+ 			bp->phylink_config.mac_capabilities |= MAC_10000FD;
+ 		}
+ 	}
+@@ -2058,7 +2470,8 @@
+ 	if (txq->head == txq->tail)
+ 		goto out_unlock;
+ 
+-	tbqp = queue_readl(queue, TBQP) / macb_dma_desc_get_size(ctx->info);
++	tbqp = queue_readl(queue, TBQP) - lower_32_bits(txq->ring_dma);
++	tbqp = tbqp / macb_dma_desc_get_size(ctx->info);
+ 	tbqp = macb_adj_dma_desc_idx(ctx, macb_tx_ring_wrap(ctx, tbqp));
+ 	head_idx = macb_adj_dma_desc_idx(ctx, macb_tx_ring_wrap(ctx, txq->head));
+ 
+@@ -2811,6 +3224,11 @@
+ {
+ 	unsigned int size;
+ 
++	/* adjust bufsz to be at least the size of a standard frame,
++	 * to fix rx error when small MTU set
++	 */
++	mtu = max_t(unsigned int, mtu, ETH_DATA_LEN);
++
+ 	if (!macb_is_gem(&bp->info)) {
+ 		size = MACB_RX_BUFFER_SIZE;
+ 	} else {
+@@ -2881,13 +3299,15 @@
+ static unsigned int macb_tx_ring_size_per_queue(struct macb_context *ctx)
+ {
+ 	return macb_dma_desc_get_size(ctx->info) * ctx->tx_ring_size +
+-			ctx->info->tx_bd_rd_prefetch;
++			ctx->info->tx_bd_rd_prefetch +
++			RING_ADDR_INTERVAL;
+ }
+ 
+ static unsigned int macb_rx_ring_size_per_queue(struct macb_context *ctx)
+ {
+ 	return macb_dma_desc_get_size(ctx->info) * ctx->rx_ring_size +
+-			ctx->info->rx_bd_rd_prefetch;
++			ctx->info->rx_bd_rd_prefetch +
++			RING_ADDR_INTERVAL;
+ }
+ 
+ static void macb_free(struct macb_context *ctx)
+@@ -2973,6 +3393,23 @@
+ 	return 0;
+ }
+ 
++static bool macb_queue_phyaddr_check(struct macb_context *ctx,
++				     dma_addr_t ring_base_addr,
++				     unsigned int offset)
++{
++	unsigned int q;
++	u32 high;
++
++	high = upper_32_bits(ring_base_addr);
++	for (q = 1; q < ctx->info->num_queues; q++) {
++		ring_base_addr += offset;
++		if (high != upper_32_bits(ring_base_addr))
++			return false;
++	}
++
++	return true;
++}
++
+ static int macb_alloc(struct macb_context *ctx)
+ {
+ 	unsigned int num_queues = ctx->info->num_queues;
+@@ -2980,33 +3417,51 @@
+ 	dma_addr_t tx_dma, rx_dma;
+ 	struct macb_txq *txq;
+ 	struct macb_rxq *rxq;
++	unsigned int retry;
+ 	unsigned int q;
+ 	void *tx, *rx;
+ 	size_t size;
+ 
+ 	/*
+-	 * Upper 32-bits of Tx/Rx DMA descriptor for each queues much match!
+-	 * We cannot enforce this guarantee, the best we can do is do a single
+-	 * allocation and hope it will land into alloc_pages() that guarantees
+-	 * natural alignment of physical addresses.
++	 * Upper 32-bits of Tx/Rx DMA descriptor for each queue must match!
++	 * Retry the allocation a few times to satisfy this Phytium GEM
++	 * requirement, mirroring the vendor 6.6 driver behaviour.
+ 	 */
+ 
+ 	size = num_queues * macb_tx_ring_size_per_queue(ctx);
+-	tx = dma_alloc_coherent(dev, size, &tx_dma, GFP_KERNEL);
++	for (retry = 0; retry <= MAX_RING_ADDR_ALLOC_TIMES; retry++) {
++		tx = dma_alloc_coherent(dev, size, &tx_dma, GFP_KERNEL);
++		if (!tx)
++			continue;
++		if (macb_queue_phyaddr_check(ctx, tx_dma,
++					    macb_tx_ring_size_per_queue(ctx)))
++			break;
++		dma_free_coherent(dev, size, tx, tx_dma);
++	}
++	if (retry > MAX_RING_ADDR_ALLOC_TIMES)
++		tx = NULL;
+ 	if (!tx)
+ 		goto out_err;
+ 	/* Record the buffer so that the error path frees it. */
+ 	txq = &ctx->txq[0];
+ 	txq->ring = tx;
+ 	txq->ring_dma = tx_dma;
+-	if (upper_32_bits(tx_dma) != upper_32_bits(tx_dma + size - 1))
+-		goto out_err;
+ 	netdev_dbg(ctx->info->netdev,
+ 		   "Allocated %zu bytes for %u TX rings at %08lx (mapped %p)\n",
+ 		   size, num_queues, (unsigned long)tx_dma, tx);
+ 
+ 	size = num_queues * macb_rx_ring_size_per_queue(ctx);
+-	rx = dma_alloc_coherent(dev, size, &rx_dma, GFP_KERNEL);
++	for (retry = 0; retry <= MAX_RING_ADDR_ALLOC_TIMES; retry++) {
++		rx = dma_alloc_coherent(dev, size, &rx_dma, GFP_KERNEL);
++		if (!rx)
++			continue;
++		if (macb_queue_phyaddr_check(ctx, rx_dma,
++					    macb_rx_ring_size_per_queue(ctx)))
++			break;
++		dma_free_coherent(dev, size, rx, rx_dma);
++	}
++	if (retry > MAX_RING_ADDR_ALLOC_TIMES)
++		rx = NULL;
+ 	if (!rx)
+ 		goto out_err;
+ 	/* Record the buffer so that the error path frees it. */
+@@ -3395,6 +3850,46 @@
+ 	kfree(old_ctx);
+ }
+ 
++static int phytium_mac_config(struct macb *bp)
++{
++	u32 old_ctrl, ctrl;
++	u32 old_ncr, ncr;
++
++	netdev_dbg(bp->netdev, "phytium mac config");
++
++	ncr = macb_readl(bp, NCR);
++	old_ncr = ncr;
++	ctrl = macb_or_gem_readl(bp, NCFGR);
++	old_ctrl = ctrl;
++
++	ncr &= ~(GEM_BIT(ENABLE_HS_MAC) | MACB_BIT(2PT5G));
++	ctrl &= ~(GEM_BIT(SGMIIEN) | GEM_BIT(PCSSEL) |
++			MACB_BIT(SPD) | MACB_BIT(FD));
++	if (macb_is_gem(&bp->info))
++		ctrl &= ~GEM_BIT(GBE);
++
++	if (bp->phy_interface == PHY_INTERFACE_MODE_2500BASEX) {
++		ctrl |= GEM_BIT(PCSSEL) | GEM_BIT(SGMIIEN);
++		ncr |= MACB_BIT(2PT5G);
++	} else if (bp->phy_interface == PHY_INTERFACE_MODE_USXGMII ||
++		bp->phy_interface == PHY_INTERFACE_MODE_5GBASER) {
++		ctrl |= GEM_BIT(PCSSEL);
++		ncr |= GEM_BIT(ENABLE_HS_MAC);
++	}
++
++	if (bp->duplex)
++		ctrl |= MACB_BIT(FD);
++
++	/* Apply the new configuration, if any */
++	if (old_ctrl ^ ctrl)
++		macb_or_gem_writel(bp, NCFGR, ctrl);
++
++	if (old_ncr ^ ncr)
++		macb_or_gem_writel(bp, NCR, ncr);
++
++	return 0;
++}
++
+ static void macb_init_hw(struct macb *bp)
+ {
+ 	u32 config;
+@@ -3402,6 +3897,10 @@
+ 	macb_reset_hw(bp);
+ 	macb_set_hwaddr(bp);
+ 
++	config = macb_readl(bp, NCR);
++	config |= MACB_BIT(MPE);
++	macb_writel(bp, NCR, config);
++
+ 	config = macb_mdc_clk_div(bp);
+ 	/* Make eth data aligned.
+ 	 * If RSC capable, that offset is ignored by HW.
+@@ -3428,11 +3927,21 @@
+ 	if (bp->caps & MACB_CAPS_JUMBO)
+ 		bp->rx_frm_len_mask = MACB_RX_JFRMLEN_MASK;
+ 
+-	macb_configure_dma(bp);
++	gem_writel(bp, AXI_PIPE, 0x1010);
++
++	if (bp->phy_interface == PHY_INTERFACE_MODE_USXGMII ||
++	    bp->phy_interface == PHY_INTERFACE_MODE_5GBASER ||
++	    bp->phy_interface == PHY_INTERFACE_MODE_2500BASEX) {
++		/* phytium need hwclock */
++		if (bp->caps & MACB_CAPS_SEL_CLK)
++			bp->sel_clk_hw(bp, bp->speed);
++		phytium_mac_config(bp);
++	} else {
++		bp->speed = SPEED_10;
++		bp->duplex = DUPLEX_HALF;
++	}
+ 
+-	/* Enable RX partial store and forward and set watermark */
+-	if (bp->rx_watermark)
+-		gem_writel(bp, PBUFRXCUT, (bp->rx_watermark | GEM_BIT(ENCUTTHRU)));
++	macb_configure_dma(bp);
+ }
+ 
+ /* The hash address register is 64 bits long and takes up two
+@@ -3582,6 +4091,7 @@
+ 
+ 	macb_quiesce_end(bp);
+ 
++	macb_writel(bp, NCR, macb_readl(bp, NCR) | MACB_BIT(MPE));
+ 	macb_init_hw(bp);
+ 
+ 	err = phy_set_mode_ext(bp->phy, PHY_MODE_ETHERNET, bp->phy_interface);
+@@ -4101,17 +4611,73 @@
+ static int macb_get_link_ksettings(struct net_device *netdev,
+ 				   struct ethtool_link_ksettings *kset)
+ {
++	int ret = 0;
+ 	struct macb *bp = netdev_priv(netdev);
++	u32 supported = 0;
++	u32 advertising = 0;
+ 
+-	return phylink_ethtool_ksettings_get(bp->phylink, kset);
++	if (!phylink_expects_phy(bp->phylink)) {
++		if (bp->phy_interface == PHY_INTERFACE_MODE_USXGMII ||
++		    bp->phy_interface == PHY_INTERFACE_MODE_XGMII) {
++			supported = SUPPORTED_10000baseT_Full
++				| SUPPORTED_FIBRE | SUPPORTED_Pause;
++			advertising = ADVERTISED_10000baseT_Full
++				| ADVERTISED_FIBRE | ADVERTISED_Pause;
++			kset->base.port = PORT_FIBRE;
++			kset->base.transceiver = XCVR_INTERNAL;
++		} else if (bp->phy_interface == PHY_INTERFACE_MODE_SGMII) {
++			supported = SUPPORTED_2500baseX_Full | SUPPORTED_1000baseT_Full
++				| SUPPORTED_100baseT_Full | SUPPORTED_10baseT_Full
++				| SUPPORTED_FIBRE | SUPPORTED_Pause;
++			advertising = ADVERTISED_2500baseX_Full | ADVERTISED_1000baseT_Full
++				| ADVERTISED_100baseT_Full | ADVERTISED_10baseT_Full
++				| ADVERTISED_FIBRE | ADVERTISED_Pause;
++			kset->base.port = PORT_FIBRE;
++			kset->base.transceiver = XCVR_INTERNAL;
++		}  else if (bp->phy_interface == PHY_INTERFACE_MODE_RGMII) {
++			supported = SUPPORTED_1000baseT_Full | SUPPORTED_100baseT_Full
++				| SUPPORTED_10baseT_Full | SUPPORTED_TP;
++			advertising = ADVERTISED_1000baseT_Full | ADVERTISED_100baseT_Full
++				| ADVERTISED_10baseT_Full | ADVERTISED_TP;
++		} else if (bp->phy_interface == PHY_INTERFACE_MODE_RMII) {
++			supported = SUPPORTED_100baseT_Full
++				| SUPPORTED_10baseT_Full | SUPPORTED_TP;
++			advertising = ADVERTISED_100baseT_Full
++				| ADVERTISED_10baseT_Full | ADVERTISED_TP;
++		}
++
++		ethtool_convert_legacy_u32_to_link_mode(kset->link_modes.supported,
++							supported);
++		ethtool_convert_legacy_u32_to_link_mode(kset->link_modes.advertising,
++							advertising);
++		if (netif_carrier_ok(netdev)) {
++			kset->base.speed = bp->speed;
++			kset->base.duplex = bp->duplex;
++		} else {
++			kset->base.speed = SPEED_UNKNOWN;
++			kset->base.duplex = DUPLEX_UNKNOWN;
++		}
++	} else {
++		phylink_ethtool_ksettings_get(bp->phylink, kset);
++	}
++
++	return ret;
+ }
+ 
+ static int macb_set_link_ksettings(struct net_device *netdev,
+ 				   const struct ethtool_link_ksettings *kset)
+ {
+ 	struct macb *bp = netdev_priv(netdev);
++	int ret = 0;
++
++	if (!phylink_expects_phy(bp->phylink)) {
++		netdev_err(netdev, "fixed link interface not supported set link\n");
++		ret = -EOPNOTSUPP;
++	} else {
++		ret = phylink_ethtool_ksettings_set(bp->phylink, kset);
++	}
+ 
+-	return phylink_ethtool_ksettings_set(bp->phylink, kset);
++	return ret;
+ }
+ 
+ static void macb_get_ringparam(struct net_device *netdev,
+@@ -4990,6 +5556,8 @@
+ 	.ndo_hwtstamp_get	= macb_hwtstamp_get,
+ 	.ndo_setup_tc		= macb_setup_tc,
+ 	.ndo_tx_timeout		= macb_tx_timeout,
++	.ndo_vlan_rx_add_vid	= ncsi_vlan_rx_add_vid,
++	.ndo_vlan_rx_kill_vid	= ncsi_vlan_rx_kill_vid,
+ };
+ 
+ /* Configure peripheral capabilities according to device tree
+@@ -5172,6 +5740,97 @@
+ 					  tsu_clk);
+ }
+ 
++static int phytium_clk_init(struct platform_device *pdev, struct clk **pclk,
++			    struct clk **hclk, struct clk **tx_clk,
++			    struct clk **rx_clk, struct clk **tsu_clk)
++{
++	struct macb_platform_data *pdata;
++	struct device_node *np = pdev->dev.of_node;
++	int err;
++
++	pdata = dev_get_platdata(&pdev->dev);
++	if (pdata) {
++		*pclk = pdata->pclk;
++		*hclk = pdata->hclk;
++	} else {
++		if (has_acpi_companion(&pdev->dev)) {
++			*pclk = NULL;
++			*hclk = NULL;
++		} else if (np) {
++			*pclk = devm_clk_get(&pdev->dev, "pclk");
++			*hclk = devm_clk_get(&pdev->dev, "hclk");
++		}
++	}
++
++	if (IS_ERR(*pclk))
++		return dev_err_probe(&pdev->dev,
++				     IS_ERR(*pclk) ? PTR_ERR(*pclk) : -ENODEV,
++				     "failed to get pclk\n");
++
++	if (IS_ERR(*hclk))
++		return dev_err_probe(&pdev->dev,
++				     IS_ERR(*hclk) ? PTR_ERR(*hclk) : -ENODEV,
++				     "failed to get hclk\n");
++
++	*tx_clk = devm_clk_get_optional(&pdev->dev, "tx_clk");
++	if (IS_ERR(*tx_clk))
++		return PTR_ERR(*tx_clk);
++
++	*rx_clk = devm_clk_get_optional(&pdev->dev, "rx_clk");
++	if (IS_ERR(*rx_clk))
++		return PTR_ERR(*rx_clk);
++
++	*tsu_clk = devm_clk_get_optional(&pdev->dev, "tsu_clk");
++	if (IS_ERR(*tsu_clk))
++		return PTR_ERR(*tsu_clk);
++
++	err = clk_prepare_enable(*pclk);
++	if (err) {
++		dev_err(&pdev->dev, "failed to enable pclk (%d)\n", err);
++		return err;
++	}
++
++	err = clk_prepare_enable(*hclk);
++	if (err) {
++		dev_err(&pdev->dev, "failed to enable hclk (%d)\n", err);
++		goto err_disable_pclk;
++	}
++
++	err = clk_prepare_enable(*tx_clk);
++	if (err) {
++		dev_err(&pdev->dev, "failed to enable tx_clk (%d)\n", err);
++		goto err_disable_hclk;
++	}
++
++	err = clk_prepare_enable(*rx_clk);
++	if (err) {
++		dev_err(&pdev->dev, "failed to enable rx_clk (%d)\n", err);
++		goto err_disable_txclk;
++	}
++
++	err = clk_prepare_enable(*tsu_clk);
++	if (err) {
++		dev_err(&pdev->dev, "failed to enable tsu_clk (%d)\n", err);
++		goto err_disable_rxclk;
++	}
++
++	return 0;
++
++err_disable_rxclk:
++	clk_disable_unprepare(*rx_clk);
++
++err_disable_txclk:
++	clk_disable_unprepare(*tx_clk);
++
++err_disable_hclk:
++	clk_disable_unprepare(*hclk);
++
++err_disable_pclk:
++	clk_disable_unprepare(*pclk);
++
++	return err;
++}
++
+ static int macb_init_dflt(struct platform_device *pdev)
+ {
+ 	struct net_device *netdev = platform_get_drvdata(pdev);
+@@ -5247,6 +5906,7 @@
+ 		bp->macbgem_ops.mog_rx = gem_rx;
+ 		netdev->ethtool_ops = &gem_ethtool_ops;
+ 	} else {
++		bp->max_tx_length = MACB_MAX_TX_LEN;
+ 		bp->macbgem_ops.mog_alloc_rx_buffers = macb_alloc_rx_buffers;
+ 		bp->macbgem_ops.mog_free_rx_buffers = macb_free_rx_buffers;
+ 		bp->macbgem_ops.mog_init_rings = macb_init_rings;
+@@ -6196,6 +6856,35 @@
+ 	.jumbo_max_len = 16383,
+ };
+ 
++static const struct macb_config phytium_gem1p0_config = {
++	.caps = MACB_CAPS_GIGABIT_MODE_AVAILABLE |
++			MACB_CAPS_JUMBO |
++			MACB_CAPS_GEM_HAS_PTP |
++			MACB_CAPS_BD_RD_PREFETCH |
++			MACB_CAPS_SEL_CLK,
++	.dma_burst_length = 16,
++	.clk_init = phytium_clk_init,
++	.init = macb_init_dflt,
++	.jumbo_max_len = 16360,
++	.sel_clk_hw = phytium_gem1p0_sel_clk,
++	.usrio = &at91_default_usrio,
++};
++
++static const struct macb_config phytium_gem2p0_config = {
++	.caps = MACB_CAPS_GIGABIT_MODE_AVAILABLE |
++			MACB_CAPS_JUMBO |
++			MACB_CAPS_GEM_HAS_PTP |
++			MACB_CAPS_BD_RD_PREFETCH |
++			MACB_CAPS_SEL_CLK,
++	.dma_burst_length = 16,
++	.clk_init = phytium_clk_init,
++	.init = macb_init_dflt,
++	.jumbo_max_len = 10240,
++	.sel_clk_hw = phytium_gem2p0_sel_clk,
++	.usrio = &at91_default_usrio,
++};
++
++#if defined(CONFIG_OF)
+ static const struct of_device_id macb_dt_ids[] = {
+ 	{ .compatible = "cdns,at91sam9260-macb", .data = &at91sam9260_config },
+ 	{ .compatible = "cdns,macb" },
+@@ -6222,9 +6911,24 @@
+ 	{ .compatible = "xlnx,zynqmp-gem", .data = &zynqmp_config},
+ 	{ .compatible = "xlnx,zynq-gem", .data = &zynq_config },
+ 	{ .compatible = "xlnx,versal-gem", .data = &versal_config},
++	{ .compatible = "cdns,phytium-gem", .data = &phytium_gem1p0_config }, /* old version */
++	{ .compatible = "cdns,phytium-gem-1.0", .data = &phytium_gem1p0_config },
++	{ .compatible = "cdns,phytium-gem-2.0", .data = &phytium_gem2p0_config },
+ 	{ /* sentinel */ }
+ };
+ MODULE_DEVICE_TABLE(of, macb_dt_ids);
++#endif /* CONFIG_OF */
++
++#ifdef CONFIG_ACPI
++static const struct acpi_device_id macb_acpi_ids[] = {
++	{ .id = "PHYT0036", .driver_data = (kernel_ulong_t)&phytium_gem1p0_config },
++	{ }
++};
++
++MODULE_DEVICE_TABLE(acpi, macb_acpi_ids);
++#else
++#define macb_acpi_ids NULL
++#endif
+ 
+ static const struct macb_config default_gem_config = {
+ 	.caps = MACB_CAPS_GIGABIT_MODE_AVAILABLE |
+@@ -6235,13 +6939,38 @@
+ 	.jumbo_max_len = 10240,
+ };
+ 
++static void gem_ncsi_handler(struct ncsi_dev *nd)
++{
++	if (unlikely(nd->state != ncsi_dev_state_functional))
++		return;
++
++	netdev_dbg(nd->dev, "NCSI interface %s\n",
++		   nd->link_up ? "up" : "down");
++}
++
++static int macb_get_phy_mode(struct platform_device *pdev)
++{
++	const char *pm;
++	int err, i;
++
++	err = device_property_read_string(&pdev->dev, "phy-mode", &pm);
++	if (err < 0)
++		return err;
++
++	for (i = 0; i < PHY_INTERFACE_MODE_MAX; i++) {
++		if (!strcasecmp(pm, phy_modes(i)))
++			return i;
++	}
++
++	return -ENODEV;
++}
++
+ static int macb_probe(struct platform_device *pdev)
+ {
+ 	struct clk *pclk, *hclk = NULL, *tx_clk = NULL, *rx_clk = NULL;
+ 	struct device_node *np = pdev->dev.of_node;
+ 	const struct macb_config *macb_config;
+ 	struct clk *tsu_clk = NULL;
+-	phy_interface_t interface;
+ 	struct net_device *netdev;
+ 	struct resource *regs;
+ 	u32 wtrmrk_rst_val;
+@@ -6257,6 +6986,13 @@
+ 		return PTR_ERR(mem);
+ 
+ 	macb_config = of_device_get_match_data(&pdev->dev);
++	if (!macb_config && has_acpi_companion(&pdev->dev)) {
++		const struct acpi_device_id *acpi_match;
++
++		acpi_match = acpi_match_device(macb_acpi_ids, &pdev->dev);
++		if (acpi_match && acpi_match->driver_data)
++			macb_config = (void *)acpi_match->driver_data;
++	}
+ 	if (!macb_config)
+ 		macb_config = &default_gem_config;
+ 
+@@ -6311,6 +7047,9 @@
+ 	bp->tsu_clk = tsu_clk;
+ 	bp->jumbo_max_len = macb_config->jumbo_max_len;
+ 
++	if (macb_config)
++		bp->sel_clk_hw = macb_config->sel_clk_hw;
++
+ 	if (!hw_is_gem(bp->regs, bp->native_io))
+ 		bp->max_tx_length = MACB_MAX_TX_LEN;
+ 	else if (macb_config->max_tx_length)
+@@ -6319,6 +7058,10 @@
+ 		bp->max_tx_length = GEM_MAX_TX_LEN;
+ 
+ 	bp->wol = 0;
++	if (device_property_read_bool(&pdev->dev, "magic-packet")) {
++		bp->wol = MACB_WOL_ENABLED;
++		bp->wolopts = WAKE_MAGIC;
++	}
+ 	device_set_wakeup_capable(&pdev->dev, 1);
+ 
+ 	bp->usrio = macb_config->usrio;
+@@ -6414,18 +7157,22 @@
+ 	else if (err)
+ 		macb_get_hwaddr(bp);
+ 
+-	err = of_get_phy_mode(np, &interface);
+-	if (err)
+-		/* not found in DT, MII by default */
++	err = macb_get_phy_mode(pdev);
++	if (err < 0)
+ 		bp->phy_interface = PHY_INTERFACE_MODE_MII;
+ 	else
+-		bp->phy_interface = interface;
++		bp->phy_interface = err;
++
+ 
+ 	/* IP specific init */
+ 	err = macb_init(pdev, macb_config);
+ 	if (err)
+ 		goto err_out_free_netdev;
+ 
++	if (device_property_read_bool(&pdev->dev, "force-phy-mode")) {
++		bp->force_phy_mode = 1;
++	}
++
+ 	err = macb_mii_init(bp);
+ 	if (err)
+ 		goto err_out_phy_exit;
+@@ -6439,6 +7186,20 @@
+ 	INIT_WORK(&bp->hresp_err_bh_work, macb_hresp_error_task);
+ 	INIT_DELAYED_WORK(&bp->tx_lpi_work, macb_tx_lpi_work_fn);
+ 
++	if (device_property_read_bool(&pdev->dev, "use-ncsi")) {
++		if (!IS_ENABLED(CONFIG_NET_NCSI)) {
++			dev_err(&pdev->dev, "NCSI stack not enabled\n");
++			goto err_out_free_netdev;
++		}
++		dev_notice(&pdev->dev, "Using NCSI interface\n");
++		bp->use_ncsi = 1;
++		bp->ndev = ncsi_register_dev(netdev, gem_ncsi_handler);
++		if (!bp->ndev)
++			goto err_out_free_netdev;
++	} else {
++		bp->use_ncsi = 0;
++	}
++
+ 	err = register_netdev(netdev);
+ 	if (err) {
+ 		dev_err(&pdev->dev, "Cannot register net device, aborting.\n");
+@@ -6692,7 +7453,6 @@
+ 	macb_set_rx_mode(netdev);
+ 	macb_restore_features(bp);
+ 	rtnl_lock();
+-
+ 	phylink_start(bp->phylink);
+ 	rtnl_unlock();
+ 
+@@ -6708,10 +7468,21 @@
+ 	struct net_device *netdev = dev_get_drvdata(dev);
+ 	struct macb *bp = netdev_priv(netdev);
+ 
+-	if (!(device_may_wakeup(dev)))
+-		macb_clks_disable(bp->pclk, bp->hclk, bp->tx_clk, bp->rx_clk, bp->tsu_clk);
+-	else if (!(bp->caps & MACB_CAPS_NEED_TSUCLK))
+-		macb_clks_disable(NULL, NULL, NULL, NULL, bp->tsu_clk);
++	if (!(device_may_wakeup(dev))) {
++		if (__clk_is_enabled(bp->pclk))
++			clk_disable_unprepare(bp->pclk);
++		if (__clk_is_enabled(bp->hclk))
++			clk_disable_unprepare(bp->hclk);
++		if (__clk_is_enabled(bp->tx_clk))
++			clk_disable_unprepare(bp->tx_clk);
++		if (__clk_is_enabled(bp->rx_clk))
++			clk_disable_unprepare(bp->rx_clk);
++		if (__clk_is_enabled(bp->tsu_clk))
++			clk_disable_unprepare(bp->tsu_clk);
++	} else if (!(bp->caps & MACB_CAPS_NEED_TSUCLK)) {
++		if (__clk_is_enabled(bp->tsu_clk))
++			clk_disable_unprepare(bp->tsu_clk);
++	}
+ 
+ 	return 0;
+ }
+@@ -6759,6 +7530,7 @@
+ 	.driver		= {
+ 		.name		= "macb",
+ 		.of_match_table	= macb_dt_ids,
++		.acpi_match_table = macb_acpi_ids,
+ 		.pm	= &macb_pm_ops,
+ 	},
+ 	.shutdown	= macb_shutdown,
+--- a/drivers/net/phy/motorcomm.c
++++ b/drivers/net/phy/motorcomm.c
+@@ -1737,12 +1737,21 @@
+  */
+ static int yt8521_config_init(struct phy_device *phydev)
+ {
++	struct yt8521_priv *priv = phydev->priv;
+ 	int old_page, ret = 0;
+ 
+ 	old_page = phy_select_page(phydev, YT8521_RSSR_UTP_SPACE);
+ 	if (old_page < 0)
+ 		goto err_restore_page;
+ 
++	/* Phytium: force UTP chip mode, no fiber auto-sense */
++	if (phydev->force_mode) {
++		ret = ytphy_write_ext(phydev, YT8521_CHIP_CONFIG_REG, 0x140);
++		if (ret < 0)
++			goto err_restore_page;
++		priv->polling_mode = YT8521_MODE_UTP;
++	}
++
+ 	ret = __yt8521_config_init(phydev);
+ 
+ err_restore_page:
+--- a/drivers/pci/hotplug/pciehp_ctrl.c
++++ b/drivers/pci/hotplug/pciehp_ctrl.c
+@@ -306,6 +306,10 @@
+ 					   slot_name(ctrl),
+ 					   PCI_HOTPLUG_LINK_UP);
+ 		}
++#ifdef CONFIG_ARCH_PHYTIUM
++		if (present && link_active)
++			phytium_pcie_ctrl_smc_op(ctrl->pcie->port, PHYTIUM_PCIE_HOTPLUG);
++#endif
+ 		ctrl->request_result = pciehp_enable_slot(ctrl);
+ 		break;
+ 	default:
+--- a/drivers/pci/hotplug/pciehp_hpc.c
++++ b/drivers/pci/hotplug/pciehp_hpc.c
+@@ -27,6 +27,9 @@
+ 
+ #include "../pci.h"
+ #include "pciehp.h"
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/phytium_cputype.h>
++#endif
+ 
+ static const struct dmi_system_id inband_presence_disabled_dmi_table[] = {
+ 	/*
+@@ -242,6 +245,18 @@
+ 	if (ret == PCIBIOS_DEVICE_NOT_FOUND || PCI_POSSIBLE_ERROR(lnk_status))
+ 		return -ENODEV;
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_ps24080()) {
++		/* PS24080 sometimes reports link up even when it's down */
++		static u16 lnksta;
++
++		lnksta = phytium_pcie_ctrl_smc_op(pdev, PHYTIUM_PCIE_GET_LNKSTA);
++		if (lnksta >= 0)
++			lnk_status = (lnk_status & ~PCI_EXP_LNKSTA_DLLLA) |
++						(lnksta & PCI_EXP_LNKSTA_DLLLA);
++	}
++#endif
++
+ 	ret = !!(lnk_status & PCI_EXP_LNKSTA_DLLLA);
+ 	ctrl_dbg(ctrl, "%s: lnk_status = %x\n", __func__, lnk_status);
+ 
+--- a/drivers/pci/iov.c
++++ b/drivers/pci/iov.c
+@@ -973,6 +973,10 @@
+ 	if (!pci_is_pcie(dev))
+ 		return -ENODEV;
+ 
++	if ((dev->vendor == PCI_VENDOR_ID_PHYTIUM)
++		&& (dev->device == PCI_DEVICE_ID_PHYTIUM_PE220X))
++		return -ENODEV;
++
+ 	pos = pci_find_ext_capability(dev, PCI_EXT_CAP_ID_SRIOV);
+ 	if (pos)
+ 		return sriov_init(dev, pos);
+--- a/drivers/pci/pci.c
++++ b/drivers/pci/pci.c
+@@ -35,6 +35,9 @@
+ #include <linux/aer.h>
+ #include <linux/bitfield.h>
+ #include <linux/suspend.h>
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/phytium_cputype.h>
++#endif
+ #include "pci.h"
+ 
+ DEFINE_MUTEX(pci_slot_mutex);
+@@ -4919,6 +4922,10 @@
+ 
+ 	ctrl &= ~PCI_BRIDGE_CTL_BUS_RESET;
+ 	pci_write_config_word(dev, PCI_BRIDGE_CONTROL, ctrl);
++
++#ifdef CONFIG_ARCH_PHYTIUM
++	phytium_pcie_ctrl_smc_op(dev, PHYTIUM_PCIE_HOTRESET);
++#endif
+ }
+ 
+ void __weak pcibios_reset_secondary_bus(struct pci_dev *dev)
+@@ -4939,6 +4946,55 @@
+ 	pci_reset_secondary_bus(dev);
+ }
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++/**
++ * phytium_pci_bridge_secondary_bus_reset - Reset the secondary bus
++ * on Phytium bridges.
++ * @dev: Bridge device
++ *
++ * Workaround: Perform a PCIe secondary-bus reset again when
++ * the link is degraded on the Phytium platform.
++ */
++static int phytium_pci_bridge_secondary_bus_reset(struct pci_dev *dev)
++{
++	u16 lnksta, reset_cnt = 0;
++	u16 cur_speed, cur_width;
++	u16 next_speed, next_width;
++	int ret;
++
++	pcie_capability_read_word(dev, PCI_EXP_LNKSTA, &lnksta);
++	cur_speed = lnksta & PCI_EXP_LNKSTA_CLS;
++	cur_width = (lnksta & PCI_EXP_LNKSTA_NLW) >>
++		     PCI_EXP_LNKSTA_NLW_SHIFT;
++
++retry:
++	reset_cnt++;
++	pcibios_reset_secondary_bus(dev);
++	ret = pci_bridge_wait_for_secondary_bus(dev, "bus reset");
++
++	pcie_capability_read_word(dev, PCI_EXP_LNKSTA, &lnksta);
++	next_speed = lnksta & PCI_EXP_LNKSTA_CLS;
++	next_width = (lnksta & PCI_EXP_LNKSTA_NLW) >>
++		      PCI_EXP_LNKSTA_NLW_SHIFT;
++
++	/* if link degraded, allow one more retry */
++	if ((next_speed < cur_speed) || (next_width < cur_width)) {
++		if (reset_cnt >= 2) {
++			pci_err(dev, "phytium: link degraded - pre Gen%u/x%u post Gen%u/x%u\n",
++				cur_speed, cur_width, next_speed, next_width);
++			goto out;
++		}
++
++		pci_info(dev, "phytium: link degraded - pre Gen%u/x%u post Gen%u/x%u, reset again\n",
++			 cur_speed, cur_width, next_speed, next_width);
++		goto retry;
++	}
++
++out:
++	return ret;
++}
++#endif
++
+ /**
+  * pci_bridge_secondary_bus_reset - Reset the secondary bus on a PCI bridge.
+  * @dev: Bridge device
+@@ -4951,6 +5007,19 @@
+ 	if (!dev->block_cfg_access)
+ 		pci_warn_once(dev, "unlocked secondary bus reset via: %pS\n",
+ 			      __builtin_return_address(0));
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pd2308()) {
++		int ret = 0;
++
++		pci_save_state(dev);
++		pcibios_reset_secondary_bus(dev);
++		ret = pci_bridge_wait_for_secondary_bus(dev, "bus reset");
++		pci_restore_state(dev);
++		return ret;
++	} else if (is_ps24080()) {
++		return phytium_pci_bridge_secondary_bus_reset(dev);
++	}
++#endif
+ 	pcibios_reset_secondary_bus(dev);
+ 
+ 	return pci_bridge_wait_for_secondary_bus(dev, "bus reset");
+--- a/drivers/pci/pci.h
++++ b/drivers/pci/pci.h
+@@ -1493,4 +1493,78 @@
+ 	(PCI_CONF1_ADDRESS(bus, dev, func, reg) | \
+ 	 PCI_CONF1_EXT_REG(reg))
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <linux/arm-smccc.h>
++
++#define PHYTIUM_PCIE_HOTRESET 0
++#define PHYTIUM_PCIE_HOTPLUG 1
++#define PHYTIUM_PCIE_GET_LNKSTA 2
++#define PHYTIUM_PCI_CTRL_ID	0x0100
++#define PHYTIUM_PCIE_CTRL_SMC_FUNC_ID	0xC2000020
++
++#define PHYTIUM_PCIE_LINKUP		3
++#define PHYTIUM_PCIE_LINKDOWN		0
++
++static inline int phytium_pcie_ctrl_smc_op(struct pci_dev *pdev, int op)
++{
++	int socket;
++	u8 bus = pdev->bus->number;
++	u8 device = PCI_SLOT(pdev->devfn);
++	u8 function = PCI_FUNC(pdev->devfn);
++	u16 vendor_id = pdev->vendor;
++	u16 device_id = pdev->device;
++	struct arm_smccc_res res;
++	const char *op_str;
++	u16 link_status = 0;
++	u32 arg;
++
++	switch (op) {
++	case PHYTIUM_PCIE_HOTRESET:
++		op_str = "hotreset";
++		break;
++	case PHYTIUM_PCIE_HOTPLUG:
++		op_str = "hotplug";
++		break;
++	case PHYTIUM_PCIE_GET_LNKSTA:
++		op_str = "get-link-status";
++		break;
++	default:
++		op_str = "unknown";
++		break;
++	}
++
++	if (vendor_id != PCI_VENDOR_ID_PHYTIUM ||
++		device_id != PHYTIUM_PCI_CTRL_ID ||
++		pci_pcie_type(pdev) != PCI_EXP_TYPE_ROOT_PORT)
++		return -ENOENT;
++
++	socket = dev_to_node(&pdev->dev);
++	if (socket < 0) {
++		pci_err(pdev, "no socket found, stop calling SMC 0x%x (%s)\n",
++			PHYTIUM_PCIE_CTRL_SMC_FUNC_ID, op_str);
++		return -ENOENT;
++	}
++
++	arg = (socket << 16) | (bus << 8) | (device << 3) | function;
++	arm_smccc_smc(PHYTIUM_PCIE_CTRL_SMC_FUNC_ID, arg, op, 0, 0, 0, 0, 0, &res);
++	if (res.a0 != 0) {
++		pci_err(pdev, "Error: %s call SMC 0x%x failed (%d), sbdf: 0x%x\n",
++			op_str, PHYTIUM_PCIE_CTRL_SMC_FUNC_ID,
++			(int)res.a0, arg);
++		return -ENOENT;
++	}
++	pci_info(pdev, "%s: call SMC completed successfully\n", op_str);
++
++	/* Update link_status bit if op == get-link-status */
++	if (op == PHYTIUM_PCIE_GET_LNKSTA) {
++		if (res.a1 == PHYTIUM_PCIE_LINKUP)
++			link_status |= PCI_EXP_LNKSTA_DLLLA;
++		else if (res.a1 == PHYTIUM_PCIE_LINKDOWN)
++			link_status &= ~PCI_EXP_LNKSTA_DLLLA;
++	}
++
++	return link_status;
++}
++#endif
++
+ #endif /* DRIVERS_PCI_H */
+--- a/drivers/pci/probe.c
++++ b/drivers/pci/probe.c
+@@ -2747,6 +2747,8 @@
+ 	dma_set_max_seg_size(&dev->dev, 65536);
+ 	dma_set_seg_boundary(&dev->dev, 0xffffffff);
+ 
++	pci_configure_pswiotlb(dev, bus);
++
+ 	pcie_failed_link_retrain(dev);
+ 
+ 	/* Fix up broken headers */
+--- a/drivers/pci/quirks.c
++++ b/drivers/pci/quirks.c
+@@ -36,6 +36,7 @@
+ #include <linux/sizes.h>
+ #include <linux/suspend.h>
+ #include <linux/switchtec.h>
++#include <linux/pswiotlb.h>
+ #include "pci.h"
+ 
+ static bool pcie_lbms_seen(struct pci_dev *dev, u16 lnksta)
+@@ -6577,6 +6578,15 @@
+ }
+ DECLARE_PCI_FIXUP_FINAL(0x5555, 0x0004, pci_fixup_d3cold_delay_1sec);
+ 
++void pci_configure_pswiotlb(struct pci_dev *dev, struct pci_bus *bus)
++{
++#ifdef CONFIG_PSWIOTLB
++	if ((pswiotlb_force_disable != true) &&
++		is_phytium_ps_socs())
++		pswiotlb_store_local_node(dev, bus);
++#endif
++}
++
+ #ifdef CONFIG_PCIEAER
+ static void pci_mask_replay_timer_timeout(struct pci_dev *pdev)
+ {
+--- a/drivers/ras/ras.c
++++ b/drivers/ras/ras.c
+@@ -98,6 +98,16 @@
+ 			ven_err_data, (u32)vsei_len, sev, cpu);
+ }
+ 
++void log_phyt_err_event(struct cper_sec_phyt_err *err, const u8 sev)
++{
++	u32 phyt_len;
++	u8 *phyt;
++
++	phyt_len = sizeof(struct cper_sec_phyt_err);
++	phyt = (u8 *)err;
++	trace_phyt_err_event(phyt_len, phyt, sev);
++}
++
+ static int __init ras_init(void)
+ {
+ 	int rc = 0;
+--- a/drivers/usb/host/xhci-plat.c
++++ b/drivers/usb/host/xhci-plat.c
+@@ -22,10 +22,43 @@
+ #include <linux/reset.h>
+ #include <linux/usb/xhci-sideband.h>
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <linux/workqueue.h>
++#endif
++
+ #include "xhci.h"
+ #include "xhci-plat.h"
+ #include "xhci-mvebu.h"
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++static struct workqueue_struct *xhci_wq;
++static struct workqueue_struct *get_xhci_wq(void)
++{
++	return xhci_wq;
++}
++
++static int xhci_generic_plat_probe(struct platform_device *pdev);
++
++static void xhci_delay_work_func(struct work_struct *work)
++{
++	struct xhci_hcd *xhci;
++	struct usb_hcd *hcd;
++	struct platform_device *pdev;
++
++	xhci = container_of(to_delayed_work(work), struct xhci_hcd, xhci_delay_wq);
++	hcd = xhci_to_hcd(xhci);
++	pdev = to_platform_device(hcd->self.controller);
++
++	xhci_plat_remove(pdev);
++	if (xhci_generic_plat_probe(pdev) != 0) {
++		struct device *dev = &pdev->dev;
++		struct platform_driver *drv = to_platform_driver(dev->driver);
++
++		drv->shutdown = NULL;
++	}
++}
++#endif
++
+ static struct hc_driver __read_mostly xhci_plat_hc_driver;
+ 
+ static int xhci_plat_setup(struct usb_hcd *hcd);
+@@ -112,7 +145,8 @@
+ }
+ 
+ static const struct xhci_plat_priv xhci_plat_phytium_pe220x = {
+-	.quirks = XHCI_RESET_ON_RESUME,
++	.quirks = XHCI_RESET_ON_RESUME | XHCI_S1_SUSPEND_WAKEUP |
++		XHCI_BROKEN_STREAMS,
+ };
+ 
+ #ifdef CONFIG_OF
+@@ -200,7 +234,16 @@
+ 		goto disable_runtime;
+ 	}
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pe220x() || is_pd2408()) {
++		res = platform_get_resource(pdev, IORESOURCE_MEM, 0);
++		hcd->regs = devm_ioremap(&pdev->dev, res->start, resource_size(res));
++	} else {
++		hcd->regs = devm_platform_get_and_ioremap_resource(pdev, 0, &res);
++	}
++#else
+ 	hcd->regs = devm_platform_get_and_ioremap_resource(pdev, 0, &res);
++#endif
+ 	if (IS_ERR(hcd->regs)) {
+ 		ret = PTR_ERR(hcd->regs);
+ 		goto put_hcd;
+@@ -362,6 +405,13 @@
+ 	device_enable_async_suspend(&pdev->dev);
+ 	pm_runtime_put_noidle(&pdev->dev);
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pe220x() || is_pd2408()) {
++		INIT_DELAYED_WORK(&xhci->xhci_delay_wq, xhci_delay_work_func);
++		xhci->get_xhci_wq = get_xhci_wq;
++	}
++#endif
++
+ 	/*
+ 	 * Prevent runtime pm from being on as default, users should enable
+ 	 * runtime pm using power/control in sysfs.
+@@ -651,6 +701,13 @@
+ 
+ static int __init xhci_plat_init(void)
+ {
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pe220x() || is_pd2408()) {
++		xhci_wq = create_workqueue("xhci_wq");
++		if (!xhci_wq)
++			return -ENOMEM;
++	}
++#endif
+ 	xhci_init_driver(&xhci_plat_hc_driver, &xhci_plat_overrides);
+ 	return platform_driver_register(&usb_generic_xhci_driver);
+ }
+@@ -658,6 +715,10 @@
+ 
+ static void __exit xhci_plat_exit(void)
+ {
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pe220x() || is_pd2408())
++		destroy_workqueue(xhci_wq);
++#endif
+ 	platform_driver_unregister(&usb_generic_xhci_driver);
+ }
+ module_exit(xhci_plat_exit);
+--- a/drivers/usb/host/xhci-ring.c
++++ b/drivers/usb/host/xhci-ring.c
+@@ -1419,6 +1419,13 @@
+ 	/* inform usb core hc died if PCI remove isn't already handling it */
+ 	if (notify)
+ 		usb_hc_died(xhci_to_hcd(xhci));
++
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pe220x() || is_pd2408()) {
++		if (xhci->get_xhci_wq && (xhci->quirks & XHCI_S1_SUSPEND_WAKEUP))
++			mod_delayed_work(xhci->get_xhci_wq(), &xhci->xhci_delay_wq, 1000);
++	}
++#endif
+ }
+ 
+ /*
+--- a/drivers/usb/host/xhci.c
++++ b/drivers/usb/host/xhci.c
+@@ -1048,6 +1048,18 @@
+ 	} else if (usbsts & STS_SRE) {
+ 		xhci_warn(xhci, "Suspend Save Error (SRE), USBSTS 0x%08x\n", usbsts);
+ 	}
++
++	if (xhci->quirks & XHCI_S1_SUSPEND_WAKEUP) {
++		if (device_may_wakeup(xhci_to_hcd(xhci)->self.controller) && do_wakeup) {
++			if (enable_irq_wake(hcd->irq))
++				xhci_err(xhci, "failed to enable irq wakes\n");
++
++			set_bit(HCD_FLAG_HW_ACCESSIBLE, &hcd->flags);
++			if (xhci->shared_hcd)
++				set_bit(HCD_FLAG_HW_ACCESSIBLE, &xhci->shared_hcd->flags);
++		}
++	}
++
+ 	spin_unlock_irq(&xhci->lock);
+ 
+ 	/*
+@@ -1097,6 +1109,13 @@
+ 	    time_before(jiffies, xhci->usb3_rhub.bus_state.next_statechange))
+ 		msleep(100);
+ 
++	if (xhci->quirks & XHCI_S1_SUSPEND_WAKEUP) {
++		if (device_may_wakeup(xhci_to_hcd(xhci)->self.controller)) {
++			if (disable_irq_wake(hcd->irq))
++				xhci_err(xhci, "failed to disable irq wakes\n");
++		}
++	}
++
+ 	set_bit(HCD_FLAG_HW_ACCESSIBLE, &hcd->flags);
+ 	if (xhci->shared_hcd)
+ 		set_bit(HCD_FLAG_HW_ACCESSIBLE, &xhci->shared_hcd->flags);
+--- a/drivers/usb/host/xhci.h
++++ b/drivers/usb/host/xhci.h
+@@ -19,6 +19,9 @@
+ #include <linux/usb/hcd.h>
+ #include <linux/io-64-nonatomic-lo-hi.h>
+ #include <linux/io-64-nonatomic-hi-lo.h>
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/phytium_cputype.h>
++#endif
+ 
+ /* Code sharing between pci-quirks and xhci hcd */
+ #include	"xhci-ext-caps.h"
+@@ -1549,6 +1552,10 @@
+ 	struct list_head        cmd_list;
+ 	unsigned int		cmd_ring_reserved_trbs;
+ 	struct delayed_work	cmd_timer;
++#ifdef CONFIG_ARCH_PHYTIUM
++	struct delayed_work	xhci_delay_wq;
++	struct workqueue_struct* (*get_xhci_wq)(void);
++#endif
+ 	struct completion	cmd_ring_stop_completion;
+ 	struct xhci_command	*current_cmd;
+ 
+@@ -1652,6 +1659,7 @@
+ #define XHCI_CDNS_SCTX_QUIRK	BIT_ULL(48)
+ #define XHCI_ETRON_HOST	BIT_ULL(49)
+ #define XHCI_LIMIT_ENDPOINT_INTERVAL_9 BIT_ULL(50)
++#define XHCI_S1_SUSPEND_WAKEUP	BIT_ULL(52)
+ 
+ 	unsigned int		num_active_eps;
+ 	unsigned int		limit_active_eps;
+--- a/include/linux/cper.h
++++ b/include/linux/cper.h
+@@ -225,6 +225,11 @@
+ 	GUID_INIT(0x036F84E1, 0x7F37, 0x428c, 0xA7, 0x9E, 0x57, 0x5F,	\
+ 		  0xDF, 0xAA, 0x84, 0xEC)
+ 
++/* Phytium Error Record */
++#define CPER_SEC_PHYT_ERR						\
++	GUID_INIT(0x253C8E21, 0xB0B5, 0x4B1A, 0x8C, 0x45, 0x5A, 0x0F,	\
++		  0x5C, 0x06, 0x69, 0x8D)
++
+ #define CPER_PROC_VALID_TYPE			0x0001
+ #define CPER_PROC_VALID_ISA			0x0002
+ #define CPER_PROC_VALID_ERROR_TYPE		0x0004
+@@ -577,6 +582,19 @@
+ 	guid_t record_identifier_guid;
+ };
+ 
++/* Phytium Error Record, Phytium RAS V1.1 */
++struct cper_sec_phyt_err {
++	u8 type;
++	u8 subtype;
++	u16 id;
++	u32 error_status;
++	u64 phys_address;
++	u64 misc0;
++	u64 misc1;
++	u64 misc2;
++	u64 misc3;
++};
++
+ /* Reset to default packing */
+ #pragma pack()
+ 
+--- a/include/linux/pci.h
++++ b/include/linux/pci.h
+@@ -2540,9 +2540,12 @@
+ 
+ #ifdef CONFIG_PCI_QUIRKS
+ void pci_fixup_device(enum pci_fixup_pass pass, struct pci_dev *dev);
++void pci_configure_pswiotlb(struct pci_dev *dev, struct pci_bus *bus);
+ #else
+ static inline void pci_fixup_device(enum pci_fixup_pass pass,
+ 				    struct pci_dev *dev) { }
++static inline void pci_configure_pswiotlb(struct pci_dev *dev,
++					struct pci_bus *bus) { }
+ #endif
+ 
+ int pcim_intx(struct pci_dev *pdev, int enabled);
+--- a/include/linux/pci_ids.h
++++ b/include/linux/pci_ids.h
+@@ -3278,5 +3278,6 @@
+ #define PCI_VENDOR_ID_NCUBE		0x10ff
+ 
+ #define PCI_VENDOR_ID_PHYTIUM		0x1db7
++#define PCI_DEVICE_ID_PHYTIUM_PE220X	0xdc3e
+ 
+ #endif /* _LINUX_PCI_IDS_H */
+--- a/include/linux/phy.h
++++ b/include/linux/phy.h
+@@ -701,6 +701,9 @@
+ 	u32 phyindex;
+ 	u32 phy_id;
+ 
++	/* Phytium: force a fixed PHY mode (set by the MAC driver) */
++	u32 force_mode;
++
+ 	struct phy_c45_device_ids c45_ids;
+ 	unsigned is_c45:1;
+ 	unsigned is_internal:1;
+--- a/include/linux/ras.h
++++ b/include/linux/ras.h
+@@ -25,6 +25,7 @@
+ 			    const guid_t *fru_id, const char *fru_text,
+ 			    const u8 sev, const u8 *err, const u32 len);
+ void log_arm_hw_error(struct cper_sec_proc_arm *err, const u8 sev);
++void log_phyt_err_event(struct cper_sec_phyt_err *err, const u8 sev);
+ #else
+ static inline void
+ log_non_standard_event(const guid_t *sec_type,
+@@ -33,6 +34,8 @@
+ { return; }
+ static inline void
+ log_arm_hw_error(struct cper_sec_proc_arm *err, const u8 sev) { return; }
++static inline void
++log_phyt_err_event(struct cper_sec_phyt_err *err, const u8 sev) { return; }
+ #endif
+ 
+ struct atl_err {
+--- a/include/linux/suspend.h
++++ b/include/linux/suspend.h
+@@ -153,6 +153,9 @@
+  */
+ extern void suspend_set_ops(const struct platform_suspend_ops *ops);
+ extern int suspend_valid_only_mem(suspend_state_t state);
++#ifdef CONFIG_ARCH_PHYTIUM
++extern int phytium_suspend_valid_mem(suspend_state_t state);
++#endif
+ 
+ extern unsigned int pm_suspend_global_flags;
+ 
+--- a/include/ras/ras_event.h
++++ b/include/ras/ras_event.h
+@@ -381,6 +381,39 @@
+ 			"Not available")
+ );
+ #endif /* CONFIG_PCIEAER */
++
++/*
++ * Phytium Error Section Report
++ *
++ * This event is Phytium Error Record event.
++ *
++ */
++#define PHYTERR "Phytium Error Record"
++TRACE_EVENT(phyt_err_event,
++
++	TP_PROTO(u32 phyt_len,
++		u8 *phyt,
++		u8 sev),
++
++	TP_ARGS(phyt_len, phyt, sev),
++
++	TP_STRUCT__entry(
++		__field(u32, phyt_len)
++		__dynamic_array(u8, buf, phyt_len)
++		__field(u8, sev)
++	),
++
++	TP_fast_assign(
++		__entry->phyt_len = phyt_len;
++		memcpy(__get_dynamic_array(buf), phyt, phyt_len);
++		__entry->sev = sev;
++	),
++
++	TP_printk("%s: %s",
++		PHYTERR,
++		__print_hex(__get_dynamic_array(buf), __entry->phyt_len))
++);
++
+ #endif /* _TRACE_HW_EVENT_MC_H */
+ 
+ /* This part must be outside protection */
+--- a/kernel/power/suspend.c
++++ b/kernel/power/suspend.c
+@@ -255,6 +255,22 @@
+ }
+ EXPORT_SYMBOL_GPL(suspend_valid_only_mem);
+ 
++#ifdef CONFIG_ARCH_PHYTIUM
++int phytium_suspend_valid_mem(suspend_state_t state)
++{
++	switch (state) {
++	case PM_SUSPEND_MEM:
++		return state == PM_SUSPEND_MEM;
++	case PM_SUSPEND_STANDBY:
++		return state == PM_SUSPEND_STANDBY;
++	default:
++		pr_err("no valid state support\n");
++		return 0;
++	}
++}
++EXPORT_SYMBOL_GPL(phytium_suspend_valid_mem);
++#endif
++
+ static bool sleep_state_supported(suspend_state_t state)
+ {
+ 	return state == PM_SUSPEND_TO_IDLE ||
+--- a/mm/show_mem.c
++++ b/mm/show_mem.c
+@@ -14,6 +14,9 @@
+ #include <linux/mmzone.h>
+ #include <linux/swap.h>
+ #include <linux/vmstat.h>
++#ifdef CONFIG_ARCH_PHYTIUM
++#include <asm/phytium_cputype.h>
++#endif
+ 
+ #include "internal.h"
+ #include "page_alloc.h"
+@@ -76,6 +79,17 @@
+ void si_meminfo(struct sysinfo *val)
+ {
+ 	val->totalram = totalram_pages();
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pd2408()) {
++		int nid;
++		unsigned long total_pages = 0;
++
++		for_each_node_state(nid, N_MEMORY) {
++			total_pages += node_present_pages(nid);
++		}
++		val->totalram = total_pages;
++	}
++#endif
+ 	val->sharedram = global_node_page_state(NR_SHMEM);
+ 	val->freeram = global_zone_page_state(NR_FREE_PAGES);
+ 	val->bufferram = nr_blockdev_pages();
+@@ -105,6 +119,10 @@
+ 	}
+ 
+ 	val->totalram = managed_pages;
++#ifdef CONFIG_ARCH_PHYTIUM
++	if (is_pd2408())
++		val->totalram = node_present_pages(nid);
++#endif
+ 	val->sharedram = node_page_state(pgdat, NR_SHMEM);
+ 	val->freeram = sum_zone_node_page_state(nid, NR_FREE_PAGES);
+ 	val->totalhigh = managed_highpages;
+--- a/Documentation/devicetree/bindings/dma/phytium,ddma.yaml
++++ b/Documentation/devicetree/bindings/dma/phytium,ddma.yaml
+@@ -0,0 +1,58 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++title: Phytium DDMA Controller bindings
++
++description:
++  The Phytium DDMA is a general-purpose direct memory access
++  controller capable of supporting 8 independent DMA channels.
++  Each channel can have up to 32 requests. DMA clients connected
++  to the Phytium DDMA controller must use the format described
++  in the dma.txt file, using a two-cell specifier for each.
++
++channel:
++  a phandle to the DMA controller plus the following two integer cells:
++    1. The channel id
++    2. The request line number
++
++maintainers:
++  - Huang Jie <huangjie1663@phytium.com.cn>
++
++allOf:
++  - $ref: "dma-controller.yaml#"
++
++properties:
++  "#dma-cells":
++    const: 2
++
++  compatible:
++    const: phytium,ddma
++
++  reg:
++    maxItems: 1
++
++  interrupts:
++    maxItems: 1
++
++  dma-channels:
++    minItems: 1
++    maxItems: 8
++    description: it indicates that the number of channels are used
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - dma-channels
++
++unevaluatedProperties: false
++
++examples:
++    ddma0: ddma@28003000 {
++        compatible = "phytium,ddma";
++        reg = <0x0 0x28003000 0x0 0x1000>;
++        interrupts = <GIC_SPI 75 IRQ_TYPE_LEVEL_HIGH>;
++        #dma-cells = <2>;
++        dma-channels = <8>;
++    };
++...
+--- a/Documentation/devicetree/bindings/dma/phytium,gdma.yaml
++++ b/Documentation/devicetree/bindings/dma/phytium,gdma.yaml
+@@ -0,0 +1,60 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++title: Phytium GDMA Controller bindings
++
++description:
++  The Phytium GDMA is a general-purpose direct memory access
++  controller capable of supporting 16 independent DMA channels.
++  DMA clients connected to the GDMA controller must use the format
++  described in the dma-common.yaml file, using a one cell specifier for
++  each channel, just provide the channel id to use.
++
++maintainers:
++  - Huang Jie <huangjie1663@phytium.com.cn>
++
++allOf:
++  - $ref: "dma-controller.yaml#"
++
++properties:
++  "#dma-cells":
++    const: 1
++
++  compatible:
++    const: phytium,gdma
++
++  reg:
++    maxItems: 1
++
++  interrupts:
++    minItems: 1
++    description: set interrupts according to the programming manual
++
++  dma-channels:
++    minimum: 1
++    maximum: 16
++
++  max-outstanding:
++    minimum: 1
++    maximum: 64
++    description: set max-outstanding according to the programming manual
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - dma-channels
++  - max-outstanding
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    gdma: gdma@32b34000 {
++      compatible = "phytium,gdma";
++      dma-channels = <16>;
++      max-outstanding = <16>;
++      reg = <0x0 0x32b34000 0x0 0x1000>;
++      interrupts = <GIC_SPI 234 IRQ_TYPE_LEVEL_HIGH>;
++      #dma-cells = <1>;
++    };
+--- a/Documentation/devicetree/bindings/edac/phytium,edac.yaml
++++ b/Documentation/devicetree/bindings/edac/phytium,edac.yaml
+@@ -0,0 +1,110 @@
++# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/edac/phytium,edac.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium SoC EDAC node
++
++maintainers:
++  - Huang Jie <huangjie1663@phytium.com.cn>
++  - Chen Baozi <chenbaozi@phytium.com.cn>
++
++description: |
++  This binding describes the EDAC (Error Detection and Correction) controller
++  found in Phytium SoC families, The EDAC unit is responsible for monitoring and
++  reporting errors from various system components, including the memory
++  controller.
++
++properties:
++
++  compatible:
++    oneOf:
++      - description: For Phytium PE220x series SoCs
++        items:
++          - const: phytium,pe220x-edac
++
++      - description: For Phytium PD2008 series SoCs
++        items:
++          - const: phytium,pd2008-edac
++
++      - description: For Phytium PD2208 series SoCs
++        items:
++          - const: phytium,pd2208-edac
++
++      - description: For Phytium PD1904 series SoCs
++        items:
++          - const: phytium,pd1904-edac
++
++  reg:
++    description:
++      A list of memory regions for the RAS register sets.
++    maxItems: 3
++
++  interrupts:
++    description:
++      The interrupt lines from RAS.
++    maxItems: 3
++
++  ranges:
++    type: boolean
++
++  "#address-cells":
++    const: 2
++
++  "#size-cells":
++    const: 2
++
++patternProperties:
++  "memory-controller":
++    type: object
++    description:
++      Represents a memory controller instance that is managed by the main EDAC
++      controller.
++
++    properties:
++      compatible:
++        const: phytium,edac-mc
++
++      reg:
++        maxItems: 1
++        description: Register region for this memory controller.
++
++      memory-controller:
++        description: The ID of this memory controller.
++
++    required:
++      - compatible
++      - reg
++      - memory-controller
++
++    additionalProperties: false
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - "#address-cells"
++  - "#size-cells"
++
++additionalProperties: false
++
++examples:
++  - |
++    edac: edac@32b28000 {
++      compatible = "phytium,pe220x-edac";
++      ranges;
++      reg = <0x0 0x32b28000 0x0 0x1000>,
++            <0x0 0x31400000 0x0 0x1000>,
++            <0x0 0x31401000 0x0 0x1000>;
++      interrupts = <GIC_SPI 0 IRQ_TYPE_LEVEL_HIGH>,
++              <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>;
++      #address-cells = <2>;
++      #size-cells = <2>;
++
++      memory_controller@32b33000 {
++        compatible = "phytium,edac-mc";
++        reg = <0x0 0x32b33000 0x0 0x1000>;
++        memory-controller = <0>;
++      };
++    };
+--- a/Documentation/devicetree/bindings/i2c/phytium,i2c-2.0.yaml
++++ b/Documentation/devicetree/bindings/i2c/phytium,i2c-2.0.yaml
+@@ -0,0 +1,92 @@
++# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
++%YAML 1.2
++---
++
++title: Phytium I2C Controller
++
++maintainers:
++  - WuJinyong <wujinyong1788@phytium.com.cn>
++
++properties:
++  compatible:
++    - description: Phytium I2C controller
++      const: phytium,i2c-2.0
++
++  reg:
++    minItems: 1
++    items:
++      - description: Offset and length of the memory mapped registers
++      - description: Offset and length of the memory mapped share memory address
++
++  interrupts:
++    maxItems: 1
++
++  clocks:
++    minItems: 1
++    items:
++      - description: I2C controller reference clock source
++
++  clock-frequency:
++    description: Desired I2C bus clock frequency in Hz
++    enum: [100000, 400000, 1000000, 3400000]
++    default: 400000
++
++  i2c-sda-hold-time-ns:
++    description: |
++      The property should contain the SDA hold time in nanoseconds. This option
++      is only supported in hardware blocks version 1.11a or newer or on
++      Microsemi SoCs.
++
++  i2c-scl-falling-time-ns:
++    description: |
++      The property should contain the SCL falling time in nanoseconds.
++      This value is used to compute the tLOW period.
++    default: 300
++
++  i2c-sda-falling-time-ns:
++    description: |
++      The property should contain the SDA falling time in nanoseconds.
++      This value is used to compute the tHIGH period.
++    default: 300
++
++unevaluatedProperties: false
++
++required:
++  - compatible
++  - reg
++  - interrupts
++
++examples:
++  - |
++    i2c@0x2701a000 {
++      compatible = "phytium,i2c-2.0";
++      reg = <0x0 0x2701a000 0x0 0x1000 0x0 0x2701e000 0x0 0x200>;
++      interrupts = <GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH>;
++      clock-frequency = <400000>;
++    };
++  - |
++    i2c@2701a000 {
++      compatible = "phytium,i2c-2.0";
++      reg = <0x0 0x2701a000 0x0 0x1000 0x0 0x2701e000 0x0 0x200>;
++      interrupts = <GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH>;
++      clock-frequency = <400000>;
++      i2c-sda-hold-time-ns = <300>;
++      i2c-sda-falling-time-ns = <300>;
++      i2c-scl-falling-time-ns = <300>;
++    };
++  - |
++    i2c@2701a000 {
++      compatible = "phytium,i2c-2.0";
++      reg = <0x0 0x2701a000 0x0 0x1000 0x0 0x2701e000 0x0 0x200>;
++      #address-cells = <1>;
++      #size-cells = <0>;
++      clock-frequency = <400000>;
++      clocks = <&i2cclk>;
++      interrupts = <GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH>;
++
++      eeprom@64 {
++        compatible = "atmel,24c02";
++        reg = <0x64>;
++      };
++    };
++...
+--- a/Documentation/devicetree/bindings/i3c/phytium,i3c-master.yaml
++++ b/Documentation/devicetree/bindings/i3c/phytium,i3c-master.yaml
+@@ -0,0 +1,35 @@
++# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
++
++* Phytium I3C controller
++
++This I3C controller is for Phytium Soc.
++
++Required properties:
++- compatible: Shall be "phytium,cdns-i3c-master"
++- clocks: Shall reference the pclk and sysclk
++- clock-names: Shall contain "pclk" and "sysclk"
++- interrupts: The interrupt line connected to this I3C master
++- reg: I3C master registers
++- #address-cells: Shall be set to 1
++- #size-cells: Shall be set to 0
++- i2c-scl-hz: I2C CLK frequency
++- i3c-scl-hz: I3C CLK frequency
++
++Example:
++
++	i3c-master@28045000 {
++		compatible = "phytium,cdns-i3c-master";
++		reg = <0x0 0x28045000 0x0 0x1000>;
++		interrupts = <GIC_SPI 168 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&coreclock>, <&i3csysclock>;
++		clock-names = "pclk", "sysclk";
++		#address-cells = <1>;
++		#size-cells = <0>;
++		i2c-scl-hz = <400000>;
++		i3c-scl-hz = <1000000>;
++
++		nunchuk: nunchuk@52 {
++			compatible = "nintendo,nunchuk";
++			reg = <0x52 0x0 0x10>;
++		};
++	};
+--- a/Documentation/devicetree/bindings/media/phytium,jpeg-vram.yaml
++++ b/Documentation/devicetree/bindings/media/phytium,jpeg-vram.yaml
+@@ -0,0 +1,84 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: "http://devicetree.org/schemas/reserved-memory/phytium-jpeg-vram.yaml#"
++$schema: "http://devicetree.org/meta-schemas/core.yaml#"
++
++title: Phytium JPEG VRAM Engine
++
++maintainers:
++  - Wang Hao <wanghao1851@phytium.com.cn>
++
++description: |
++  The JPEG VRAM Engine embedded in the Phytium SOCs can capture
++  and compress video data from digital or analog sources.
++
++properties:
++  compatible:
++    const: "phytium,jpeg-vram"
++
++  reg:
++    maxItems: 1
++    description: |
++      Contains the offset and length of the JPEG Engine memory region.
++
++  interrupts:
++    maxItems: 1
++    description: >
++      The interrupt associated with the VE on this platform.
++
++  ddr-mode:
++    type: object
++    description: >
++      Additional properties for DDR mode configuration.
++
++    properties:
++      phytium,dc-reg:
++        $ref: "/schemas/types.yaml#/definitions/uint64-array"
++        description: >
++          Address and size of the DC (Display Controller) register region.
++
++      phytium,dc-vram:
++        $ref: "/schemas/types.yaml#/definitions/uint64-array"
++        description: >
++          Address and size of the DC framebuffer region.
++
++      phytium,jpeg-vram:
++        $ref: "/schemas/types.yaml#/definitions/uint64-array"
++        description: >
++          Address and size of the JPEG-specific framebuffer region.
++
++      phytium,trans-reg:
++        $ref: "/schemas/types.yaml#/definitions/uint64-array"
++        description: >
++          Address and size of the transaction register region.
++
++    required:
++      - phytium,dc-reg
++      - phytium,dc-vram
++      - phytium,jpeg-vram
++      - phytium,trans-reg
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - ddr-mode
++
++additionalProperties: false
++
++examples:
++  - |
++    jpeg_vram0: jpeg_vram@32b32000 {
++      compatible = "phytium,jpeg-vram";
++      reg = <0x0 0x32b32000 0 0x1000>,
++            <0x0 0x32000000 0 0x8000>;
++      interrupts = <GIC_SPI 41 IRQ_TYPE_LEVEL_HIGH>;
++      status = "disabled";
++      ddr-mode {
++        phytium,dc-reg = <0x32000000 0x2000>;
++        phytium,dc-vram = <0xf4000000 0x4000000>;
++        phytium,jpeg-vram = <0xf9000000 0x1000000>;
++        phytium,trans-reg = <0x32b3a000 0x1000>;
++      };
++    };
+--- a/Documentation/devicetree/bindings/misc/phytium,snoop-ctrl.yaml
++++ b/Documentation/devicetree/bindings/misc/phytium,snoop-ctrl.yaml
+@@ -0,0 +1,43 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/misc/phytium,snoop-ctrl.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium BMC Snoop Controller
++
++maintainers:
++  - Lan Hengyu <lanhengyu1395@phytium.com.cn>
++
++description:
++        The snoop controller allows the BMC to listen on and record the data
++        bytes written by the Host to the target I/O ports.
++
++properties:
++  compatible:
++    items:
++      - enum:
++          - phytium,snoop-ctrl
++  reg:
++    maxItems: 1
++
++  interrupts:
++    maxItems: 1
++
++  snoop-ports:
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    description: Ports to snoop
++
++required:
++  - compatible
++  - interrupts
++  - snoop-ports
++
++examples:
++  - |
++      snoop: snoop@28010000 {
++          compatible = "phytium,snoop-ctrl", "syscon";
++          reg = <0x0 0x28010000 0x0 0x1000>;
++          interrupts = <GIC_SPI 144 IRQ_TYPE_LEVEL_HIGH>;
++          snoop-ports = <0x80 0x81>;
++      };
+--- a/Documentation/devicetree/bindings/mmc/phytium,mci_v2.yaml
++++ b/Documentation/devicetree/bindings/mmc/phytium,mci_v2.yaml
+@@ -0,0 +1,69 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/mmc/phytium,mci_v2.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium Multimedia Card Interface controller
++
++description: |
++  The highspeed MMC host V2 controller on Phytium SoCs provides an interface
++  for MMC, SD and SDIO types of memory cards.
++
++maintainers:
++  - Lai Xueyu <laixueyu1280@phytium.com.cn>
++
++allOf:
++  - $ref: "mmc-controller.yaml"
++
++properties:
++  compatible:
++    const: phytium,mci_2.0
++
++  reg:
++    maxItems: 2
++    description: mmc controller regfile base registers.
++    description: mmc controller share memory base registers.
++
++  interrupts:
++    maxItems: 1
++    description: mmc controller v2 interrupt.
++
++  clocks:
++    maxItems: 1
++    description: phandles to input clocks.
++
++  clock-names:
++    items:
++      - const: phytium_mci_clk
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - clocks
++  - clock-names
++
++examples:
++  - |
++    mmc0_v2: mmc@27018000 {
++      compatible = "phytium,mci_2.0";
++      reg = <0x0 0x27018000 0x0 0x1000>,
++           <0x0 0x26fea000 0x0 0x1000>;
++      interrupts = <GIC_SPI 89 IRQ_TYPE_LEVEL_HIGH>;
++      clocks = <&sysclk_1200mhz>;
++      clock-names = "phytium_mci_clk";
++      status = "disabled";
++    };
++
++    &mmc0 {
++      bus-width = <4>;
++      max-frequency = <50000000>;
++      cap-sdio-irq;
++      cap-sd-highspeed;
++      sd-uhs-sdr12;
++      sd-uhs-sdr25;
++      sd-uhs-sdr50;
++      no-mmc;
++      status = "ok";
++    };
+--- a/Documentation/devicetree/bindings/mtd/phytium,localbus.yaml
++++ b/Documentation/devicetree/bindings/mtd/phytium,localbus.yaml
+@@ -0,0 +1,95 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/mtd/phytium,localbus.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium Localbus controller
++
++maintainers:
++        - Wang Hanmo <wanghanmo@phytium.com.cn>
++
++properties:
++        compatible:
++                const: phytium,localbus
++
++        reg:
++                minitem: 2
++                description: first contains the register location and length,
++                             second contains the memory mapping address and length.
++
++        reg-names:
++                minitem: 2
++                description: localbus,configuration registers address space,
++                             lbc_mm, memory mapped address space.
++
++patternProperties:
++  "^(norflash|sram)@[0-9a-f]+$":
++    type: object
++    properties:
++      device-type:
++        description: |
++          <1>: async flash
++          <2>: async sram
++        enum: [1, 2]
++      device-time-seq:
++        description: |
++          [0]: reg CSPR value
++          [1]: reg FTIM0_CS_{NOR/GPCM},
++          [2]: reg FTIM1_CS_{NOR/GPCM},
++          [4]: reg FTIM2_CS_{NOR/GPCM}
++        minItems: 4
++        maxItems: 4
++      device-size:
++        enum: [0x4000, 0x8000, 0x10000, 0x20000, 0x40000, 0x80000,
++              0x100000, 0x200000, 0x400000, 0x800000, 0x1000000,
++              0x2000000, 0x4000000, 0x8000000, 0x10000000]
++      bank-width:
++        description: |
++          <1>: 8 bits
++          <2>: 16 bits
++        enum: [1, 2]
++    required:
++      - device-type
++      - device-time-seq
++      - device-size
++      - bank-width
++    unevaluatedProperties: false
++
++required:
++        - compatible
++        - reg
++        - reg-names
++
++examples:
++        - |
++                lbc: localbus@28003000 {
++                        compatible = "phytium,localbus";
++                        #address-cells = <2>;
++                        #size-cells = <1>;
++                        reg = <0x00 0x28003000 0x00 0x1000 0x00 0x10000000 0x0 0x10000000>;
++                        reg-names = "localbus", "lbc_mm";
++                        status = "disabled";
++                        norflash@0 {
++                                device-type = <1>;
++                                device-time-seq = <0x0003 0x043043 0x3f1f01 0x3fc40f>;
++                                device-size = <0x10000000>;
++                                bank-width = <2>;
++                        };
++                };
++
++        - |
++                lbc: localbus@28007000 {
++                        compatible = "phytium,localbus";
++                        #address-cells = <2>;
++                        #size-cells = <1>;
++                        reg = <0x00 0x28007000 0x00 0x1000 0x00 0x10000000 0x0 0x10000000>;
++                        reg-names = "localbus", "lbc_mm";
++                        status = "disabled";
++                        sram@0 {
++                                device-type = <2>;
++                                device-time-seq = <0x0005 0x1101 0x4045 0x2106>;
++                                device-size = <0x200000>;
++                                bank-width = <2>;
++                        };
++                };
+--- a/Documentation/devicetree/bindings/pci/phytium,pd2008-pcie-ep.yaml
++++ b/Documentation/devicetree/bindings/pci/phytium,pd2008-pcie-ep.yaml
+@@ -0,0 +1,42 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/pci/phytium,pd2008-pcie-ep.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium PCIe endpoint controller
++
++maintainers:
++  - Chen Baozi <chenbaozi@phytium.com.cn>
++
++allOf:
++  - $ref: "pci-ep.yaml#"
++
++properties:
++  compatible:
++    const: phytium,pd2008-pcie-ep
++
++  reg:
++    maxItems: 2
++
++  reg-names:
++    items:
++      - const: reg
++      - const: mem
++
++required:
++  - compatible
++  - reg
++  - reg-names
++
++examples:
++  - |
++    ep0: ep@0x29030000 {
++      compatible = "phytium,pd2008-pcie-ep";
++      reg = <0x0 0x29030000 0x0 0x10000>,
++            <0x11 0x00000000 0x1 0x00000000>,
++            <0x0 0x29101000 0x0 0x1000>;
++      reg-names = "reg", "mem", "hpb";
++      max-outbound-regions = <3>;
++      max-functions = /bits/ 8 <1>;
++    };
+--- a/Documentation/devicetree/bindings/pci/phytium,pe2201-pcie-ep.yaml
++++ b/Documentation/devicetree/bindings/pci/phytium,pe2201-pcie-ep.yaml
+@@ -0,0 +1,42 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/pci/phytium,pe2201-pcie-ep.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium PCIe endpoint controller
++
++maintainers:
++  - Li Tongfeng <litongfeng1497@phytium.com.cn>
++
++allOf:
++  - $ref: "pci-ep.yaml#"
++
++properties:
++  compatible:
++    const: phytium,pe2201-pcie-ep
++
++  reg:
++    maxItems: 2
++
++  reg-names:
++    items:
++      - const: reg
++      - const: mem
++
++required:
++  - compatible
++  - reg
++  - reg-names
++
++examples:
++  - |
++    ep0: ep@0x31000000 {
++      compatible = "phytium,pe2201-pcie-ep";
++      interrupts = <0x00000000 0x0000000a 0x00000004 0x00000000 0x0000000b 0x00000004>;
++      reg = <0x00000000 0x31000000 0x00000000 0x00010000 0x00000011 0x00000000 0x00000001 0x00000000 0x00000000 0x31100000 0x00000000 0x00001000>;
++      reg-names = "reg", "mem", "hpb";
++      max-outbound-regions = <0x00000003>;
++      max-functions = [02];
++      status = "disabled";
++    };
+--- a/Documentation/devicetree/bindings/pci/phytium,phytium-pcie-ep.txt
++++ b/Documentation/devicetree/bindings/pci/phytium,phytium-pcie-ep.txt
+@@ -0,0 +1,22 @@
++* Phytium PCIe endpoint controller
++
++Required properties:
++- compatible: Should contain "phytium,pcie-ep-1.0" or
++  "phytium,pcie-ep-2.0"
++- reg: Should contain the controller register base address, AXI interface
++  region base address and hpb register base address respectively.
++- reg-names: Must be "reg", "mem" and "hpb" respectively.
++- max-outbound-regions: Set to maximum number of outbound regions.
++- max-functions: Maximum number of functions that can be configured (default 1).
++
++Example:
++
++ep0: ep@0x29030000 {
++	compatible = "phytium,pcie-ep-1.0";
++	reg = <0x0 0x29030000 0x0 0x10000>,
++	      <0x11 0x00000000 0x1 0x00000000>,
++	      <0x0 0x29101000 0x0 0x1000>;
++	reg-names = "reg", "mem", "hpb";
++	max-outbound-regions = <3>;
++	max-functions = /bits/ 8 <1>;
++};
+--- a/Documentation/devicetree/bindings/pwm/phytium,pwm.yaml
++++ b/Documentation/devicetree/bindings/pwm/phytium,pwm.yaml
+@@ -0,0 +1,60 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/pwm/phytium,pwm.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium PWM controller
++
++maintainers:
++  - Chen Baozi <chenbaozi@phytium.com.cn>
++
++allOf:
++  - $ref: pwm.yaml#
++
++properties:
++  compatible:
++    const: phytium,pwm
++
++  reg:
++    maxItems: 1
++
++  clocks:
++    description: Clock specifiers for both ipg and per clocks.
++
++  interrupts:
++    maxItems: 1
++
++  phytium,db:
++    description: |
++      One or two <cntmod dutymod div updbcly dbpolarity> to describe dead-band configurations.
++      "cntmod" indicates the counter mode (0 for modulo, 1 for up-and-down).
++      "dutymod" indicdates which duty to compare with (0 for PMW_CCR, 1 for FIFO).
++      "div" selects the clock divider value, from 0 to 1023.
++      "updbcly" selects the rising edge delay cycles.
++      "dbpolarity" selects the polarity for dead-band.
++    $ref: /schemas/types.yaml#/definitions/uint32-array
++    uniqueItems: true
++    items:
++      minimum: 1
++      maximum: 2
++
++
++required:
++  - compatible
++  - reg
++  - clocks
++  - interrupts
++  - phytium,db
++
++additionalProperties: false
++
++examples:
++  - |
++    pwm0: pwm@2804a000 {
++      compatible = "phytium,pwm";
++      reg= <0x0 0x2804a000 0x0 0x1000>;
++      interrupts = <GIC_SPI 173 IRQ_TYPE_LEVEL_HIGH>;
++      clocks = <&sysclk_48mhz>;
++      phytium,db = <0 0 0 1000 0>;
++    };
+--- a/Documentation/devicetree/bindings/reset/phytium,reset.yaml
++++ b/Documentation/devicetree/bindings/reset/phytium,reset.yaml
+@@ -0,0 +1,49 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++title: Phytium Reset Controller
++======================================
++
++This binding describes a reset-controller for Phytium SoCs.
++
++Required properties:
++- compatible:
++	Usage: required
++	Value type: <string>
++	Definition: must be:
++		    "phytium,reset"
++
++- reg:
++	Usage: required
++	Value type: <prop-encoded-array>
++	Definition: must specify the base address and size of the register
++	            space.
++
++- #reset-cells:
++	Usage: required
++	Value type: <uint>
++	Definition: must be 1; cell entry represents the reset index.
++
++Example:
++
++reset: reset@2807e000 {
++	compatible = "phytium,reset";
++	reg = <0x0 0x2807e000 0x0 0x10>;
++	#reset-cells = <1>;
++};
++
++Specifying reset lines connected to IP modules
++==============================================
++
++Device nodes that need access to reset lines should
++specify them as a reset phandle in their corresponding node.
++
++Example:
++
++i2c0: i2c@28011000 {
++	...
++
++	resets = <&reset 0>;
++
++	...
++};
+--- a/Documentation/devicetree/bindings/serial/phytium,uart-2.0.yaml
++++ b/Documentation/devicetree/bindings/serial/phytium,uart-2.0.yaml
+@@ -0,0 +1,69 @@
++# SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/serial/phytium,uart-v2.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium serial UART v2
++
++maintainers:
++  - Hengyu Lan <lanhengyu1395@phytium.com.cn>
++
++allOf:
++  - $ref: serial.yaml#
++
++# Need a custom select here or 'arm,primecell' will match on lots of nodes
++select:
++  properties:
++    compatible:
++      contains:
++        enum:
++          - phytium,uart-2.0
++  required:
++    - compatible
++
++properties:
++  compatible:
++    items:
++      - const: phytium,uart-2.0
++
++  reg:
++    maxItems: 2
++
++  interrupts:
++    maxItems: 1
++
++  clocks:
++    description:
++      When present, the first clock listed must correspond to
++      the clock named UARTCLK on the IP block, i.e. the clock
++      to the external serial line, whereas the second clock
++      must correspond to the PCLK clocking the internal logic
++      of the block. Just listing one clock (the first one) is
++      deprecated.
++    maxItems: 2
++
++  clock-names:
++    items:
++      - const: uartclk
++      - const: apb_pclk
++
++required:
++  - compatible
++  - reg
++  - interrupts
++
++unevaluatedProperties: false
++
++examples:
++  - |
++    uart@27011000 {
++            compatible = "phytium,uart-2.0";
++            reg = <0x0 0x27011000 0x0 0x1000>,
++            <0x0 0x26fe4000 0x0 0x1000>;
++            interrupts = <GIC_SPI 66 IRQ_TYPE_LEVEL_HIGH>;
++            clocks = <&sysclk_100mhz &sysclk_100mhz>;
++            clock-names = "uartclk", "apb_pclk";
++            status = "disabled";
++    };
++...
+--- a/Documentation/devicetree/bindings/sound/phytium,codec-2.0.yaml
++++ b/Documentation/devicetree/bindings/sound/phytium,codec-2.0.yaml
+@@ -0,0 +1,40 @@
++# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/sound/phytium,codec-2.0.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium Codec V2 Controller
++
++maintainers:
++  - Dai Jingtao <daijingtao1503@phytium.com.cn>
++  - Zhou Zheng <zhouzheng2069@phytium.com.cn>
++
++properties:
++  compatible:
++    enum:
++      - phytium,codec-2.0
++
++  reg:
++    items:
++      - first is for physical base address and length of regfile.
++      - second is for sharemem to send command.
++
++  interrupts:
++    maxItems: 1
++
++required:
++  - compatible
++  - reg
++  - interrupts
++
++examples:
++  - |
++    codec_v2: codec@27010800 {
++	compatible = "phytium,codec-2.0";
++	#sound-dai-cells = <0x0>;
++	reg = <0x0 0x27010800 0x0 0x800>,
++		< 0x0 0x26fe3100 0x0 0x100>;
++	interrupts = <GIC_SPI 83 IRQ_TYPE_LEVEL_HIGH>;
++	status = "disabled";
++    };
+--- a/Documentation/devicetree/bindings/sound/phytium,i2s-2.0.yaml
++++ b/Documentation/devicetree/bindings/sound/phytium,i2s-2.0.yaml
+@@ -0,0 +1,53 @@
++# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/sound/phytium,virt-i2s.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium I2S V2 Controller
++
++maintainers:
++  - Dai Jingtao <daijingtao1503@phytium.com.cn>
++
++properties:
++  compatible:
++    enum:
++      - phytium,i2s-2.0
++
++  reg:
++    items:
++      - first is for physical base address and length of I2S regfile.
++      - second is for sharemem to send command.
++      - third is for physical base address and length of DMA_BDL controller.
++
++  interrupts:
++    maxItems: 2
++
++  clocks:
++    items:
++      - description: Bus Clock
++
++  clock-names:
++    items:
++      - const: i2s_clk
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - clocks
++  - clock-names
++
++
++examples:
++  - |
++    i2s_v2: i2s@27010000 {
++	compatible = "phytium,i2s-2.0";
++	reg = <0x0 0x27010000 0x0 0x800>,
++		  <0x0 0x26fe3000 0x0 0x100>,
++		  <0x0 0x18000000 0x0 0x1000>;
++	interrupts = <GIC_SPI 110 IRQ_TYPE_LEVEL_HIGH>,
++                <GIC_SPI 83 IRQ_TYPE_LEVEL_HIGH>;
++	clocks = <&sysclk_1200mhz>;
++	clock-names = "i2s_clk";
++    };
+--- a/Documentation/devicetree/bindings/sound/phytium,i2s.yaml
++++ b/Documentation/devicetree/bindings/sound/phytium,i2s.yaml
+@@ -0,0 +1,52 @@
++# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/sound/phytium,i2s.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium I2S controller
++
++maintainers:
++  - Chen Baozi <chenbaozi@phytium.com.cn>
++
++properties:
++  compatible:
++    const: phytium,i2s
++
++  reg:
++    maxItems: 2
++    description: |
++      It contains two register region. The first one is for physical base
++      address and length of I2S controller. The second one is for physical
++      base address and length of DMA_BDL controller.
++
++  interrupts:
++    description: |
++      The interrupt line number for the I2S controller. It should contain
++      the DMA_BDL interrupt.
++    maxItems: 1
++
++  clocks:
++    description: Sampling rate reference clock
++    maxItems: 1
++
++  dai-name:
++    $ref: /schemas/types.yaml#/definitions/string
++    description: it will set dai's name used in driver.
++
++required:
++  - compatible
++  - reg
++  - interrupts
++  - clocks
++  - dai-name
++
++examples:
++  - |
++    i2s@28009000 {
++      compatible = "phytium,i2s";
++      reg = <0x0 0x28009000 0x0 0x1000>, <0x0 0x28005000 0x0 0x1000>;
++      interrupts = <GIC_SPI 77 IRQ_TYPE_LEVEL_HIGH>;
++      clocks = <&sysclk_600mhz>;
++      dai-name = "phytium-i2s-lsd";
++    };
+--- a/Documentation/devicetree/bindings/spi/phytium,spi-v2.yaml
++++ b/Documentation/devicetree/bindings/spi/phytium,spi-v2.yaml
+@@ -0,0 +1,46 @@
++# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
++%YAML 1.2
++---
++title: Phytium SPI-V2 controller
++
++maintainers:
++  - Peng Min <pengmin1540@phytium.com.cn>
++
++allOf:
++  - $ref: spi-v2-controller.yaml#
++
++properties:
++  compatible:
++    const: phytium,spi-v2
++
++  reg:
++    minItems: 1
++    description: address and length of the sharememory and regfile
++
++  interrupts:
++    maxItems: 1
++    description: should contain one interrupt
++
++  clocks:
++    maxItems: 1
++    description: spi clock phandle
++
++required:
++  - compatible
++  - "#address-cells"
++  - "#size-cells"
++  - reg
++  - interrupts
++  - clocks
++  - num-cs
++
++examples:
++  - |
++
++    spi0: spi@2800c000 {
++      compatible = "phytium,spi-2.0";
++      interrupts = <GIC_SPI 18 IRQ_TYPE_LEVEL_HIGH>;
++      reg = <0x0 0x27014000 0x0 0x1000 0x0 0x27007000 0x0 0x1000>;
++      clocks = <&sysclk_48mhz>;
++      num-cs = <4>;
++    };
+--- a/Documentation/devicetree/bindings/usb/phytium,usb2-2.0.yaml
++++ b/Documentation/devicetree/bindings/usb/phytium,usb2-2.0.yaml
+@@ -0,0 +1,39 @@
++# SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
++%YAML 1.2
++---
++$id: http://devicetree.org/schemas/usb/phytium,usb2-2.0.yaml#
++$schema: http://devicetree.org/meta-schemas/core.yaml#
++
++title: Phytium USBHS-DRD controller bindings
++
++maintainers:
++  - Chen Zhenhua <chenzhenhua@phytium.com>
++
++properties:
++  compatible:
++    const: phytium,usb2-2.0
++
++  reg:
++    items:
++      - description: USB controller registers
++
++  interrupts:
++    maxItems: 1
++
++required:
++  - compatible
++  - reg
++  - interrupts
++
++additionalProperties: false
++
++examples:
++  - |
++    usb2_0: usb2@26f00000 {
++            compatible = "phytium,usb2-2.0";
++            reg = <0x0 0x26f00000 0x0 0x4000>,
++                <0x0 0x26f04000 0x0 0x4000>,
++                <0x0 0x26f08000 0x0 0x18000>;
++            interrupts = <GIC_SPI 20 IRQ_TYPE_LEVEL_HIGH>,  //host & device interrupt
++            <GIC_SPI 148 IRQ_TYPE_LEVEL_HIGH>; //otg interrupt
++    };
+--- a/arch/arm64/include/asm/phytium_cputype.h
++++ b/arch/arm64/include/asm/phytium_cputype.h
+@@ -0,0 +1,241 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++/*
++ * Copyright (C) 2025, Phytium Technology Co., Ltd.
++ */
++#ifndef __ASM_PHYTIUM_CPUTYPE_H
++#define __ASM_PHYTIUM_CPUTYPE_H
++
++#include <linux/arm-smccc.h>
++#include <asm/cputype.h>
++
++#define SOC_ID_PE1702	0x1
++#define SOC_ID_PS17064	0x2
++#define SOC_ID_PD1904	0x3
++#define SOC_ID_PS20064	0x4
++
++#define SOC_ID_PD2008	0x5
++#define SOC_ID_PS21064	0x6
++#define SOC_ID_PE220X	0x7
++#define SOC_ID_PS23064	0x8
++#define SOC_ID_PD2308	0x9
++#define SOC_ID_PS2480	0xa
++#define SOC_ID_PD2408	0xb
++
++#define SYS_REG_VAL_PS24080	0x6
++#define SYS_REG_VAL_PS23064	0x8
++
++#define SMCCC_SUCCESS		0
++#define SMCCC_FAILURE		(-1)
++#define FUNC_ID_GET_CPU_VERSION 0xc2000002
++
++enum phyt_soc_type {
++	PE1702 = 1,
++	PS17064,
++	PD1904,
++	PS20064,
++	PD2008,
++	PS21064,
++	PE220X,
++	PS23064,
++	PD2308,
++	PS24080,
++	PD2408,
++	PS15016,
++	UNKNOWN_SOC
++};
++
++extern enum phyt_soc_type phyt_soc_type_t;
++
++static enum phyt_soc_type do_smccc_res(struct arm_smccc_res res)
++{
++	unsigned long smc_cpu_ver = res.a1;
++
++	smc_cpu_ver = (smc_cpu_ver >> 8);
++	switch (smc_cpu_ver) {
++	case SOC_ID_PE1702:
++		return PE1702;
++	case SOC_ID_PS17064:
++		return PS17064;
++	case SOC_ID_PD1904:
++		return PD1904;
++	case SOC_ID_PS20064:
++		return PS20064;
++	case SOC_ID_PD2008:
++		return PD2008;
++	case SOC_ID_PS21064:
++		return PS21064;
++	case SOC_ID_PE220X:
++		return PE220X;
++	case SOC_ID_PS23064:
++		return PS23064;
++	case SOC_ID_PD2308:
++		return PD2308;
++	case SOC_ID_PS2480:
++		return PS24080;
++	case SOC_ID_PD2408:
++		return PD2408;
++	default:
++		return UNKNOWN_SOC;
++	}
++}
++
++static enum phyt_soc_type do_read_sysreg(void)
++{
++	u32 aidr_reg_val = read_sysreg(aidr_el1);
++
++	switch (aidr_reg_val) {
++	case SYS_REG_VAL_PS24080:
++		return PS24080;
++	case SYS_REG_VAL_PS23064:
++		return PS23064;
++	default:
++		return UNKNOWN_SOC;
++	}
++}
++
++static enum phyt_soc_type do_read_mpidr(void)
++{
++	u32 part_id = read_cpuid_part_number();
++
++	switch (part_id) {
++	case PHYTIUM_CPU_PART_FTC310:
++		return PE220X;
++	case PHYTIUM_CPU_PART_FTC660:
++		return PS15016;
++	case PHYTIUM_CPU_PART_FTC661:
++		return PE1702;
++	case PHYTIUM_CPU_PART_FTC662:
++		return PS17064;
++	case PHYTIUM_CPU_PART_FTC663:
++		return PD1904;
++	case PHYTIUM_CPU_PART_FTC862:
++		return PD2408;
++	default:
++		return UNKNOWN_SOC;
++	}
++}
++
++static inline bool is_phytium_soc(void)
++{
++	if (read_cpuid_implementor() == ARM_CPU_IMP_PHYTIUM)
++		return true;
++	return false;
++}
++
++static inline enum phyt_soc_type phyt_read_soc_type(void)
++{
++	enum phyt_soc_type ctype;
++	struct arm_smccc_res res;
++
++	if (!is_phytium_soc())
++		return UNKNOWN_SOC;
++
++	arm_smccc_smc(FUNC_ID_GET_CPU_VERSION, 0, 0, 0, 0, 0, 0, 0, &res);
++	switch (res.a0) {
++	case SMCCC_SUCCESS:
++		ctype = do_smccc_res(res);
++		if (ctype != UNKNOWN_SOC)
++			break;
++		fallthrough;
++	case SMCCC_FAILURE:
++		ctype = do_read_sysreg();
++		if (ctype != UNKNOWN_SOC)
++			break;
++		fallthrough;
++	default:
++		ctype = do_read_mpidr();
++		break;
++	}
++	return ctype;
++}
++
++static inline void phyt_soc_type_init(void)
++{
++	enum phyt_soc_type ctype = phyt_read_soc_type();
++
++	switch (ctype) {
++	case PE1702:
++		phyt_soc_type_t = PE1702;
++		break;
++	case PS17064:
++		phyt_soc_type_t = PS17064;
++		break;
++	case PD1904:
++		phyt_soc_type_t = PD1904;
++		break;
++	case PS20064:
++		phyt_soc_type_t = PS20064;
++		break;
++	case PD2008:
++		phyt_soc_type_t = PD2008;
++		break;
++	case PS21064:
++		phyt_soc_type_t = PS21064;
++		break;
++	case PE220X:
++		phyt_soc_type_t = PE220X;
++		break;
++	case PS23064:
++		phyt_soc_type_t = PS23064;
++		break;
++	case PD2308:
++		phyt_soc_type_t = PD2308;
++		break;
++	case PS24080:
++		phyt_soc_type_t = PS24080;
++		break;
++	case PD2408:
++		phyt_soc_type_t = PD2408;
++		break;
++	case PS15016:
++		phyt_soc_type_t = PS15016;
++		break;
++	default:
++		phyt_soc_type_t = UNKNOWN_SOC;
++		break;
++	}
++}
++
++static inline bool is_pd2408(void)
++{
++
++	if (phyt_soc_type_t == PD2408)
++		return true;
++	return false;
++}
++
++static inline bool is_ps23064(void)
++{
++
++	if (phyt_soc_type_t == PS23064)
++		return true;
++	return false;
++}
++
++static inline bool is_ps24080(void)
++{
++
++	if (phyt_soc_type_t == PS24080)
++		return true;
++	return false;
++}
++
++static inline bool is_pd2308(void)
++{
++
++	if (phyt_soc_type_t == PD2308)
++		return true;
++	return false;
++}
++
++static inline bool is_pe220x(void)
++{
++
++	if (phyt_soc_type_t == PE220X)
++		return true;
++	return false;
++}
++
++#endif
++
++
+--- a/arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-chillipi-edu-board.dts
+@@ -0,0 +1,339 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2202 chillipi education board
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2202.dtsi"
++#include "dt-bindings/gpio/gpio.h"
++
++
++/{
++	model = "Pe2202 CHILLIPI EDUCATION BOARD";
++	compatible = "phytium,pe2202";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x0 0x80000000>;
++	};
++
++	sound_card: sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,name = "phytium,pe220x-i2s-audio";
++		simple-audio-card,pin-switches = "mic-in";
++		simple-audio-card,widgets = "Microphone","mic-in";
++		simple-audio-card,routing = "MIC2","mic-in";
++		simple-audio-card,cpu {
++			sound-dai = <&i2s0>;
++		};
++		simple-audio-card,codec{
++			sound-dai = <&codec0>;
++		};
++	};
++};
++
++&soc {
++	mio6: i2c@28020000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28020000 0x0 0x1000>;
++		interrupts = <GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		oled@3c {
++			compatible = "SinoWealth,sh1106";
++			reg = <0x3c>;
++		};
++
++		pcf8591@48 {
++			compatible = "philips,pcf8591";
++			reg = <0x48>;
++		};
++	};
++	
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "disabled";
++
++		/* localized chillipi education board use this rtc device */
++		rtc@32 {
++			compatible = "wave,sd3068";
++			reg = <0x32>;
++			status = "disabled";
++		};
++
++		rtc@68 {
++			compatible = "dallas,ds1339";
++			reg = <0x68>;
++			status = "disabled";
++		};
++	};
++
++	mio14: i2c@28030000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "disabled";
++
++		codec0: es8336@10 {
++			det-gpios = <&gpio2 5  GPIO_ACTIVE_LOW>;
++			sel-gpios = <&gpio2 11 GPIO_ACTIVE_LOW>;
++			#sound-dai-cells = <0>;
++			compatible = "everest,es8336";
++			reg = <0x10>;
++			status = "disabled";
++		};
++	};
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	interrupt-controller;
++	#interrupt-cells = <2>;
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
++
++&watchdog0 {
++	status = "okay";
++};
++
++&watchdog1 {
++	status = "okay";
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_1 {
++	dr_mode = "host";
++	status = "disabled";
++};
++
++&usb2_2 {
++	dr_mode = "host";
++	status = "disabled";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++/*
++ * In chillipi education board, M.2 interface may insert two types of disks: PCIE (nvme protocol) or SATA (ahci protocol),
++ * so here enable 'sata0' node by default to correspond to the sata drive case. Pin multiplexing exists
++ * in PCIE2 and SATA0, when used as a boot disk, the BIOS can automatically recognize these two conditions.
++ */
++&sata0 {
++	status = "disabled";
++};
++
++&sata1 {
++	status = "disabled";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "okay";
++
++	ILI9488@0 {
++		compatible = "ilitek,ili9488";
++		reg = <0>;
++		spi-max-frequency = <50000000>;
++
++		rotate = <0>;
++		fps = <30>;
++		buswidth = <8>;
++		regwidth = <8>;
++		bgr;
++		reset-gpios = <&gpio0 15 GPIO_ACTIVE_LOW>;
++		dc-gpios = <&gpio3 2 GPIO_ACTIVE_LOW>;
++		//cs-gpios = <&gpio3 2 GPIO_ACTIVE_LOW>;
++
++		//backlight = <&backlight>;
++		debug = <0>;
++	};
++
++	ADS7843@1 {
++		compatible = "ti,ads7843";
++		spi-max-frequency = <1000000>;
++		reg = <1>;
++		//cs-gpios = <&gpio4 10 GPIO_ACTIVE_LOW>;
++		interrupt-parent = <&gpio4>;
++		interrupts = <12 0>;
++		pendown-gpio = <&gpio4 12 0>;
++
++		ti,x-min = /bits/ 16 <0>;
++		//ti,x-max = /bits/ 16 <8000>;
++		ti,x-max = /bits/ 16 <3200>;
++		ti,y-min = /bits/ 16 <0>;
++		//ti,y-max = /bits/ 16 <4800>;
++		ti,y-max = /bits/ 16 <4800>;
++		ti,x-plate-ohms = /bits/ 16 <40>;
++		ti,pressure-max = /bits/ 16 <255>;
++
++		wakeup-source;
++	};
++};
++
++&spi2 {
++	global-cs = <1>;
++	status = "okay";
++
++	mpu6500@0 {
++		compatible = "InvenSense,mpu6500";
++		spi-max-frequency = <500000>;
++		reg = <0>;
++		spi-cpol;
++		spi-cpha;
++	};
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&mmc0 {
++	bus-width = <0x00000008>;
++	max-frequency = <100000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	mmc-hs200-1_8v;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "okay";
++};
++
++&mmc1 {
++	bus-width = <0x00000004>;
++	max-frequency = <50000000>;
++	cap-sdio-irq;
++	cap-sd-highspeed;
++	no-sdio;
++	no-mmc;
++	status = "okay";
++};
++
++&i2s0 {
++	#sound-dai-cells = <0>;
++	status = "okay";
++};
++
++&dc0 {
++	pipe_mask = /bits/ 8 <0x2>;
++	edp_mask = /bits/ 8 <0x0>;
++	status = "okay";
++};
++
++&i2s_dp1 {
++	status = "okay";
++};
++
++&pmdk_dp {
++	num-dp = <1>;
++	dp-mask = /bits/ 8 <0x2>;
++	status = "okay";
++};
++
++&rng0 {
++	status = "okay";
++};
++
++&pwm0 {
++	phytium,db = <0 0 0 1000 1000 0>;
++	status = "okay";
++};
++
++&pwm1 {
++	phytium,db = <0 0 0 1000 1000 0>;
++	status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-miniitx-board.dts
+@@ -0,0 +1,296 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2202 miniitx board
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Hongmin Qi <qihongmin@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2202.dtsi"
++
++/{
++	model = "Pe2202 MINIITX Board";
++	compatible = "phytium,pe2202";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x1 0x00000000>;
++	};
++
++	sound_card: sound {
++        compatible = "simple-audio-card";
++        simple-audio-card,format = "i2s";
++        simple-audio-card,name = "phytium,pe220x-i2s-audio";
++        simple-audio-card,cpu {
++            sound-dai = <&i2s0>;
++        };
++        simple-audio-card,codec {
++            sound-dai = <&codec0>;
++        };
++    };
++};
++
++&soc {
++	mio0: uart@28014000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28014000 0x0 0x1000>;
++		interrupts = <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "disabled";
++	};
++
++	mio1: uart@28016000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28016000 0x0 0x1000>;
++		interrupts = <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "disabled";
++	};
++
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		rtc@68 {
++			compatible = "dallas,ds1339";
++			reg = <0x68>;
++		};
++	};
++
++	mio6: uart@28020000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28020000 0x0 0x1000>;
++		interrupts = <GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio7: uart@28022000  {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28022000 0x0 0x1000>;
++		interrupts = <GIC_SPI 99 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio14: i2c@28030000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		codec0: es8336@10 {
++			det-gpios = <&gpio2 5 0>;
++			sel-gpios = <&gpio2 6 0>;
++			#sound-dai-cells = <0>;
++			compatible = "everest,es8336";
++			reg = <0x10>;
++			mic-src = [20];
++		};
++	};
++
++	mio15: uart@28032000  {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_1 {
++	dr_mode = "host";
++	status = "disabled";
++};
++
++&usb2_2 {
++	dr_mode = "host";
++	status = "disabled";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb1 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "disabled";
++};
++
++&macb2 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb3 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "disabled";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "disabled";
++
++	flash: w25q128@0 {
++        compatible = "winbond,w25q128", "jedec,spi-nor";
++        spi-tx-bus-width = <1>;
++        spi-rx-bus-width = <1>;
++        spi-max-frequency = <12000000>;
++        reg = <0x00>;
++        status = "disabled";
++    };
++};
++
++&spi2 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&spi3 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&mmc0 {
++	status = "okay";
++	bus-width = <0x4>;
++	max-frequency = <50000000>;
++	cap-sdio-irq;
++	cap-sd-highspeed;
++	no-mmc;
++};
++
++&mmc1 {
++    status = "okay";
++};
++
++&uart0 {
++    status = "okay";
++};
++
++&uart1 {
++    status = "okay";
++};
++
++&uart2 {
++    status = "okay";
++};
++
++&uart3 {
++    status = "okay";
++};
++
++&gpio1 {
++    status = "okay";
++};
++
++&gpio2 {
++    status = "okay";
++};
++
++&gpio3 {
++    status = "okay";
++};
++
++&gpio4 {
++    status = "okay";
++};
++
++&sata0 {
++    status = "okay";
++};
++
++&sata1 {
++    status = "okay";
++};
++
++&dc0 {
++    status = "okay";
++    pipe_mask = [02];
++    edp_mask = [00];
++};
++
++&i2s0 {
++    #sound-dai-cells = <0>;
++    dai-name = "phytium-i2s-lsd";
++    status = "okay";
++};
++
++&pwm1 {
++	phytium,db = <0 0 0 1000 1000 0>;
++	status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2202-power-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2202-power-board.dts
+@@ -0,0 +1,243 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2202 power board
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Hongmin Qi <qihongmin@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2202.dtsi"
++
++/{
++	model = "Pe2202S power Board";
++	compatible = "phytium,pe2202";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x1 0x00000000>;
++	};
++};
++
++&soc {
++	mio9: i2c@28026000 {
++        compatible = "phytium,i2c";
++        reg = <0x0 0x28026000 0x0 0x1000>;
++        interrupts = <0x0 0x65 0x4>;
++        clocks = <&sysclk_50mhz>;
++        #address-cells = <0x1>;
++        #size-cells = <0x0>;
++        status = "okay";
++
++        rtc@68 {
++            compatible = "dallas,ds1339";
++            reg = <0x68>;
++        };
++    };
++
++	mio6: i2c@28020000 {
++        status = "okay";
++        compatible = "phytium,i2c";
++        reg = <0x0 0x28020000 0x0 0x1000>;
++        interrupts = <GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>;
++        clocks = <&sysclk_50mhz>;
++        #address-cells = <0x1>;
++        #size-cells = <0x0>;
++        eeprom@50 {
++            compatible = "atmel,24c02";
++            reg = <0x50>;
++            pagesize = <1>;
++        };
++    };
++
++	mio10: uart@28028000 {
++        compatible = "arm,pl011", "arm,primecell";
++        reg = <0x0 0x28028000 0x0 0x1000>;
++        interrupts = <GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>;
++        clocks = <&sysclk_50mhz &sysclk_50mhz>;
++        clock-names = "uartclk", "apb_pclk";
++        status = "okay";
++    };
++
++	mio11: uart@2802a000 {
++        compatible = "arm,pl011", "arm,primecell";
++        reg = <0x0 0x2802a000 0x0 0x1000>;
++        interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;
++        clocks = <&sysclk_50mhz &sysclk_50mhz>;
++        clock-names = "uartclk", "apb_pclk";
++        status = "okay";
++    };
++
++	mio13: uart@2802e000 {
++        compatible = "arm,pl011", "arm,primecell";
++        reg = <0x0 0x2802e000 0x0 0x1000>;
++        interrupts = <GIC_SPI 105 IRQ_TYPE_LEVEL_HIGH>;
++        clocks = <&sysclk_50mhz &sysclk_50mhz>;
++        clock-names = "uartclk", "apb_pclk";
++        status = "okay";
++    };
++
++	mio14: uart@28030000 {
++        compatible = "arm,pl011", "arm,primecell";
++        reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++        clocks = <&sysclk_50mhz &sysclk_50mhz>;
++        clock-names = "uartclk", "apb_pclk";
++        status = "okay";
++    };
++
++	mio15: uart@28032000 {
++        compatible = "arm,pl011", "arm,primecell";
++        reg = <0x0 0x28032000 0x0 0x1000>;
++        interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++        clocks = <&sysclk_50mhz &sysclk_50mhz>;
++        clock-names = "uartclk", "apb_pclk";
++        status = "okay";
++    };
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb1 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb2 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb3 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "disabled";
++};
++
++&dc0 {
++	pipe_mask = [02];
++	edp_mask = [00];
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&mmc0 {
++	bus-width = <8>;
++	max-frequency = <50000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "okay";
++};
++
++&mmc1 {
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-come-board.dts
+@@ -0,0 +1,268 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2204 come board
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Hongmin Qi <qihongmin@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2204.dtsi"
++
++/{
++	model = "Pe2204 come Board";
++	compatible = "phytium,pe2204";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x2 0x00000000>;
++	};
++};
++
++&soc {
++	mio3: i2c@2801a000 {
++		status = "okay";
++		compatible = "phytium,i2c";
++		reg = <0x0 0x2801a000 0x0 0x1000>;
++		interrupts = <GIC_SPI 95 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		eeprom@50 {
++			compatible = "atmel,24c02";
++			reg = <0x50>;
++			pagesize = <1>;
++		};
++	};
++
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		rtc@32 {
++			compatible = "wave,sd3068";
++			reg = <0x32>;
++		};
++	};
++
++	mio6: uart@28020000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28020000 0x0 0x1000>;
++		interrupts = <GIC_SPI 98 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio10: uart@28028000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28028000 0x0 0x1000>;
++		interrupts = <GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio14: uart@28030000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio15: uart@28032000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb1 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "disabled";
++};
++
++&macb2 {
++	phy-mode = "rgmii";
++	use-mii;
++	status = "disabled";
++};
++
++&macb3 {
++	phy-mode = "rgmii";
++	use-mii;
++	status = "disabled";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&spi2 {
++	global-cs = <1>;
++	status = "okay";
++
++	flash: w25q128@0 {
++		compatible = "winbond,w25q128", "jedec,spi-nor";
++		spi-tx-bus-width = <1>;
++		spi-rx-bus-width = <1>;
++		spi-max-frequency = <12000000>;
++		reg = <0x00>;
++	};
++};
++
++&mmc0 {
++	bus-width = <4>;
++	max-frequency = <25000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "okay";
++};
++
++&mmc1 {
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++&sata0 {
++	status = "okay";
++};
++
++&sata1 {
++	status = "okay";
++};
++
++&hda0 {
++	status = "okay";
++};
++
++&dc0 {
++	status = "okay";
++	pipe_mask = [03];
++	edp_mask = [00];
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
++
++&pwm1 {
++	phytium,db = <0 0 0 1000 1000 0>;
++	status = "okay";
++};
++
++&vpu0 {
++    status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-edu-board.dts
+@@ -0,0 +1,347 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2204 edu board
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Hongmin Qi <qihongmin@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2204.dtsi"
++
++/{
++	model = "Pe2204 edu Board";
++	compatible = "phytium,pe2204";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x2 0x00000000>;
++	};
++
++	sound_card: sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,name = "phytium,pe220x-i2s-audio";
++		simple-audio-card,cpu {
++			sound-dai = <&i2s0>;
++		};
++		simple-audio-card,codec {
++			sound-dai = <&codec0>;
++		};
++	};
++};
++
++&soc {
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <0x1>;
++		#size-cells = <0x0>;
++		status = "okay";
++
++		rtc@68 {
++			compatible = "dallas,ds1339";
++			reg = <0x68>;
++		};
++	};
++
++	mio8: i2c@28024000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28024000 0x0 0x1000>;
++		interrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <0x1>;
++		#size-cells = <0x0>;
++		status = "okay";
++	};
++
++	mio14: i2c@28030000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <0x1>;
++		#size-cells = <0x0>;
++		status = "okay";
++
++		codec0:es8336@10 {
++			det-gpios = <&gpio2 5 0>;
++			sel-gpios = <&gpio2 6 0>;
++			#sound-dai-cells = <0x0>;
++			compatible = "everest,es8336";
++			reg = <0x10>;
++			mic-src = [30];
++	   };
++	};
++
++	mio0: uart@28014000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28014000 0x0 0x1000>;
++		interrupts = <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio1: uart@28016000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28016000 0x0 0x1000>;
++		interrupts = <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio11: uart@2802A000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x2802a000 0x0 0x1000>;
++		interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio15: uart@28032000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	//status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_1 {
++	dr_mode = "host";
++	//status = "okay";
++};
++
++&usb2_2 {
++	dr_mode = "host";
++	//status = "okay";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	//status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	//status = "okay";
++};
++
++&macb1 {
++	phy-mode = "sgmii";
++	use-mii;
++	//status = "okay";
++};
++
++&macb2 {
++	phy-mode = "sgmii";
++	use-mii;
++	//status = "okay";
++};
++
++&macb3 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "okay";
++
++	flash: w25q128@0 {
++        compatible = "jedec,spi-nor";
++        spi-tx-bus-width = <1>;
++        spi-rx-bus-width = <1>;
++        spi-max-frequency = <12000000>;
++        reg = <0x00>;
++        status = "okay";
++    };
++};
++
++&mmc0 {
++	bus-width = <0x8>;
++	max-frequency = <50000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "okay";
++};
++
++&mmc1 {
++	bus-width = <0x4>;
++	max-frequency = <25000000>;
++	cap-sdio-irq;
++	cap-sd-highspeed;
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++&sata0 {
++	//status = "okay";
++};
++
++&sata1 {
++	status = "okay";
++};
++
++&dc0 {
++	status = "okay";
++	pipe_mask = [01];
++	edp_mask = [00];
++};
++
++&vpu0 {
++	status = "okay";
++};
++
++&i2s0 {
++	#sound-dai-cells = <0>;
++	dai-name = "phytium-i2s-lsd";
++	status = "okay";
++};
++
++&i2s_dp0 {
++	status = "okay";
++};
++
++&pmdk_dp {
++	num-dp = <1>;
++	dp-mask = /bits/ 8 <0x1>;
++	status = "okay";
++};
++
++&pwm0 {
++	phytium,db = <0 0 0 0 0 0>;
++	status = "okay";
++};
++
++&pwm1 {
++	phytium,db = <0 0 0 0 0 0>;
++	status = "okay";
++};
++
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
++
++&keypad {
++	keypad,num-rows = <4>;
++	keypad,num-columns = <4>;
++	linux,keymap = <0x00000011
++				    0x00010012
++					0x00020013
++					0x00030014
++					0x01000021 /*KEY_21*/
++					0x01010022 /*KEY_22*/
++					0x01020023 /*KEY_23*/
++					0x01030024 /*KEY_24*/
++					0x02000031 /*KEY_31*/
++					0x02010032 /*KEY_32*/
++					0x02020033 /*KEY_33*/
++					0x02030034 /*KEY_34*/
++					0x03000041 /*KEY_41*/
++					0x03010042 /*KEY_42*/
++					0x03020043 /*KEY_43*/
++					0x03030044 /*KEY_44*/>;
++	status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-hanwei-board.dts
+@@ -0,0 +1,218 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2204 hanwei board
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Hongmin Qi <qihongmin@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2204.dtsi"
++
++/{
++	model = "Pe2204 hanwei Board";
++	compatible = "phytium,pe2204";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x2 0x00000000>;
++	};
++};
++
++&soc {
++	mio3: uart@2801a000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x2801a000 0x0 0x1000>;
++		interrupts = <0x0 0x5f 0x4>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio8: uart@28024000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28024000 0x0 0x1000>;
++		interrupts = <0x0 0x64 0x4>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio10: uart@28028000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28028000 0x0 0x1000>;
++		interrupts = <0x0 0x66 0x4>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio14: uart@28030000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <0x0 0x6a 0x4>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio15: uart@28032000 {
++		compatible = "arm,pl011", "arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <0x0 0x6b 0x4>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb1 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb2 {
++	phy-mode = "rgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb3 {
++	phy-mode = "rgmii";
++	use-mii;
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&mmc0 {
++	bus-width = <8>;
++	max-frequency = <25000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "disabled";
++};
++
++&mmc1 {
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++&sata0 {
++	status = "okay";
++};
++
++&sata1 {
++	status = "okay";
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
++
++&vpu0 {
++    status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-miniitx-board.dts
+@@ -0,0 +1,343 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium miniITX-Pe2204 development board.
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Shaojun Yang <yangshaojun@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2204.dtsi"
++
++/{
++	model = "miniITX-Pe2204 Board";
++	compatible = "phytium,pe2204";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++	aliases {
++		serial4 = &mio0;
++		serial5 = &mio1;
++		serial6 = &mio8;
++		serial7 = &mio11;
++		serial8 = &mio15;
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x2 0x00000000>;
++	};
++
++	reserved-memory {
++		#address-cells = <2>;
++		#size-cells = <2>;
++		ranges;
++
++		display_reserved: share@f4000000 {
++			no-map;
++			reg = <0x00 0xf4000000 0x0 0x4000000>;
++		};
++	};
++
++	sound_card: sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,name = "phytium,pe220x-i2s-audio";
++
++		simple-audio-card,cpu {
++			sound-dai = <&i2s0>;
++		};
++
++		simple-audio-card,codec{
++			sound-dai = <&codec0>;
++		};
++	};
++};
++
++&soc {
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		rtc@68 {
++			compatible = "dallas,ds1339";
++			reg = <0x68>;
++		};
++	};
++
++	mio14: i2c@28030000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		codec0: es8336@10 {
++			det-gpios = <&gpio2 5 0>;
++			sel-gpios = <&gpio2 6 0>;
++			#sound-dai-cells = <0>;
++			compatible = "everest,es8336";
++			reg = <0x10>;
++			mic-src = [20];
++		};
++	};
++
++
++	mio0: uart@28014000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28014000 0x0 0x1000>;
++		interrupts = <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio1: uart@28016000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28016000 0x0 0x1000>;
++		interrupts = <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio8: uart@28024000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28024000 0x0 0x1000>;
++		interrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio11: uart@2802A000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x2802A000 0x0 0x1000>;
++		interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio15: uart@28032000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
++
++&watchdog0 {
++	status = "okay";
++};
++
++&watchdog1 {
++	status = "okay";
++};
++
++&pcie {
++	status = "okay";
++};
++
++&sata1 {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_1 {
++	dr_mode = "peripheral";
++	status = "disabled";
++};
++
++&usb2_2 {
++	dr_mode = "peripheral";
++	status = "disabled";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb2 {
++	phy-mode = "rgmii-id";
++	use-mii;
++	status = "okay";
++};
++
++&dc0 {
++	memory-region = <&display_reserved>;
++	pipe_mask = /bits/ 8 <0x3>;
++	edp_mask = /bits/ 8 <0x0>;
++	status = "okay";
++};
++
++&i2s0 {
++	#sound-dai-cells = <0>;
++	dai-name = "phytium-i2s-lsd";
++	status = "okay";
++};
++
++&i2s_dp0 {
++	dai-name = "phytium-i2s-dp0";
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "disabled";
++
++	flash: w25q128@0 {
++		compatible = "winbond,w25q128", "jedec,spi-nor";
++		spi-tx-bus-width = <1>;
++		spi-rx-bus-width = <1>;
++		spi-max-frequency = <12000000>;
++		reg = <0x00>;
++		status = "disabled";
++	};
++};
++
++&spi1 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&spi2 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&mmc0 {
++	bus-width = <0x00000004>;
++	max-frequency = <50000000>;
++	cap-sdio-irq;
++	cap-sd-highspeed;
++	no-mmc;
++	status = "okay";
++};
++
++&mmc1 {
++	bus-width = <0x00000008>;
++	max-frequency = <50000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "disabled";
++};
++
++&pwm0 {
++	phytium,db = <0 0 0 1000 1000 0>;
++	status = "okay";
++};
++
++&pwm1 {
++	phytium,db = <0 0 0 1000 1000 0>;
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&rng0 {
++	status = "okay";
++};
++
++&vpu0 {
++	status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
++++ b/arch/arm64/boot/dts/phytium/pe2204-vpx-board.dts
+@@ -0,0 +1,325 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pe2204 vpx board.
++ *
++ * Copyright (c) 2022-2024 Phytium Technology Co., Ltd.
++ *
++ * Tianyu Liu <liutianyu1250@phytium.com.cn>
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License as
++ * published by the Free Software Foundation; either version 2 of
++ * the License, or (at your option) any later version.
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2204.dtsi"
++
++/{
++	model = "Pe2204 vpx board";
++	compatible = "phytium,pe2204";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x2 0x00000000>;
++	};
++	aliases {
++		serial4 = &mio3;
++		serial5 = &mio8;
++		serial6 = &mio10;
++		serial7 = &mio11;
++		serial8 = &mio15;
++	};
++
++	sound_card: sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,name = "phytium,pe220x-i2s-audio";
++		simple-audio-card,cpu {
++			sound-dai = <&i2s0>;
++		};
++		simple-audio-card,codec{
++			sound-dai = <&codec0>;
++		};
++	};
++};
++
++&soc {
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		rtc@68 {
++			compatible = "dallas,ds1339";
++			reg = <0x68>;
++		};
++	};
++
++	mio14: i2c@28030000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		codec0: es8336@10 {
++			det-gpios = <&gpio2 5 0>;
++			sel-gpios = <&gpio2 6 0>;
++			#sound-dai-cells = <0>;
++			compatible = "everest,es8336";
++			reg = <0x10>;
++			mic-src = [30];
++		};
++	};
++
++	mio3: uart@2801A000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x2801A000 0x0 0x1000>;
++		interrupts = <GIC_SPI 95 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio8: uart@28024000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28024000 0x0 0x1000>;
++		interrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio10: uart@28028000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28028000 0x0 0x1000>;
++		interrupts = <GIC_SPI 102 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio11: uart@2802A000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x2802A000 0x0 0x1000>;
++		interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio13: uart@2802E000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x2802E000 0x0 0x1000>;
++		interrupts = <GIC_SPI 105 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio15: uart@28032000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&gpio0 {
++    status = "okay";
++};
++
++&gpio1 {
++    status = "okay";
++};
++
++&gpio2 {
++    status = "okay";
++};
++
++&gpio3 {
++    status = "okay";
++};
++
++&gpio4 {
++    status = "okay";
++};
++
++&gpio5 {
++    status = "okay";
++};
++
++&pcie {
++	status = "okay";
++};
++
++&sata0 {
++	status = "okay";
++};
++
++&sata1 {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "otg";
++	status = "okay";
++};
++
++&usb2_1 {
++	dr_mode = "host";
++	status = "disabled";
++};
++
++&usb2_2 {
++	dr_mode = "host";
++	status = "disabled";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb2 {
++	phy-mode = "rgmii";
++	use-mii;
++	force-phy-mode;
++	status = "okay";
++};
++
++&macb3 {
++	phy-mode = "rgmii";
++	use-mii;
++	status = "okay";
++};
++
++&dc0 {
++	pipe_mask = [03];
++	edp_mask = [00];
++	status = "okay";
++};
++
++&i2s0 {
++	#sound-dai-cells = <0>;
++	dai-name = "phytium-i2s-lsd";
++	status = "okay";
++};
++
++&i2s_dp0 {
++	status = "okay";
++};
++
++&i2s_dp1 {
++	status = "okay";
++};
++
++&pmdk_dp {
++	num-dp = <2>;
++	dp-mask = /bits/ 8 <0x3>;
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "disabled";
++
++	flash: w25q128@0 {
++		compatible = "winbond,w25q128", "jedec,spi-nor";
++		spi-tx-bus-width = <1>;
++		spi-rx-bus-width = <1>;
++		spi-max-frequency = <12000000>;
++		reg = <0x00>;
++		status = "disabled";
++	};
++};
++
++&spi2 {
++	global-cs = <1>;
++	status = "disabled";
++};
++
++&mmc0 {
++	bus-width = <0x00000008>;
++	max-frequency = <25000000>;
++	cap-mmc-hw-reset;
++	cap-mmc-highspeed;
++	no-sdio;
++	no-sd;
++	non-removable;
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&rng0 {
++	status = "okay";
++};
++
++&vpu0 {
++    status = "okay";
++};
+--- a/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
++++ b/arch/arm64/boot/dts/phytium/phytiumpi_firefly.dts
+@@ -0,0 +1,323 @@
++// SPDX-License-Identifier: GPL-2.0
++/*
++ * DTS file for Phytium Pi development board.
++ *
++ * Copyright (c) 2023-2024 Phytium Technology Co., Ltd.
++ *
++ * Shaojun Yang <yangshaojun@phytium.com.cn>
++ */
++
++/dts-v1/;
++/memreserve/ 0x80000000 0x10000;
++
++#include "pe2204.dtsi"
++#include "dt-bindings/gpio/gpio.h"
++
++/{
++	model = "Phytium Pi Board";
++	compatible = "phytium,pe2204";
++
++	chosen {
++		stdout-path = "serial1:115200n8";
++	};
++	aliases {
++		serial4 = &mio0;
++		serial5 = &mio11;
++		serial6 = &mio15;
++	};
++
++	memory@00{
++		device_type = "memory";
++		reg = <0x0 0x80000000 0x2 0x00000000>;
++	};
++
++	leds {
++		compatible = "gpio-leds";
++		sysled {
++			label = "sysled";
++			gpios = <&gpio1 5 0>;
++			linux,default-trigger = "none";
++		};
++	};
++
++	sound_card: sound {
++		compatible = "simple-audio-card";
++		simple-audio-card,format = "i2s";
++		simple-audio-card,name = "phytium,pe220x-i2s-audio";
++		simple-audio-card,pin-switches = "mic-in";
++		simple-audio-card,widgets =
++					"Microphone","mic-in",
++					"Headphone","Headphones";
++		simple-audio-card,routing = "MIC2","mic-in";
++		simple-audio-card,hp-det-gpio = <&gpio2 11  GPIO_ACTIVE_LOW>;
++
++		simple-audio-card,cpu {
++			sound-dai = <&i2s0>;
++		};
++		simple-audio-card,codec{
++			sound-dai = <&codec0>;
++		};
++	};
++};
++
++&soc {
++	mio9: i2c@28026000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28026000 0x0 0x1000>;
++		interrupts = <GIC_SPI 101 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++	};
++
++	mio14: i2c@28030000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28030000 0x0 0x1000>;
++		interrupts = <GIC_SPI 106 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++
++		codec0: es8336@10 {
++			#sound-dai-cells = <0>;
++			compatible = "everest,es8336";
++			reg = <0x10>;
++		};
++	};
++
++
++	mio0: uart@28014000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28014000 0x0 0x1000>;
++		interrupts = <GIC_SPI 92 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio1: i2c@28016000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28016000 0x0 0x1000>;
++		interrupts = <GIC_SPI 93 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++	};
++
++	mio8: i2c@28024000 {
++		compatible = "phytium,i2c";
++		reg = <0x0 0x28024000 0x0 0x1000>;
++		interrupts = <GIC_SPI 100 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz>;
++		#address-cells = <1>;
++		#size-cells = <0>;
++		status = "okay";
++	};
++
++	mio11: uart@2802A000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x2802A000 0x0 0x1000>;
++		interrupts = <GIC_SPI 103 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++
++	mio15: uart@28032000 {
++		compatible = "arm,pl011","arm,primecell";
++		reg = <0x0 0x28032000 0x0 0x1000>;
++		interrupts = <GIC_SPI 107 IRQ_TYPE_LEVEL_HIGH>;
++		clocks = <&sysclk_50mhz &sysclk_50mhz>;
++		clock-names = "uartclk", "apb_pclk";
++		status = "okay";
++	};
++};
++
++&gpio0 {
++	status = "okay";
++};
++
++&gpio1 {
++	status = "okay";
++};
++
++&gpio2 {
++	status = "okay";
++};
++
++&gpio3 {
++	status = "okay";
++};
++
++&gpio4 {
++	status = "okay";
++};
++
++&gpio5 {
++	status = "okay";
++};
++
++&watchdog0 {
++	status = "okay";
++};
++
++&watchdog1 {
++	status = "okay";
++};
++
++&pcie {
++	status = "okay";
++};
++
++&usb3_0 {
++	status = "okay";
++};
++
++&usb3_1 {
++	status = "okay";
++};
++
++&usb2_0 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_1 {
++	dr_mode = "peripheral";
++	status = "disabled";
++};
++
++&usb2_2 {
++	dr_mode = "peripheral";
++	status = "disabled";
++};
++
++&usb2_3 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&usb2_4 {
++	dr_mode = "host";
++	status = "okay";
++};
++
++&macb0 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&macb1 {
++	phy-mode = "sgmii";
++	use-mii;
++	status = "okay";
++};
++
++&dc0 {
++	pipe_mask = /bits/ 8 <0x1>;
++	edp_mask = /bits/ 8 <0x0>;
++	status = "okay";
++};
++
++&i2s0 {
++	#sound-dai-cells = <0>;
++	dai-name = "phytium-i2s-lsd";
++	status = "okay";
++};
++
++&i2s_dp0 {
++	dai-name = "phytium-i2s-dp0";
++	status = "okay";
++};
++
++&qspi0 {
++	status = "okay";
++
++	flash@0 {
++		status = "okay";
++	};
++};
++
++&spi0 {
++	global-cs = <1>;
++	status = "okay";
++
++	spidev0: spidev@0 {
++		compatible = "spidev";
++		reg = <0>;
++		spi-max-frequency = <50000000>;
++		status = "disabled";
++	};
++};
++
++&mmc0 {
++	bus-width = <0x00000004>;
++	max-frequency = <50000000>;
++	cap-sdio-irq;
++	cap-sd-highspeed;
++	no-mmc;
++	status = "okay";
++};
++
++&mmc1 {
++	bus-width = <0x00000004>;
++	max-frequency = <50000000>;
++	cap-sdio-irq;
++	cap-sd-highspeed;
++	no-mmc;
++	no-sd;
++	non-removable;
++	status = "okay";
++};
++
++&pwm0 {
++	phytium,db = <0 0 100 1000 1000 0>;
++	status = "okay";
++};
++
++&pwm1 {
++	phytium,db = <0 0 100 1000 1000 0>;
++	status = "okay";
++};
++
++&uart0 {
++	status = "okay";
++};
++
++&uart1 {
++	status = "okay";
++};
++
++&uart2 {
++	status = "okay";
++};
++
++&uart3 {
++	status = "okay";
++};
++
++&can0 {
++	status = "okay";
++};
++
++&can1 {
++	status = "okay";
++};
++
++&pmdk_dp {
++	num-dp = <1>;
++	dp-mask = /bits/ 8 <0x1>;
++	status = "okay";
++};
++
++&rng0 {
++	status = "okay";
++};
++
++&vpu0 {
++	status = "okay";
++};
