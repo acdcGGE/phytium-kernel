@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 #===============================================================================
-# build-phytium-6.6.sh
+# build-6.6.sh
 #
 # 功能：从 Gitee 拉取 phytium_embedded/phytium-linux-kernel 最新源码，
 #       编译内核并打包为 Debian 安装包（linux-image-*.deb / linux-headers-*.deb）。
 #
+# 适配说明（最新内核）：
+#   * 默认跟踪 gitee 仓库默认分支（linux-6.6，当前为 6.6.133 / SDK v3.5）的最新提交，
+#     不写死版本号；上游发布新提交后直接重跑即可增量更新。
+#   * 已有源码目录时只浅拉取目标分支并强制对齐到远端最新提交，
+#     不再执行 --tags 全量拉取（浅克隆下会拉回数万对象，非常慢）。
+#
 # 用法示例：
-#   ./build-phytium-6.6.sh                  # 默认：最新默认分支 -> arm64 -> 自动选 defconfig
-#   ./build-phytium-6.6.sh --install-deps   # 先自动安装编译依赖（需要 sudo）
-#   ./build-phytium-6.6.sh -r v6.6.63       # 指定 tag / 分支 / commit
-#   ./build-phytium-6.6.sh --full-pkg       # 额外产出 linux-source / linux-libc-dev 包
-#   ./build-phytium-6.6.sh --dry-run        # 只检查环境并打印计划，不编译
+#   ./build-6.6.sh                  # 默认：linux-6.6 最新 -> arm64 -> phytium_defconfig
+#   ./build-6.6.sh --install-deps   # 先自动安装编译依赖（需要 sudo）
+#   ./build-6.6.sh -r v6.6.63       # 指定 tag / 分支 / commit
+#   ./build-6.6.sh --full-pkg       # 额外产出 linux-source / linux-libc-dev 包
+#   ./build-6.6.sh --dry-run        # 只检查环境并打印计划，不编译
 #
 # 说明：
 #   * 内核编译较慢（通常 30 分钟 ~ 2 小时以上），且需要 20GB+ 磁盘空间。
@@ -26,9 +32,10 @@ REPO_URL="${REPO_URL:-https://gitee.com/phytium_embedded/phytium-linux-kernel.gi
 WORK_DIR="${WORK_DIR:-$HOME/phytium-kernel-build}"
 SRC_DIR="${SRC_DIR:-}"
 OUT_DIR="${OUT_DIR:-}"
-REF="${REF:-}"                       # 空 = 默认分支最新；可填 tag / 分支 / commit
-DEPTH="${DEPTH:-1}"                  # git clone 深度；0 = 完整历史
-PULL="${PULL:-1}"                    # 1 = 源码目录已存在则 fetch 更新
+REF="${REF:-}"                       # 空 = gitee 默认分支最新；可填 tag / 分支 / commit
+DEFAULT_BRANCH_FALLBACK="linux-6.6"  # 无法查询远端默认分支时的兜底（当前 gitee 最新内核分支）
+DEPTH="${DEPTH:-1}"                  # git clone/fetch 深度；0 = 完整历史
+PULL="${PULL:-1}"                    # 1 = 源码目录已存在则同步到远端最新
 ARCH="${ARCH:-arm64}"
 DEFCONFIG="${DEFCONFIG:-}"           # 空 = 自动挑选 phytium 专用配置，否则用 defconfig
 JOBS="${JOBS:-$(nproc 2>/dev/null || echo 4)}"
@@ -62,13 +69,13 @@ die()  { printf '%s[FAIL]%s %s\n' "$C_ERR"  "$C_RESET" "$*" >&2; exit 1; }
 
 usage() {
     cat <<'EOF'
-build-phytium-6.6.sh — 拉取 phytium 内核源码、编译并打包为 .deb
+build-6.6.sh — 拉取 phytium 内核最新源码、编译并打包为 .deb
 
 用法:
-  ./build-phytium-6.6.sh [选项]
+  ./build-6.6.sh [选项]
 
 选项:
-  -r, --ref REF        指定 tag / 分支 / commit（默认取默认分支最新）
+  -r, --ref REF        指定 tag / 分支 / commit（默认取 gitee 默认分支 linux-6.6 最新提交）
   -d, --defconfig NAME 指定配置：完整 *_defconfig；若给 *.config 片段则叠加到基础 defconfig
   -j, --jobs N         并行编译路数（默认 nproc）
   -w, --work DIR       工作目录（默认 ~/phytium-kernel-build）
@@ -85,8 +92,8 @@ build-phytium-6.6.sh — 拉取 phytium 内核源码、编译并打包为 .deb
   -h, --help           显示本帮助
 
 示例:
-  ./build-phytium-6.6.sh --install-deps
-  ./build-phytium-6.6.sh -r v6.6.63 -j 8
+  ./build-6.6.sh --install-deps
+  ./build-6.6.sh -r kernel-6.6_v3.5 -j 8
 EOF
 }
 
@@ -186,43 +193,101 @@ check_disk() {
 }
 
 #-------------------------------------------------------------------------------
-# 同步源码
+# 解析 gitee 默认分支（当前仓库默认分支即最新内核分支 linux-6.6）
+#-------------------------------------------------------------------------------
+resolve_latest_ref() {
+    [ -n "$REF" ] && return 0
+    local head_ref=""
+    head_ref=$(git ls-remote --symref "$REPO_URL" HEAD 2>/dev/null \
+               | awk '/^ref: /{print $2; exit}' || true)
+    if [ -n "$head_ref" ]; then
+        REF="${head_ref#refs/heads/}"
+    else
+        REF="$DEFAULT_BRANCH_FALLBACK"
+        warn "无法查询 gitee 默认分支，回退使用 $REF"
+    fi
+    log "未指定 -r，使用 gitee 最新内核分支：$REF"
+}
+
+# 判断 REF 是否为远端分支名
+is_remote_branch() {
+    git ls-remote --heads "$REPO_URL" "$REF" 2>/dev/null | grep -q .
+}
+
+#-------------------------------------------------------------------------------
+# 同步源码（浅克隆友好：只取目标分支并强制对齐到远端最新）
 #-------------------------------------------------------------------------------
 sync_source() {
     mkdir -p "$WORK_DIR"
+    resolve_latest_ref
+
+    local branch=0
+    if is_remote_branch; then branch=1; fi
+
     if [ -d "$SRC_DIR/.git" ]; then
         if [ "$PULL" = "1" ]; then
-            log "源码目录已存在，拉取最新更新 ..."
-            git -C "$SRC_DIR" fetch --tags --prune origin
-            if [ -n "$REF" ]; then
-                git -C "$SRC_DIR" checkout "$REF"
+            log "源码目录已存在，同步 $REF 到 gitee 最新提交 ..."
+            # 仅拉目标引用，避免 --tags 拉取全量历史对象（浅克隆下极慢）
+            if [ "$DEPTH" -gt 0 ]; then
+                if [ "$branch" = "1" ]; then
+                    git -C "$SRC_DIR" fetch --depth "$DEPTH" origin "refs/heads/$REF"
+                else
+                    git -C "$SRC_DIR" fetch --depth "$DEPTH" origin "$REF" \
+                        || git -C "$SRC_DIR" fetch --depth "$DEPTH" --tags origin
+                fi
             else
-                local defbr
-                defbr=$(git -C "$SRC_DIR" symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null \
-                        | sed 's@^origin/@@' || true)
-                [ -n "$defbr" ] || defbr=$(git -C "$SRC_DIR" rev-parse --abbrev-ref HEAD)
-                git -C "$SRC_DIR" checkout "$defbr"
-                git -C "$SRC_DIR" pull --ff-only origin "$defbr"
+                if [ "$branch" = "1" ]; then
+                    git -C "$SRC_DIR" fetch origin "refs/heads/$REF"
+                else
+                    git -C "$SRC_DIR" fetch --tags --prune origin
+                fi
+            fi
+            if [ "$branch" = "1" ]; then
+                git -C "$SRC_DIR" checkout -B "$REF" FETCH_HEAD
+            else
+                git -C "$SRC_DIR" checkout --detach FETCH_HEAD
+            fi
+            git -C "$SRC_DIR" reset --hard FETCH_HEAD
+            # 清理上次预演/失败遗留的未跟踪 debian 目录，避免干扰打包
+            if [ -d "$SRC_DIR/debian" ] && [ "$(git -C "$SRC_DIR" ls-files debian | wc -l)" -eq 0 ]; then
+                rm -rf "$SRC_DIR/debian"
             fi
         else
             log "跳过更新（--no-pull），沿用现有源码"
         fi
     else
-        log "克隆源码：$REPO_URL"
+        log "克隆源码：$REPO_URL（目标：$REF）"
+        rm -rf "$SRC_DIR"
         if [ "$DEPTH" -gt 0 ]; then
-            if [ -n "$REF" ]; then
+            if [ "$branch" = "1" ]; then
                 git clone --depth "$DEPTH" --branch "$REF" "$REPO_URL" "$SRC_DIR"
             else
-                git clone --depth "$DEPTH" "$REPO_URL" "$SRC_DIR"
+                git clone --depth "$DEPTH" --no-checkout "$REPO_URL" "$SRC_DIR"
+                git -C "$SRC_DIR" fetch --depth "$DEPTH" origin "$REF" \
+                    || git -C "$SRC_DIR" fetch --depth "$DEPTH" origin
+                git -C "$SRC_DIR" checkout --detach FETCH_HEAD
             fi
         else
             git clone "$REPO_URL" "$SRC_DIR"
-            if [ -n "$REF" ]; then
-                git -C "$SRC_DIR" checkout "$REF"
+            if [ "$branch" = "1" ]; then
+                git -C "$SRC_DIR" checkout -B "$REF" "origin/$REF"
+            else
+                git -C "$SRC_DIR" checkout --detach "$REF"
             fi
         fi
     fi
+
     ok "源码就绪：$(git -C "$SRC_DIR" rev-parse --short HEAD) $(git -C "$SRC_DIR" log -1 --format='%s')"
+
+    # 分支模式下校验本地 HEAD 与 gitee 当前最新是否一致
+    if [ "$branch" = "1" ]; then
+        local remote_sha local_sha
+        remote_sha=$(git ls-remote "$REPO_URL" "refs/heads/$REF" 2>/dev/null | awk '{print $1; exit}' || true)
+        local_sha=$(git -C "$SRC_DIR" rev-parse HEAD)
+        if [ -n "$remote_sha" ] && [ "$remote_sha" != "$local_sha" ]; then
+            warn "本地 HEAD(${local_sha:0:10}) 与 gitee $REF 最新(${remote_sha:0:10}) 不一致，请检查网络后重试"
+        fi
+    fi
 }
 
 #-------------------------------------------------------------------------------
@@ -388,7 +453,7 @@ print_plan() {
     cat <<EOF
 ${C_BOLD}===== 构建计划 =====${C_RESET}
   仓库        : $REPO_URL
-  引用(ref)   : ${REF:-<默认分支最新>}
+  引用(ref)   : ${REF:-<gitee 默认分支（linux-6.6）最新提交>}
   工作目录    : $WORK_DIR
   源码目录    : $SRC_DIR
   产物目录    : $OUT_DIR
