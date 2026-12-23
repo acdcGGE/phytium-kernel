@@ -1,7 +1,12 @@
-# phytium-patches —— 飞腾 7.3.x（7.3.10）补丁全集（SDK v3.5 基线）
+# phytium-patches —— 飞腾 7.3.x（7.3.10）/ 7.4 补丁全集（SDK v3.5 基线）
 
-生成日期：2026-12-20。把主线 `linux-7.3.10` 变成 `7.3.10-phytium` 所需的**全部**补丁集中在本目录，
-按编号顺序应用即可逐字节复现。
+生成日期：2026-12-20；2026-12-23 增加 linux-7.4 系列与 v3.5 缺口回补。
+本目录同时维护两套可复现补丁：
+
+- **7.3 系列**（根目录 `01`–`09` + `config-7.3.3`）：把主线 `linux-7.3.10` 变成 `7.3.10-phytium`；
+- **7.4 系列**（`7.4/01`、`7.4/02` + `config-7.4`）：把主线 `linux-7.4` 变成 `7.4-phytium`。
+
+`apply-all.sh` 会根据目标树 `Makefile` 的 `PATCHLEVEL` 自动选择对应系列与配置。
 
 本版以 gitee 官方 `phytium-linux-kernel/tree/linux-6.6` 最新快照（SDK v3.5，commit `c28f9dbd8`，6.6.133）
 为 oracle，把 7.3.10 移植基线整体升级到 v3.5，并完成 7.3 API 适配、编译 warning 清零与端到端验证。
@@ -16,9 +21,26 @@ cd linux-7.3.10
 make -j$(nproc)
 ```
 
-`apply-all.sh` 要求目标树 `Makefile` 里 `VERSION = 7`、`PATCHLEVEL = 3`、`SUBLEVEL = <数字>`（支持 7.3.x）。
-它以 `patch -p1 -f -F0` 依次应用 01–08，检查 `.rej`，然后复制 `config-7.3.3` 为 `.config` 并执行
-`make olddefconfig`；不写 `/boot`、不打包、不重启。验证基线：`linux-7.3.10`，`kernelrelease = 7.3.10-phytium`。
+`apply-all.sh` 要求目标树是 `linux-7.3.x` 或 `linux-7.4`（自动识别 `VERSION/PATCHLEVEL`）。
+以 `patch -p1 -f -F0` 应用对应系列补丁，检查 `.rej`，然后复制对应配置（`config-7.3.3` / `config-7.4`）
+为 `.config` 并执行 `make olddefconfig`；不写 `/boot`、不打包、不重启。
+验证基线：`linux-7.3.10` → `7.3.10-phytium`，`linux-7.4` → `7.4.0-phytium`。
+
+### 7.4 内核复现（启用 Rust）
+
+```bash
+tar -xf linux-7.4.tar.xz
+bash phytium-patches/apply-all.sh linux-7.4
+
+cd linux-7.4
+export RUST_LIB_SRC=/usr/lib/rustlib/src/rust/library   # 或 rust-src 解包路径
+export LIBCLANG_PATH=/usr/lib/llvm-19/lib               # 建议 libclang 19，避免 bindgen 0.71 + libclang>=22 警告
+make -j$(nproc) LOCALVERSION=           # 生成 deb 时务必清空 LOCALVERSION，版本为 7.4.0-phytium
+```
+
+Rust 工具链要求：`rustc`、`cargo`、`rustfmt`、`rustdoc`、`bindgen`，以及 `rust-src` 标准库源码
+（`RUST_LIB_SRC` 指向含 `core/src/lib.rs` 的目录）。`build-kernel-deb.sh` 会在未显式设置时
+自动探测 `/usr/lib/rustlib/src/rust/library`、`$HOME/.local/rustroot/...` 与 `/usr/lib/llvm-19/lib`。
 
 ### 打内核 deb 包
 
@@ -55,9 +77,18 @@ make -j$(nproc)
 | 06 | `06-upstream-hooks-completion.patch` | 71 | 2455 / 168 | 上游子系统飞腾钩子补全 + 7.3.10 API 适配（ahci、its、scpi、macb、hda、cpuinfo 等） |
 | 07 | `07-docs-configs-usb-tcm.patch` | 9 | 2288 / 0 | 文档 binding、`phytium_defconfig`、`phytium_*.config`、USB gadget TCM |
 | 08 | `08-warning-fixes.patch` | 36 | 210 / 189 | 消除全部 C 编译 warning（`missing-prototypes` / `unused-function` / `unused-but-set-variable` / `empty-body`） |
+| 09 | `09-v3.5-gap-completion.patch` | 6 | 703 / 0 | v3.5 缺口回补：`homo_remoteproc` 驱动/binding/Kconfig/Makefile、`include/linux/cpuhotplug.h` 的 `CPUHP_AP_HOMO_RPROC_STARTING`，以及 `sound/hda/core/stream.c` 的 WALLCLK `/15`、`/25` 钩子（7.3 与 7.4 均已包含） |
 | — | `config-7.3.3` | — | 9580 行 | 冻结配置（7.3.10 生成；文件名沿用历史命名，7.3.x 共用） |
 
-**01–07 覆盖 568 个文件；08 再覆盖其中 36 个文件；合计 604 文件次（去重后 568 个文件），+169621 / −361 行。**
+**01–07 覆盖 568 个文件；08 再覆盖其中 36 个文件；09 新增 2 文件并修改 4 文件；按补丁累计 +170324 / −361 行。**
+
+### 7.4 专用补丁（`7.4/`）
+
+| 编号 | 文件 | 文件数 | +行 / −行 | 内容 |
+|---|---|---|---|---|
+| 01 | `7.4/01-new-sources.patch` | 397 | 166852 / 0 | 相对干净 `linux-7.4` 的全部新增文件（飞腾驱动源码、DT binding、板级 DTS、defconfig、homo remoteproc 等） |
+| 02 | `7.4/02-existing-files-integration.patch` | 177 | 3250 / 175 | 对 7.4 既有文件的集成与 7.4 API 适配（Kconfig/Makefile、arch/arm64、cpuhotplug、macb、MMC、DRM、HDA、docs、MAINTAINERS 等） |
+| — | `config-7.4` | — | 9671 行 | 由 `config-7.3.3` 在 7.4 上 `olddefconfig` 迁移，并开启 `CONFIG_RUST=y`、`CONFIG_ANDROID_BINDER_IPC_RUST=y`、`CONFIG_HOMO_REMOTEPROC=y`、`ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"` |
 
 `reference/` 为历史参考件，不参与复现；`tools/` 为审计脚本。
 
@@ -109,6 +140,38 @@ make -j$(nproc)
 NPU（common/dev/mm_mmu/workqueue）、I2S / codec-v2、phytium-uart、usb_tcm、phytmac_main、
 phytium-ps2、phytium_nand(.c/.h)、usb/phytium（dma/gadget/host）、usb/phytium_usb_v2/ring。
 
+## 7.4 内核适配要点
+
+- **Rust / Android Binder**：7.4 主线仅保留 Rust 版 Binder（`CONFIG_ANDROID_BINDER_IPC_RUST`，依赖 `MMU && NET && RUST`），
+  binderfs 内置于 Rust 实现，无独立 `CONFIG_ANDROID_BINDERFS`。`config-7.4` 开启：
+  `CONFIG_RUST=y`、`CONFIG_ANDROID_BINDER_IPC_RUST=y`、`CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"`。
+- **v3.5 缺口回补**：`drivers/remoteproc/homo_remoteproc.c` + binding + Kconfig/Makefile（7.4 `platform_driver.remove`
+  改为 `void` 原型），`sound/hda/core/stream.c` 在 `CONFIG_SND_HDA_PHYTIUM` 下对 WALLCLK 做 `/15`、`/25` 换算；
+  7.3 系列同步由 `09-v3.5-gap-completion.patch` 回补。
+- **macb（7.4 ctx/q 重构）**：按 7.4 的 `macb_context` + 每队列 `macb_txq/macb_rxq` 框架重移植飞腾
+  PCSAUTONEG、2.5G/5G/10G HS-MAC、时钟选择、NCSI、TX/RX ring shuffle 与 DMA 低地址重试等钩子。
+- **MMC**：`mmc_alloc_host()` 不再导出，飞腾 4 个 MMC host 驱动改用 `devm_mmc_alloc_host()` 并移除 `mmc_free_host()`。
+- **DRM**：fbdev helper 头文件迁移到 `<drm/clients/drm_fbdev_helper.h>`（7.4 新签名 + `drm_client`/`.fbdev_probe`）；
+  `drm_crtc_funcs`/`drm_plane_funcs` 的 `.reset` 改为 `.atomic_create_state` 返回全新 state，旧 state 由 core 调
+  `atomic_destroy_state` 释放；`drm_atomic_helper_*_reset` 已移除。
+- **HDA / remoteproc**：7.4 HDA 核心使用 `CONFIG_SND_HDA_PHYTIUM` WALLCLK 换算；homo 驱动 remove 返回 void。
+- **配置**：`config-7.4` 在 7.4 上 `olddefconfig` 后保留 `CONFIG_ACPI_EC=y`、`CONFIG_MACB=y`、
+  `CONFIG_SND_HDA_PHYTIUM=y`、`CONFIG_DRM_PHYTIUM=m`、`CONFIG_DRM_PHYTIUM_FTD330=m`、`CONFIG_PHYTIUM_NPU=m` 等。
+
+## 验证结果（7.4）
+
+| 维度 | 结果 |
+|---|---|
+| **补丁应用** | 干净 `linux-7.4` 树 `7.4/01`、`7.4/02` 均 `-F0` 应用成功，**0 reject / 0 fuzz**；`kernelrelease = 7.4.0-phytium` |
+| **完整编译** | `make -j4` **EXIT=0，0 error / 0 warning / 0 modpost**；生成 `vmlinux`（37M）与 835 个 `.ko` |
+| **Rust / Binder** | `CONFIG_RUST=y`、`CONFIG_ANDROID_BINDER_IPC_RUST=y`，Rust Binder 已链入 `vmlinux`；未使用系统 libclang-22，`LIBCLANG_PATH` 指向 `libclang-19` |
+| **v3.5 缺口** | `homo_remoteproc`（built-in，`CPUHP_AP_HOMO_RPROC_STARTING`）与 `CONFIG_SND_HDA_PHYTIUM` WALLCLK 钩子均已编译进 `vmlinux` |
+| **deb 打包** | `make LOCALVERSION= bindeb-pkg` **EXIT=0**：`linux-image-7.4.0-phytium`（25M，835 个 `.ko`，含 `phytium-dc-drm.ko`/`ftd330-drm-dc.ko`/`phytium_npu*.ko` 等）、`linux-headers-7.4.0-phytium`（9.1M）、`linux-libc-dev`（1.5M），版本 `7.4.0-gd1912825bdbf-3` |
+
+> 打包环境提示：若容器禁止设置文件时间戳（`touch -d`/`utimensat` 返回 EPERM），Debian
+> `install-extmod-build` 的 `tar -xf` 与 `dh_compress` 的 `gzip -9nf` 会报错退出。可在 `PATH` 前置
+> 包装命令：`tar` 解包时追加 `--touch`、`gzip` 返回 2 但 `.gz` 已生成时返回 0（本次打包即用此方式）。
+
 ## 验证结果（7.3.10）
 
 | 维度 | 结果 |
@@ -146,17 +209,17 @@ make olddefconfig && make -j$(nproc)
 - patch 08 只解决 C 代码 warning；DTS 格式 warning 未处理。
 - `config-7.3.3` 文件名为历史沿用，内容为 7.3.10 生成的配置；在 7.3.x 其他小版本上由
   `make olddefconfig` 自动适配。
-- 本目录不含内核源码、编译产物或 deb 包；交付产物位于
-  `/home/yui/Documents/Trae-CN/temp_20261220_01`。
+
 
 ## 目录总览
 
 ```
 phytium-patches/
 ├── README.md
-├── apply-all.sh
-├── build-kernel-deb.sh
+├── apply-all.sh                   ← 按 PATCHLEVEL 自动分流 7.3/7.4
+├── build-kernel-deb.sh            ← 支持 7.3.x/7.4，自动探测 Rust 工具链
 ├── config-7.3.3
+├── config-7.4
 ├── 01-ported-sources.patch
 ├── 02-kconfig-makefile-hunks.patch
 ├── 03-acpi-hotplug-cpu-fix.patch
@@ -165,6 +228,10 @@ phytium-patches/
 ├── 06-upstream-hooks-completion.patch
 ├── 07-docs-configs-usb-tcm.patch
 ├── 08-warning-fixes.patch
+├── 09-v3.5-gap-completion.patch
+├── 7.4/
+│   ├── 01-new-sources.patch
+│   └── 02-existing-files-integration.patch
 ├── reference/                     ← 历史参考，不参与复现
 └── tools/                         ← 复现/审计脚本
     ├── drop_dangling.py

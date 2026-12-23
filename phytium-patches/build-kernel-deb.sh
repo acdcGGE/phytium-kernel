@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 打内核 deb 包：对 7.3.x 源码树应用 phytium-patches（如尚未应用），
+# 打内核 deb 包：对 7.3.x/7.4 源码树应用 phytium-patches（如尚未应用），
 # 使用冻结配置编译并执行 make bindeb-pkg，最后把 deb/changes/buildinfo 收集到输出目录。
 set -euo pipefail
 
@@ -21,11 +21,11 @@ usage() {
   PHYTIUM_PATCH_DIR      phytium-patches 目录（默认自动查找脚本所在目录或 /home/yui/Documents/phytium-patches）
 
 示例:
-  # 干净 7.3.10 源码树：自动打补丁 + 编译 + 打包
-  ./build-kernel-deb.sh -o ~/deb-out ~/linux-7.3.10
+  # 干净 7.3.10/7.4 源码树：自动打补丁 + 编译 + 打包
+  ./build-kernel-deb.sh -o ~/deb-out ~/linux-7.4
 
   # 已打过补丁的源码树：跳过补丁，直接编译打包
-  ./build-kernel-deb.sh --no-apply -j 8 ~/linux-7.3.10
+  ./build-kernel-deb.sh --no-apply -j 8 ~/linux-7.4
 EOF
 }
 
@@ -36,7 +36,8 @@ find_patch_dir() {
 	local d
 	for d in "${PHYTIUM_PATCH_DIR:-}" "$SCRIPT_DIR" "$SCRIPT_DIR/phytium-patches" \
 		"/home/yui/Documents/phytium-patches"; do
-		if [ -n "$d" ] && [ -f "$d/apply-all.sh" ] && [ -f "$d/config-7.3.3" ]; then
+		if [ -n "$d" ] && [ -f "$d/apply-all.sh" ] && \
+		   { [ -f "$d/config-7.3.3" ] || [ -f "$d/config-7.4" ]; }; then
 			(cd -- "$d" && pwd)
 			return 0
 		fi
@@ -86,10 +87,29 @@ SRC=$(cd -- "$SRC" && pwd)
 
 KVER=$(awk -F' = ' '/^VERSION = /{print $2}' "$SRC/Makefile")
 KPATCH=$(awk -F' = ' '/^PATCHLEVEL = /{print $2}' "$SRC/Makefile")
-[ "$KVER" = "7" ] && [ "$KPATCH" = "3" ] || \
-	die "仅支持 7.3.x 内核，当前为 ${KVER}.${KPATCH}.x"
+if [ "$KVER" = "7" ] && [ "$KPATCH" = "3" ]; then
+	CFG_NAME=config-7.3.3
+elif [ "$KVER" = "7" ] && [ "$KPATCH" = "4" ]; then
+	CFG_NAME=config-7.4
+else
+	die "仅支持 7.3.x/7.4 内核，当前为 ${KVER}.${KPATCH}.x"
+fi
 
-PATCH_DIR=$(find_patch_dir) || die "找不到 phytium-patches 目录（需要 apply-all.sh 和 config-7.3.3）"
+PATCH_DIR=$(find_patch_dir) || die "找不到 phytium-patches 目录（需要 apply-all.sh 和对应 config-7.3.3/config-7.4）"
+[ -f "$PATCH_DIR/$CFG_NAME" ] || die "缺少配置文件: $PATCH_DIR/$CFG_NAME"
+
+# Rust 工具链环境（7.4 启用 CONFIG_RUST）：仅在未显式设置时自动探测
+if [ -z "${RUST_LIB_SRC:-}" ]; then
+	for d in /usr/lib/rustlib/src/rust/library "$HOME/.local/rustroot/usr/lib/rustlib/src/rust/library"; do
+		if [ -f "$d/core/src/lib.rs" ]; then
+			export RUST_LIB_SRC="$d"
+			break
+		fi
+	done
+fi
+if [ -z "${LIBCLANG_PATH:-}" ] && ls /usr/lib/llvm-19/lib/libclang*.so* >/dev/null 2>&1; then
+	export LIBCLANG_PATH=/usr/lib/llvm-19/lib
+fi
 OUT=${OUT:-"$PWD/deb-out"}
 if [ "$DRY_RUN" -eq 0 ]; then
 	mkdir -p "$OUT"
@@ -121,8 +141,8 @@ fi
 
 # 2. 配置
 if [ ! -f "$SRC/.config" ]; then
-	log "复制冻结配置 config-7.3.3 并执行 olddefconfig"
-	run cp "$PATCH_DIR/config-7.3.3" "$SRC/.config"
+	log "复制冻结配置 $CFG_NAME 并执行 olddefconfig"
+	run cp "$PATCH_DIR/$CFG_NAME" "$SRC/.config"
 fi
 run make -C "$SRC" olddefconfig
 

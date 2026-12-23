@@ -46,6 +46,10 @@ sudo dpkg -i ~/phytium-kernel-build/debs/linux-image-*.deb
   同步完成后会校验本地 HEAD 与 gitee 分支最新 SHA，不一致时给出告警。
 - 构建日志输出到 `<work>/build-<时间戳>.log`。
 
-## 飞腾 7.3.x 补丁集
-`phytium-patches/` 收录把主线 `linux-7.3.10` 变成 `7.3.10-phytium` 的全套补丁（v3.5 基线），
-含一键应用脚本、冻结配置与审计工具；用法见 `phytium-patches/README.md`。
+## 飞腾 7.3.x / 7.4 补丁集
+`phytium-patches/` 收录两套补丁（v3.5 基线）：
+
+- **7.3 系列**（根目录 `01`–`09` + `config-7.3.3`）：把主线 `linux-7.3.10` 变成 `7.3.10-phytium`；
+- **7.4 系列**（`7.4/01`、`7.4/02` + `config-7.4`）：把主线 `linux-7.4` 变成 `7.4.0-phytium`（含 Rust / Android Binder 与 v3.5 缺口回补）。
+
+`apply-all.sh` 按目标树内核版本自动选择对应系列与配置，同时附带 `build-kernel-deb.sh` 打包脚本与审计工具；用法见 `phytium-patches/README.md`。
